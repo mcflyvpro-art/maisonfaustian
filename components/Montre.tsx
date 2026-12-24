@@ -72,22 +72,32 @@ export default function Montre({ choix, nom, sizes, preload = false, lancer = tr
     let tour = 0;
     let souris = 0;
     let dernier = "";
+    let vu: Parameters<typeof dessiner>[1] | null = null;
+    const pan = el.closest(".pan");
+    // les deux autres éclairages de la même montre, en fondu selon l'angle
+    const gauches = el.getElementsByClassName("jour-gauche") as HTMLCollectionOf<HTMLElement>;
+    const droites = el.getElementsByClassName("jour-droite") as HTMLCollectionOf<HTMLElement>;
 
     const taille = () => {
       const l = el.offsetWidth * (DEMI * 2 / 7.04);
       const t = Math.round(Math.min(1400, Math.max(80, l * Math.min(2.5, Math.max(2, devicePixelRatio || 1)))));
       if (c.width !== t) {
         c.width = c.height = t;
+        // on redessine tout de suite : sinon les aiguilles clignotent
+        if (vu) dessiner(c, vu);
         dernier = "";
       }
     };
 
     const image = (t: number) => {
       id = visible ? requestAnimationFrame(image) : 0;
+      // recouverte par l'écran suivant, la montre se fige : tout le calcul va au défilement
+      if (pan?.hasAttribute("data-loin")) return;
       const r = el.getBoundingClientRect();
       const y = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
       const cible = calme ? 0 : Math.max(-26, Math.min(26, y * -42 + souris));
       tour += (cible - tour) * 0.09;
+      const lumiere = Math.round(tour * 2) / 2;
 
       const d = new Date();
       const s = d.getSeconds() + (calme ? 0 : Math.floor(d.getMilliseconds() / 125) / 8);
@@ -106,12 +116,13 @@ export default function Montre({ choix, nom, sizes, preload = false, lancer = tr
           pose = { h: vers(POSE.h, pose.h), m: vers(POSE.m, pose.m), s: vers(POSE.s, pose.s) };
         }
       }
-      const signe = `${pose.h.toFixed(2)}|${pose.m.toFixed(2)}|${pose.s.toFixed(2)}|${tour.toFixed(1)}`;
+      const signe = `${pose.h.toFixed(2)}|${pose.m.toFixed(2)}|${pose.s.toFixed(2)}|${lumiere}`;
       if (signe === dernier) return;
       dernier = signe;
-      el.style.setProperty("--gauche", (Math.max(0, -tour) / 26).toFixed(3));
-      el.style.setProperty("--droite", (Math.max(0, tour) / 26).toFixed(3));
-      dessiner(c, { pose, tour, petite, clair });
+      for (const j of gauches) j.style.opacity = (Math.max(0, -lumiere) / 26).toFixed(3);
+      for (const j of droites) j.style.opacity = (Math.max(0, lumiere) / 26).toFixed(3);
+      vu = { pose, tour: lumiere, petite, clair };
+      dessiner(c, vu);
     };
 
     const vue = new IntersectionObserver(

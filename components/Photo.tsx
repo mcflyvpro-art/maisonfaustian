@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
 
-/** Photo plein cadre. Une copie floue, déjà prête, apparaît par-dessus quand l'image est recouverte. */
+/** Photo plein cadre, avec un cadrage propre au téléphone si besoin. */
 export default function Photo({ src, mobile, alt, position, positionMobile, preload = false }: {
   src: string;
   mobile?: string;
@@ -22,10 +22,6 @@ export default function Photo({ src, mobile, alt, position, positionMobile, prel
       <picture>
         {mobile && <source media={media} srcSet={image(mobile, "100vw").srcSet} sizes="100vw" />}
         <img {...image(src, mobile ? "100vw" : "(max-width: 760px) 80vh, (max-aspect-ratio: 10/11) 80vh, 100vw", preload ? "eager" : undefined)} alt={alt} fetchPriority={preload ? "high" : undefined} />
-      </picture>
-      <picture className="photo-floue" aria-hidden="true">
-        {mobile && <source media={media} srcSet={image(mobile, "64px").srcSet} sizes="64px" />}
-        <img {...image(src, "64px")} alt="" />
       </picture>
     </div>
   );

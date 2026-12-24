@@ -1,124 +1,160 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Pellicule } from "@/lib/pellicule";
 
 const IMAGES = 99;
-const portrait = () => matchMedia("(max-width: 760px), (max-aspect-ratio: 10/11)").matches;
+const PORTRAIT = "(max-width: 760px), (max-aspect-ratio: 10/11)";
+/** demi-hauteur de la montre et de ses bracelets, en unités du modèle 3D */
+const DEMI = 4.4;
+
+const borne = (n: number) => Math.min(1, Math.max(0, n));
+const doux = (n: number) => n * n * (3 - 2 * n);
 
 /**
  * Ouverture filmée : la caméra part de travers, au ras du cadran, et recule jusqu'à la montre entière.
- * Le défilement fait avancer le film. À la fin, la vraie montre prend le relais et se met à l'heure.
+ * Le défilement fait avancer le film. À la fin, la vraie montre prend le relais, se met à l'heure,
+ * et se place pour laisser la place au nom, quelle que soit la hauteur réellement visible de l'écran.
  */
 export default function Film({ montre, legende }: { montre: (fini: boolean) => ReactNode; legende: ReactNode }) {
   const piste = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
+  const vraie = useRef<HTMLDivElement>(null);
+  const nom = useRef<HTMLDivElement>(null);
   const [fini, setFini] = useState(false);
 
   useEffect(() => {
     const p = piste.current;
     const s = scene.current;
     const c = toile.current;
+    const v = vraie.current;
+    const l = nom.current;
     const x = c?.getContext("2d");
-    if (!p || !s || !c || !x) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setFini(true);
-      return;
-    }
+    if (!p || !s || !c || !v || !l || !x) return;
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let format = "";
-    let images: HTMLImageElement[] = [];
+    let film: Pellicule | null = null;
     let demande = 0;
-    let vu = -1;
-    let tete = 0;
-    let affiche = "";
-    let mort = false;
+    let instant = 0;
+    let tete = -1;
+    let dessin = "";
+    let finie = false;
+    // mesures, reprises seulement quand la taille change
+    let L = 0;
+    let H = 0;
+    let course = 1;
+    let unite = 60;
+    let centre = 0;
+    let texte = 100;
+    let visible = innerHeight;
 
-    const charger = () => {
-      const f = portrait() ? "p" : "l";
-      if (f === format) return;
-      format = f;
-      const lot: HTMLImageElement[] = Array.from({ length: IMAGES }, () => new Image());
-      images = lot;
-      // d'abord une image sur quatorze, puis on comble : le film est lisible tout de suite, même en 4G faible
-      const ordre: number[] = [];
-      for (const pas of [14, 7, 3, 1]) for (let i = 0; i < IMAGES; i += pas) if (!ordre.includes(i)) ordre.push(i);
-      let suivant = 0;
-      const prendre = () => {
-        if (mort || images !== lot || suivant >= ordre.length) return;
-        const i = ordre[suivant++];
-        lot[i].onload = lot[i].onerror = () => {
-          planifier();
-          prendre();
-        };
-        lot[i].src = `/images/film/${f}-${String(i).padStart(2, "0")}.webp`;
-      };
-      for (let k = 0; k < 5; k++) prendre();
+    const mesurer = () => {
+      const f = matchMedia(PORTRAIT).matches ? "p" : "l";
+      if (f !== format) {
+        format = f;
+        film?.fermer();
+        film = calme ? null : new Pellicule(IMAGES, (i) => `/images/film/${f}-${String(i).padStart(2, "0")}.webp`, planifier);
+      }
+      L = s.clientWidth;
+      H = s.clientHeight;
+      course = Math.max(1, p.offsetHeight - H);
+      const d = Math.min(2, devicePixelRatio || 1);
+      if (c.width !== Math.round(L * d) || c.height !== Math.round(H * d)) {
+        c.width = Math.round(L * d);
+        c.height = Math.round(H * d);
+        dessin = "";
+      }
+      const rapport = f === "p" ? 2 : 720 / 1280;
+      const h = Math.max(H, L * rapport);
+      unite = (h / (f === "p" ? 11.4 : 6.2)) * 1.004;
+      // où se trouve le centre de la montre sur la dernière image du film
+      centre = f === "p" ? H / 2 - 0.9 * unite - (h - H) / 2 : H / 2;
+      texte = l.offsetHeight;
+      s.style.setProperty("--u", `${unite.toFixed(3)}px`);
+      planifier();
     };
 
-    const pret = (i: number) => images[i]?.complete && images[i].naturalWidth > 0;
-    const proche = (i: number, sens: number) => {
-      for (let k = i; k >= 0 && k < IMAGES; k += sens) if (pret(k)) return k;
-      return -1;
-    };
-
-    const rendre = () => {
+    const rendre = (t: number) => {
       demande = 0;
-      const course = p.offsetHeight - innerHeight;
-      const t = Math.min(1, Math.max(0, -p.getBoundingClientRect().top / course));
+      const dt = Math.min(64, t - instant || 16);
+      instant = t;
+      const avance = calme ? 1 : borne(scrollY / course);
+      let encore = false;
+
       // la tête de lecture suit le doigt avec un peu d'inertie, comme une caméra sur rail
-      const cible = Math.min(1, t / 0.8) * (IMAGES - 1);
-      tete += (cible - tete) * 0.22;
-      if (Math.abs(cible - tete) > 0.3) planifier();
+      const cible = borne(avance / 0.72) * (IMAGES - 1);
+      tete = tete < 0 ? cible : tete + (cible - tete) * (1 - Math.exp(-dt / 70));
+      if (Math.abs(cible - tete) > 0.3) encore = true;
       else tete = cible;
       const n = Math.round(tete);
-      const avant = proche(n, -1);
-      const apres = proche(n, 1);
-      const a = avant < 0 ? apres : apres < 0 || n - avant <= apres - n ? avant : apres;
-      if (a < 0) return;
-      const L = c.width;
-      const H = c.height;
-      const im = images[a];
-      const e = Math.max(L / im.naturalWidth, H / im.naturalHeight);
-      const l = im.naturalWidth * e;
-      const h = im.naturalHeight * e;
-      const dessin = `${format}${a}|${L}|${H}`;
-      if (dessin !== affiche) {
-        affiche = dessin;
-        x.clearRect(0, 0, L, H);
-        // sur un écran haut, l'image se cale en bas : la place du nom reste libre sous la montre
-        x.drawImage(im, (L - l) / 2, format === "p" ? H - h : (H - h) / 2, l, h);
-      }
-      // la montre vivante doit tomber exactement sur la dernière image du film
-      const dpr = L / c.clientWidth;
-      const unite = (format === "p" ? h / 11.4 : h / 6.2) / dpr;
-      s.style.setProperty("--u", `${(unite * 1.004).toFixed(3)}px`);
-      s.style.setProperty("--dy", `${(format === "p" ? -0.9 * unite - (h - H) / 2 / dpr : 0).toFixed(2)}px`);
-      s.toggleAttribute("data-parti", t > 0.03);
-      const f = a === IMAGES - 1;
-      if (Number(f) !== vu) {
-        vu = Number(f);
+
+      // la barre du navigateur se replie ou se déplie : la composition s'adapte en douceur
+      visible += (innerHeight - visible) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(innerHeight - visible) > 0.5) encore = true;
+      else visible = innerHeight;
+
+      if (film && n > 0) {
+        const image = film.prendre(n);
+        if (image) {
+          const [i, im] = image;
+          const e = Math.max(c.width / im.width, c.height / im.height);
+          const signe = `${format}${i}|${c.width}|${c.height}`;
+          if (signe !== dessin) {
+            dessin = signe;
+            x.clearRect(0, 0, c.width, c.height);
+            // sur un écran haut, l'image se cale en bas ; sur un écran large, au centre
+            const reste = c.height - im.height * e;
+            x.drawImage(im, (c.width - im.width * e) / 2, format === "p" ? reste : reste / 2, im.width * e, im.height * e);
+          }
+          s.toggleAttribute("data-parti", true);
+        }
+      } else if (n === 0) s.toggleAttribute("data-parti", false);
+
+      // après la dernière image, la caméra recule encore un peu : la montre et son nom tiennent dans la partie visible
+      const k = calme ? 1 : doux(borne((avance - 0.72) / 0.12));
+      let echelle = 1;
+      let y = centre;
+      if (format === "p") {
+        const marge = Math.max(14, visible * 0.022);
+        const bas = Math.max(26, visible * 0.045);
+        const ecart = 20;
+        const place = visible - marge - bas - ecart - texte;
+        const finale = Math.min(1.08, place / (2 * DEMI * unite), (L * 0.94) / (5.3 * unite));
+        const reste = Math.max(0, place - 2 * DEMI * unite * finale) / 2;
+        const haut = marge + reste;
+        echelle += (finale - 1) * k;
+        y += (haut + DEMI * unite * finale - centre) * k;
+        l.style.transform = `translate3d(0, ${(haut + 2 * DEMI * unite * finale + ecart).toFixed(1)}px, 0)`;
+      } else l.style.transform = "";
+      v.style.transform = `translate3d(-50%, ${(y - DEMI * unite).toFixed(2)}px, 0) scale(${echelle.toFixed(4)})`;
+      c.style.transformOrigin = `50% ${centre.toFixed(1)}px`;
+      c.style.transform = k > 0 ? `translate3d(0, ${(y - centre).toFixed(2)}px, 0) scale(${echelle.toFixed(4)})` : "";
+
+      s.toggleAttribute("data-nom", avance > 0.79);
+      const f = calme || (n === IMAGES - 1 && dessin.startsWith(`${format}${n}|`));
+      if (f !== finie) {
+        finie = f;
         setFini(f);
       }
+      if (encore) planifier();
     };
     const planifier = () => {
       if (!demande) demande = requestAnimationFrame(rendre);
     };
-    const tailler = () => {
-      charger();
-      const d = Math.min(2, devicePixelRatio || 1);
-      c.width = Math.round(c.clientWidth * d);
-      c.height = Math.round(c.clientHeight * d);
-      planifier();
-    };
-    tailler();
+    mesurer();
+    const mesure = new ResizeObserver(mesurer);
+    mesure.observe(s);
+    mesure.observe(l);
     addEventListener("scroll", planifier, { passive: true });
-    addEventListener("resize", tailler);
+    addEventListener("resize", planifier);
     return () => {
-      mort = true;
+      film?.fermer();
       cancelAnimationFrame(demande);
+      mesure.disconnect();
       removeEventListener("scroll", planifier);
-      removeEventListener("resize", tailler);
+      removeEventListener("resize", planifier);
     };
   }, []);
 
@@ -126,12 +162,12 @@ export default function Film({ montre, legende }: { montre: (fini: boolean) => R
     <div className="film" ref={piste}>
       <div className="film-scene" ref={scene} data-fini={fini || undefined}>
         <picture className="film-affiche">
-          <source media="(max-width: 760px), (max-aspect-ratio: 10/11)" srcSet="/images/film/p-00.webp" />
+          <source media={PORTRAIT} srcSet="/images/film/p-00.webp" />
           <img src="/images/film/l-00.webp" alt="" fetchPriority="high" />
         </picture>
         <canvas ref={toile} className="film-toile" aria-hidden="true" />
-        <div className="film-montre">{montre(fini)}</div>
-        <div className="film-legende">{legende}</div>
+        <div className="film-montre" ref={vraie}>{montre(fini)}</div>
+        <div className="film-legende" ref={nom}><div>{legende}</div></div>
       </div>
     </div>
   );

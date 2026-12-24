@@ -30,7 +30,10 @@ npm run dev
 ## Comment c'est fait
 
 - `components/Pan.tsx` et `components/Defilement.tsx` : les écrans qui se montent dessus.
-- `components/Film.tsx` : l'ouverture, 50 images calculées, pilotées par le défilement.
+- `components/Film.tsx` : l'ouverture, pilotée par le défilement. À la fin, la montre et son nom se placent selon la hauteur réellement visible.
+- `lib/pellicule.ts` et `public/decodeur.js` : les images des films, décodées en avance hors de la page.
+- Pour rester fluide : pendant le défilement on ne change que `opacity` et `transform`, jamais une ombre, un arrondi ou un flou.
+- Sur iPhone, la barre du navigateur change la hauteur de l'écran : `svh` (barre visible) et `lvh` (barre repliée) diffèrent d'environ 100 px. Ne pas mélanger les deux dans un même calcul de position.
 - `components/Montre.tsx` : la montre de face. Bracelet, boîte et cadran sont trois images superposées, sous trois lumières.
 - `lib/aiguilles-gl.ts` : les aiguilles, calculées en direct avec la même lumière que les images.
 - `components/Configurateur.tsx` et `lib/panier.tsx` : la personnalisation et le panier, gardé dans le navigateur.

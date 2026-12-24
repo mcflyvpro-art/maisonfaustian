@@ -10,7 +10,7 @@ def tone(p, lo, hi, g, s, bg=None):
     gray=cv2.cvtColor(a[...,:3],cv2.COLOR_BGR2GRAY); o=lut[gray]
     return o,al
 T={'garoupe-face':(.05,.775,1.0,.35),'garoupe-face-hi':(.05,.775,1.0,.35),'esterel-face':(.03,.80,1.15,.3),'rade-face':(.06,.82,1.05,.35),
-'esterel-macro':(.05,.84,1.25,.4),'esterel-macro-p':(.05,.84,1.25,.4),'esterel-crown':(.04,.84,1.2,.4),'shutters':(.10,.86,1.05,.5),'shutters-p':(.10,.86,1.05,.5),'rade-seconds':(.06,.84,1.15,.4),'rade-macro':(.06,.84,1.15,.4),
+'esterel-macro':(.06,.84,1.35,.45),'esterel-macro-p':(.06,.84,1.35,.45),'esterel-crown':(.04,.84,1.2,.4),'shutters':(.10,.86,1.05,.5),'shutters-p':(.10,.86,1.05,.5),'rade-seconds':(.06,.84,1.15,.4),'rade-macro':(.06,.84,1.15,.4),'rade-macro-p':(.06,.84,1.15,.4),
 'garoupe-macro':(.10,.86,1.05,.45),'garoupe-lug':(.10,.86,1.05,.45),'eclipse':(.0,.62,1.05,.3),'eclipse-p':(.0,.62,1.05,.3),'profile':(.03,.86,1.15,.4)}
 if __name__=='__main__':
     import sys

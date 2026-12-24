@@ -39,9 +39,10 @@ def shutters(k,spp,portrait=False):
 def sub_rade(k,spp):
     reset(); build(**M['rade']); env([(95,38,34,40,22,1.9),(-25,50,50,10,12,1.9),(200,22,16,50,14,1.5)],base=.06); ground(bsdf('g',.02,0,.3),-1.4)
     camera((-2.6,-6.2,4.6),(.05,-.72,.45),lens=150,fstop=.9,focus=(0,-.8,.47)); R('rade-seconds',1600,1600,k,spp)
-def macro_rade(k,spp):
+def macro_rade(k,spp,portrait=False):
     reset(); build(**M['rade']); env([(95,38,34,40,22,1.9),(-25,50,50,10,12,1.9),(200,22,16,50,14,1.5),(-90,10,60,6,8,1.0)],base=.10); ground(bsdf('g',.2,0,.4),-1.4)
-    camera((-4.6,-6.0,3.4),(.25,-.1,.3),lens=88,fstop=.9,focus=(-.3,-1.0,.5)); R('rade-macro',2200,1300,k,spp)
+    if portrait: camera((-3.0,-6.6,5.0),(.05,-.55,.4),lens=88,fstop=.8,focus=(0,-.9,.5)); R('rade-macro-p',1200,1800,k,spp)
+    else: camera((-4.6,-6.0,3.4),(.25,-.1,.3),lens=88,fstop=.9,focus=(-.3,-1.0,.5)); R('rade-macro',2200,1300,k,spp)
 def macro_garoupe(k,spp):
     reset(); build(**M['garoupe']); env([(95,42,40,45,26,1.3),(-20,50,50,14,14,1.6),(200,22,16,50,14,1.4),(-70,6,60,8,8,.02)],base=.35); ground(bsdf('g',.75,0,.6),-1.4); sun((.6,.35,-.7),2.2,1.5)
     camera((-3.6,-6.2,4.2),(-.1,-.25,.35),lens=100,fstop=.9,focus=(-.2,-.9,.5)); R('garoupe-macro',2200,1300,k,spp)
@@ -57,7 +58,7 @@ def profile(k,spp):
     reset(); build(**M['garoupe']); env([(90,58,60,14,14,2.6),(180,20,10,40,10,1.4),(0,20,10,40,10,1.2),(-90,30,50,5,6,1.6)],base=.0)
     camera((0,-14,.95),(0,0,.28),lens=100,fstop=1.6,focus=(0,-1.9,.3)); R('profile',2200,1300,k,spp)
 ALL=dict(gf=lambda k,s:face('garoupe',k,s),ef=lambda k,s:face('esterel',k,s),rf=lambda k,s:face('rade',k,s),gh=lambda k,s:face('garoupe',k,s,True),
- em=macro_esterel,emp=lambda k,s:macro_esterel(k,s,True),ec=crown_esterel,sh=shutters,shp=lambda k,s:shutters(k,s,True),rs=sub_rade,rm=macro_rade,gm=macro_garoupe,gl=lug_garoupe,cl=eclipse,clp=lambda k,s:eclipse(k,s,True),pr=profile)
+ em=macro_esterel,emp=lambda k,s:macro_esterel(k,s,True),ec=crown_esterel,sh=shutters,shp=lambda k,s:shutters(k,s,True),rs=sub_rade,rm=macro_rade,rmp=lambda k,s:macro_rade(k,s,True),gm=macro_garoupe,gl=lug_garoupe,cl=eclipse,clp=lambda k,s:eclipse(k,s,True),pr=profile)
 if __name__=='__main__':
     k=float(sys.argv[1]); spp=int(sys.argv[2])
     for n in sys.argv[3:]: ALL[n](k,spp)

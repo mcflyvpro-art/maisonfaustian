@@ -8,6 +8,7 @@ export type Montre = {
   petiteSeconde: boolean;
   encre: string;
   macro: string;
+  macroMobile: string;
   macroAlt: string;
   /** true quand l'image macro est sombre : le texte posé dessus passe en blanc */
   macroSombre: boolean;
@@ -26,6 +27,7 @@ export const montres: Montre[] = [
     petiteSeconde: false,
     encre: "#0a0a0a",
     macro: "/images/garoupe-macro.webp",
+    macroMobile: "/images/persiennes-mobile.webp",
     macroAlt: "Le cadran blanc de la Garoupe, vu de près",
     macroSombre: false,
     detail: "/images/garoupe-corne.webp",
@@ -46,6 +48,7 @@ export const montres: Montre[] = [
     petiteSeconde: false,
     encre: "#e9e9e9",
     macro: "/images/esterel-macro.webp",
+    macroMobile: "/images/esterel-mobile.webp",
     macroAlt: "L’Estérel noire, vue de trois quarts dans la pénombre",
     macroSombre: true,
     detail: "/images/esterel-couronne.webp",
@@ -61,11 +64,12 @@ export const montres: Montre[] = [
   {
     slug: "rade",
     nom: "Rade",
-    texte: "Cadran argenté soleillé. Les secondes tournent à part, à six heures.",
-    origine: "La rade est celle de Villefranche-sur-Mer.",
+    texte: "Cadran argenté soleillé. Les secondes tournent à part, à six heures.",
+    origine: "C’est la rade de Villefranche-sur-Mer.",
     petiteSeconde: true,
     encre: "#0a0a0a",
     macro: "/images/rade-macro.webp",
+    macroMobile: "/images/rade-mobile.webp",
     macroAlt: "La Rade argentée, vue de trois quarts",
     macroSombre: true,
     detail: "/images/rade-secondes.webp",
@@ -74,7 +78,7 @@ export const montres: Montre[] = [
       ["Boîte", "Ronde, acier poli"],
       ["Cadran", "Argenté soleillé"],
       ["Index", "Appliqués, facettés, argentés"],
-      ["Aiguilles", "Dauphine, petite seconde à six heures"],
+      ["Aiguilles", "Dauphine, petite seconde à six heures"],
       ["Bracelet", "Cuir gris, coutures claires"],
     ],
   },

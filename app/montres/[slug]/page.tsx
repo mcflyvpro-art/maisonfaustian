@@ -33,7 +33,7 @@ export default async function Page({ params }: Props) {
       </section>
 
       <section className="plein" data-ton={m.macroSombre ? "sombre" : "clair"}>
-        <Photo src={m.macro} alt={m.macroAlt} />
+        <Photo src={m.macro} mobile={m.macroMobile} alt={m.macroAlt} />
       </section>
 
       <section className="fiche" data-ton="clair">

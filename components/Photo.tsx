@@ -13,7 +13,7 @@ export default function Photo({ src, mobile, alt, position, positionMobile }: {
   const { style: _, ...reste } = props;
   return (
     <picture className="photo" style={{ "--pos": position, "--pos-m": positionMobile ?? position } as React.CSSProperties}>
-      {petit && <source media="(max-width: 760px)" srcSet={petit.srcSet} sizes="100vw" />}
+      {petit && <source media="(max-width: 760px), (max-aspect-ratio: 10/11)" srcSet={petit.srcSet} sizes="100vw" />}
       <img {...reste} alt={alt} />
     </picture>
   );

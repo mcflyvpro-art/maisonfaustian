@@ -2,7 +2,7 @@ import sys, os, numpy as np
 from PIL import Image
 from tone import tone, T
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'images', '')
-N={'garoupe-face':'garoupe-face','garoupe-face-hi':'garoupe-loupe','esterel-face':'esterel-face','rade-face':'rade-face','esterel-macro':'esterel-macro','esterel-macro-p':'esterel-mobile','esterel-crown':'esterel-couronne','shutters':'persiennes','shutters-p':'persiennes-mobile','rade-seconds':'rade-secondes','rade-macro':'rade-macro','garoupe-macro':'garoupe-macro','garoupe-lug':'garoupe-corne','eclipse':'eclipse','eclipse-p':'eclipse-mobile'}
+N={'garoupe-face':'garoupe-face','garoupe-face-hi':'garoupe-loupe','esterel-face':'esterel-face','rade-face':'rade-face','esterel-macro':'esterel-macro','esterel-macro-p':'esterel-mobile','esterel-crown':'esterel-couronne','shutters':'persiennes','shutters-p':'persiennes-mobile','rade-seconds':'rade-secondes','rade-macro':'rade-macro','rade-macro-p':'rade-mobile','garoupe-macro':'garoupe-macro','garoupe-lug':'garoupe-corne','eclipse':'eclipse','eclipse-p':'eclipse-mobile'}
 for src in sys.argv[1:]:
     for k,v in N.items():
         p=f'{src}/{k}.png'

@@ -4,9 +4,12 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 
 - Site en français. Noir, blanc et gris uniquement, aucune couleur.
 - Textes courts et concrets. Pas de tiret long, pas de surtitre, pas de sous-titre décoratif, pas de slogan.
-- Du relief partout : chaque écran est un `<Pan>` qui monte sur le précédent (bord courbe, ombre, flou). Lumière de studio en haut à gauche.
-- Une image est plein écran, ou un cercle parfait pour les pastilles et les duos.
+- Varier les mises en scène. Le pan qui monte par-dessus le précédent (`forme="colle"` puis `forme="vague"`) est réservé à deux endroits : l'ouverture de l'accueil et celle de « La maison ». Partout ailleurs, `<Pan>` défile normalement. Deux parties voisines ne doivent pas avoir la même composition.
+- Pas de page vide : chaque page a de vrais textes utiles, au moins une image à elle, et une suite logique vers une autre page.
+- Lumière de studio en haut à gauche. Arrondi de la maison en haut des images (`forme="voute"`), cercles pour les finitions et les duos.
+- Les effets restent continus au pixel près : on ne pose que des `transform` et des `opacity` pendant le défilement.
 - Titres en Antic Didone, textes en Jost. Pas d'autre police visible.
+- Les articles du carnet ne citent que des faits vérifiés. Rien d'inventé sur Charles et Samuel.
 - Ne jamais inventer d'avis client, de certification, de partenaire réel ou de « fabriqué en France ».
 - Prix, tailles, caractéristiques et lieux sont provisoires : garder l'avis du pied de page (`AVIS_PROVISOIRE`) tant qu'ils ne sont pas confirmés.
 - Vérifier chaque changement à 1440 px et à 390 px de large, en faisant défiler toute la page.

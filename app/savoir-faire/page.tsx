@@ -1,47 +1,115 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Calibre, Edito } from "@/components/Blocs";
+import Chapitres from "@/components/Chapitres";
 import Eclate from "@/components/Eclate";
 import Pan from "@/components/Pan";
-import Photo from "@/components/Photo";
+import Vue from "@/components/Vue";
+import { HORLOGER } from "@/lib/photos";
 
-export const metadata: Metadata = { title: "Savoir-faire", description: "Le mouvement, l’acier, le verre et le cuir des montres Maison Faustian." };
+export const metadata: Metadata = { title: "Savoir-faire", description: "Le mouvement, les finitions, l’acier, le verre et le cuir des montres Maison Faustian." };
+
+const V = ({ src, alt }: { src: string; alt: string }) => <Vue src={src} alt={alt} ratio="1" ratioMobile="1" sizes="(max-width: 760px) 100vw, 50vw" />;
+
+const chapitres = [
+  {
+    id: "aiguilles",
+    image: <V src="/images/aiguilles.webp" alt="Les aiguilles dauphine, de très près" />,
+    texte: (
+      <>
+        <h2 className="titre">Les aiguilles</h2>
+        <p>Leur forme s’appelle dauphine : un losange très étiré, plié dans la longueur. Un côté est poli, l’autre satiné.</p>
+        <p>Quand vous bougez, l’un s’éteint et l’autre s’allume. C’est ce qui permet de lire l’heure d’un coup d’œil, même dans une salle sombre.</p>
+      </>
+    ),
+  },
+  {
+    id: "cadran",
+    image: <V src="/images/index.webp" alt="Les index à facettes autour de midi" />,
+    texte: (
+      <>
+        <h2 className="titre">Le cadran</h2>
+        <p>Les index ne sont pas imprimés. Ce sont douze petites barres de métal, taillées, polies et fixées une par une. Celle de midi est double, pour que l’on sache toujours où est le haut.</p>
+        <p>Le tour des minutes est imprimé, lui, en traits plus fins qu’un cheveu. L’aiguille s’arrête exactement à son bord.</p>
+      </>
+    ),
+  },
+  {
+    id: "boite",
+    image: <V src="/images/garoupe-corne.webp" alt="La courbe d’une corne en acier poli" />,
+    texte: (
+      <>
+        <h2 className="titre">La boîte</h2>
+        <p>Elle est en acier 316L, un acier qui résiste à la mer et à la transpiration. Les cornes descendent vers le poignet. Vue de profil, la montre a la forme d’un galet.</p>
+        <p>Le verre est en saphir, bombé, traité contre les reflets. Une clé dans la poche ne le raye pas. Un choc franc sur un carrelage peut encore le casser.</p>
+      </>
+    ),
+  },
+  {
+    id: "bracelet",
+    image: <V src="/images/cuir.webp" alt="Les coutures d’un bracelet en cuir noir" />,
+    texte: (
+      <>
+        <h2 className="titre">Le cuir</h2>
+        <p>Du veau pleine fleur : la surface de la peau est gardée telle quelle, avec son grain. Il est aminci sur les bords et doublé d’un cuir naturel, plus doux contre la peau.</p>
+        <p>La couture est faite au point sellier, à deux aiguilles.</p>
+        <Link className="lien" href="/bracelets">Voir les bracelets</Link>
+      </>
+    ),
+  },
+];
+
+const finitions: [string, string, string][] = [
+  ["Côtes de Genève", "Des bandes parallèles, un peu creuses, brossées sur les ponts et sur la masse.", "fin-cotes"],
+  ["Perlage", "Des cercles qui se chevauchent, faits un par un sur la platine.", "fin-perlage"],
+  ["Anglage", "L’arête du pont est coupée à 45 degrés, puis polie. Elle dessine un filet clair.", "fin-anglage"],
+  ["Soleillage", "Un brossage en rayons, du centre du cadran vers le bord.", "fin-soleillage"],
+  ["Azurage", "Des sillons en cercles, au fond du compteur des secondes.", "fin-azurage"],
+  ["Poli et satiné", "Les grains brillent, les maillons du bord restent mats.", "fin-satin"],
+];
 
 export default function SavoirFaire() {
   return (
     <>
-      <Pan ton="sombre" className="plein plein-ombre">
-        <Photo src="/images/mouvement.webp" mobile="/images/mouvement-mobile.webp" alt="Le mouvement automatique et sa masse oscillante" preload />
-        <div className="plein-texte"><h1>Savoir-faire</h1></div>
+      <Pan className="ouverture">
+        <Edito titre="Savoir-faire" niveau={1} sens="droite" image={<Vue src={HORLOGER} alt="Les mains d’un horloger penché sur un mouvement" ratio="4 / 5" forme="voute" position="58% 50%" preload />}>
+          <p>
+            Une montre mécanique est une petite machine que l’on porte sur la peau. Elle doit être exacte, supporter vos gestes, et
+            rester agréable à regarder pendant vingt ans.
+          </p>
+          <p>Voici comment la nôtre est faite, de l’intérieur vers l’extérieur.</p>
+        </Edito>
       </Pan>
-      <Pan className="pan-eclate"><Eclate /></Pan>
-      <Pan ton="sombre" className="matiere">
-        <h2>Le mouvement</h2>
-        <p>
-          Il se remonte tout seul. À chaque geste, la masse oscillante tourne sur ses neuf billes d’acier et retend le
-          ressort. Le balancier bat huit fois par seconde.
-        </p>
-        <dl>
-          <div><dt>Remontage</dt><dd>Automatique, dans les deux sens</dd></div>
-          <div><dt>Fréquence</dt><dd>28 800 alternances par heure</dd></div>
-          <div><dt>Rubis</dt><dd>26</dd></div>
-          <div><dt>Réserve de marche</dt><dd>42 heures</dd></div>
-          <div><dt>Décor</dt><dd>Côtes de Genève, platine perlée</dd></div>
-        </dl>
-      </Pan>
-      <Pan ton="sombre" className="plein plein-ombre">
-        <Photo src="/images/esterel-macro.webp" mobile="/images/esterel-riz.webp" alt="Les facettes des index et la boîte noire" />
-        <div className="plein-texte">
-          <h2>L’acier et la lumière</h2>
-          <p>Chaque aiguille a deux facettes, l’une polie, l’autre satinée. Quand l’une s’éteint, l’autre s’allume.</p>
+
+      <Pan ton="sombre" className="nuit"><Calibre lien={false} /></Pan>
+
+      <Pan className="aere finitions-pan">
+        <div className="tete">
+          <h2 className="titre">Les finitions</h2>
+          <p>Elles servent d’abord à enlever les traces d’outil et à retenir la poussière. Elles sont aussi là pour le plaisir : la plupart ne se voient qu’en retournant la montre.</p>
         </div>
+        <ul className="finitions">
+          {finitions.map(([nom, texte, image]) => (
+            <li key={nom}>
+              <Vue src={`/images/${image}.webp`} alt={`${nom}, de très près`} ratio="1" forme="rond" sizes="(max-width: 760px) 34vw, 28vw" />
+              <div><h3>{nom}</h3><p>{texte}</p></div>
+            </li>
+          ))}
+        </ul>
       </Pan>
-      <Pan ton="sombre" className="plein plein-milieu">
-        <Photo src="/images/cuir-large.webp" mobile="/images/cuir.webp" alt="Les coutures d’un bracelet en cuir noir" />
-        <div className="plein-texte">
-          <h2>Le cuir</h2>
-          <p>Du veau pleine fleur, paré à la main, avec une doublure en cuir naturel.</p>
-          <Link className="lien" href="/bracelets">Voir les bracelets</Link>
-        </div>
+
+      <Pan className="pan-eclate">
+        <div className="tete"><h2 className="titre">De haut en bas</h2><p>Faites défiler : la montre s’ouvre.</p></div>
+        <Eclate />
+      </Pan>
+
+      <Pan className="aere"><Chapitres chapitres={chapitres} /></Pan>
+
+      <Pan ton="sombre" className="aere renvois">
+        <ul>
+          <li><Link href="/ateliers"><h2 className="titre">Les ateliers</h2><p>Les cinq étapes d’une montre, et les contrôles avant l’envoi.</p></Link></li>
+          <li><Link href="/lexique"><h2 className="titre">Le lexique</h2><p>Quarante mots pour parler montres, d’aiguille à trotteuse.</p></Link></li>
+        </ul>
       </Pan>
     </>
   );

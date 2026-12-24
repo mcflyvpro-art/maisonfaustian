@@ -9,11 +9,13 @@ import { useEffect, useLayoutEffect, useRef } from "react";
  * Le mouvement des pans est fait par le navigateur (position: sticky), rien n'est redessiné pendant qu'on défile.
  * Ici on ne règle que des opacités et des transformations, posées directement sur les quelques calques concernés,
  * à partir de mesures prises une fois pour toutes :
- *   q : de 0 à 1 quand un pan arrive (flou devant son bord, photo qui monte moins vite que son cadre) ;
- *   p : de 0 à 1 quand le suivant le recouvre (il recule et s'assombrit) ;
+ *   q : de 0 à 1 quand un pan arrive (flou et ombre devant son bord, s'il en a un) ;
+ *   p : de 0 à 1 quand le suivant recouvre un pan collé (il recule et s'assombrit) ;
+ *   data-glisse : photo qui défile un peu moins vite que son cadre ;
  *   data-sombre, data-cache et data-pose sur <html> : couleur et présence de l'en-tête.
  */
-type Pan = { el: HTMLElement; haut: number; colle: number; fixe: boolean; seul: boolean; sombre: boolean; q: number; p: number; proche: boolean; flou: HTMLElement | null; ombre: HTMLElement | null; fond: HTMLElement | null; voile: HTMLElement | null; photo: HTMLElement | null };
+type Pan = { el: HTMLElement; haut: number; colle: number; arc: number; fixe: boolean; sombre: boolean; q: number; p: number; proche: boolean; flou: HTMLElement | null; ombre: HTMLElement | null; fond: HTMLElement | null; voile: HTMLElement | null };
+type Glisse = { el: HTMLElement; image: HTMLElement; haut: number; h: number; t: number };
 
 const borne = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -69,6 +71,7 @@ export default function Defilement() {
     const racine = document.documentElement;
     const elements = [...document.querySelectorAll<HTMLElement>(".pan")];
     let pans: Pan[] = [];
+    let glisses: Glisse[] = [];
     let ecran = innerHeight;
     let arc = 0;
     let demande = 0;
@@ -88,16 +91,20 @@ export default function Defilement() {
         y += parseFloat(style.marginTop) || 0;
         const colle = Math.min(i ? -arc : 0, ecran - h);
         const pan: Pan = {
-          el, haut: y, colle, fixe, seul: el.classList.contains("page"), sombre: el.dataset.ton === "sombre", q: -1, p: -1, proche: false,
+          el, haut: y, colle, arc: el.classList.contains("vague") && i ? arc : 0, fixe, sombre: el.dataset.ton === "sombre", q: -1, p: -1, proche: false,
           flou: el.querySelector(":scope > .pan-fusion"),
           ombre: el.querySelector(":scope > .pan-ombre"),
           fond: el.querySelector(":scope > .pan-corps > .pan-fond"),
           voile: el.querySelector(":scope > .pan-corps > .pan-voile"),
-          photo: el.querySelector(".photo > picture"),
         };
         y += h;
         if (fixe) el.style.setProperty("--haut", `${colle}px`);
         return pan;
+      });
+      glisses = calme ? [] : [...document.querySelectorAll<HTMLElement>("[data-glisse]")].flatMap((el) => {
+        const image = el.firstElementChild as HTMLElement | null;
+        const r = el.getBoundingClientRect();
+        return image ? [{ el, image, haut: r.top + scrollY, h: r.height, t: NaN }] : [];
       });
       lire();
     };
@@ -111,18 +118,17 @@ export default function Defilement() {
       const hauts = pans.map((p) => (p.fixe ? Math.max(p.haut - y, p.colle) : p.haut - y));
       pans.forEach((p, i) => {
         if (hauts[i] <= ecran * 0.5) courant = i;
-        if (hauts[i] + (i ? arc * 0.35 : 0) <= 34) sombre = p.sombre;
+        if (hauts[i] + p.arc * 0.35 <= 34) sombre = p.sombre;
       });
       pans.forEach((pan, i) => {
         const s = pans[i + 1];
         const q = i ? borne((ecran - hauts[i]) / (ecran + arc)) : 1;
-        const p = s && !pan.seul ? borne((ecran - hauts[i + 1]) / (ecran + arc)) : 0;
+        const p = s && pan.fixe ? borne((ecran - hauts[i + 1]) / (ecran + arc)) : 0;
         const proche = Math.abs(i - courant) < 2;
         if (Math.abs(q - pan.q) > 0.0004 || (q !== pan.q && (q === 0 || q === 1))) {
           pan.q = q;
           if (pan.flou) pan.flou.style.opacity = Math.min(1, q * 4).toFixed(4);
           if (pan.ombre) pan.ombre.style.opacity = Math.min(1, q * 5).toFixed(4);
-          if (pan.photo && !calme) pan.photo.style.transform = q < 1 ? `translate3d(0, ${((q - 1) * 13).toFixed(4)}%, 0)` : "";
         }
         if (Math.abs(p - pan.p) > 0.0004 || (p !== pan.p && (p === 0 || p === 1))) {
           pan.p = p;
@@ -136,6 +142,13 @@ export default function Defilement() {
           pan.el.toggleAttribute("data-proche", proche);
         }
       });
+      for (const g of glisses) {
+        const t = borne((y + ecran - g.haut) / (ecran + g.h));
+        if (t === g.t) continue;
+        g.t = t;
+        // l'image dépasse son cadre de 7 % en haut et en bas : elle ne laisse jamais de vide
+        g.image.style.transform = `translate3d(0, ${((t - 0.5) * 12).toFixed(3)}%, 0)`;
+      }
       if (Math.abs(y - avant) > 6) {
         cache = y > avant && y > 60;
         avant = y;

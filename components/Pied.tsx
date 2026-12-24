@@ -4,15 +4,15 @@ import { modeles } from "@/lib/catalogue";
 import { AVIS_PROVISOIRE } from "@/lib/maison";
 
 const colonnes: [string, [string, string][]][] = [
-  ["Boutique", [...modeles.map((m) => [`/montres/${m.slug}`, m.nom] as [string, string]), ["/bracelets", "Bracelets"], ["/composer", "Composer sa montre"], ["/guide-des-tailles", "Trouver sa taille"]]],
-  ["La maison", [["/maison", "Notre histoire"], ["/savoir-faire", "Savoir-faire"], ["/ateliers", "Les ateliers"], ["/contact", "Contact"]]],
-  ["Service", [["/services", "Entretien et garantie"], ["/livraison", "Livraison et retours"], ["/retractation", "Se rétracter"], ["/questions", "Questions fréquentes"]]],
+  ["Boutique", [["/montres", "Toutes les montres"], ...modeles.map((m) => [`/montres/${m.slug}`, m.nom] as [string, string]), ["/bracelets", "Bracelets"], ["/composer", "Composer sa montre"], ["/guide-des-tailles", "Trouver sa taille"]]],
+  ["La maison", [["/maison", "Notre histoire"], ["/savoir-faire", "Savoir-faire"], ["/ateliers", "Les ateliers"], ["/carnet", "Le carnet"], ["/lexique", "Le lexique"]]],
+  ["Service", [["/services", "Entretien et garantie"], ["/livraison", "Livraison et retours"], ["/retractation", "Se rétracter"], ["/questions", "Questions fréquentes"], ["/contact", "Contact"]]],
   ["Informations", [["/mentions-legales", "Mentions légales"], ["/conditions-de-vente", "Conditions de vente"], ["/confidentialite", "Confidentialité"]]],
 ];
 
 export default function Pied() {
   return (
-    <Pan ton="sombre" className="pied">
+    <Pan ton="sombre" forme="vague" className="pied">
       <footer>
         <Link href="/" className="pied-nom">Maison Faustian</Link>
         <nav aria-label="Pied de page">

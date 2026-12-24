@@ -78,11 +78,13 @@ export type Modele = {
   phrase: string;
   origine: string;
   choix: Choix;
-  macro: string;
-  macroMobile: string;
-  macroAlt: string;
-  ton: "clair" | "sombre";
-  galerie: { src: string; alt: string }[];
+  /** l'histoire de la montre, en paragraphes courts */
+  recit: string[];
+  /** comment et quand la porter */
+  porter: string;
+  /** la photo qui accompagne le récit */
+  portrait: { src: string; alt: string };
+  details: { titre: string; texte: string; src: string; alt: string }[];
 };
 
 const base = { taille: 38 as Taille, gravure: "" };
@@ -94,14 +96,17 @@ export const modeles: Modele[] = [
     phrase: "Cadran blanc, index noirs. La plus claire des trois.",
     origine: "La Garoupe est une plage du cap d’Antibes.",
     choix: { ...base, cadran: "blanc", boite: "acier", bracelet: "cuir-noir" },
-    macro: "/images/persiennes.webp",
-    macroMobile: "/images/persiennes-mobile.webp",
-    macroAlt: "La Garoupe sous la lumière des persiennes",
-    ton: "clair",
-    galerie: [
-      { src: "/images/garoupe-riz.webp", alt: "La Garoupe sur bracelet grains de riz" },
-      { src: "/images/cuir.webp", alt: "Le bracelet en cuir noir et ses coutures" },
-      { src: "/images/garoupe-corne.webp", alt: "La corne polie de la boîte" },
+    recit: [
+      "La Garoupe est la plus simple des trois, donc celle qui pardonne le moins. Sur un cadran blanc, la moindre maladresse se voit.",
+      "Le blanc est opalin, un peu laiteux : mat sous une lampe, presque lumineux en plein soleil. Les index et les aiguilles sont noirs et taillés à facettes. Même à l’ombre, un bord accroche toujours un reflet.",
+      "Il n’y a pas de date, et rien d’écrit en bas du cadran. Le nom, les heures, et beaucoup de place autour.",
+    ],
+    porter: "Sur cuir noir avec une veste, sur grains de riz avec une chemise ouverte.",
+    portrait: { src: "/images/garoupe-riz.webp", alt: "La Garoupe sur bracelet grains de riz, au soleil" },
+    details: [
+      { titre: "Des index à facettes", texte: "Chaque bâton est taillé sur quatre faces, poli, puis fixé sur le cadran. À midi, ils sont deux.", src: "/images/index.webp", alt: "Les index noirs à facettes autour de midi" },
+      { titre: "Des cornes courbes", texte: "Elles descendent vers le poignet au lieu de dépasser. La montre paraît plus petite et tient mieux en place.", src: "/images/garoupe-corne.webp", alt: "La courbe d’une corne en acier poli" },
+      { titre: "Un cuir qui vieillit bien", texte: "Du veau pleine fleur, cousu ton sur ton. Il fonce et s’assouplit pendant les premières semaines.", src: "/images/cuir.webp", alt: "Les coutures du bracelet en cuir noir" },
     ],
   },
   {
@@ -110,14 +115,17 @@ export const modeles: Modele[] = [
     phrase: "Boîte noire, cadran noir. Seuls les index prennent la\u00a0lumière.",
     origine: "L’Estérel est le massif qui tombe dans la mer entre Cannes et Saint-Raphaël.",
     choix: { ...base, cadran: "noir", boite: "noir", bracelet: "cuir-noir" },
-    macro: "/images/esterel-macro.webp",
-    macroMobile: "/images/esterel-mobile.webp",
-    macroAlt: "L’Estérel noire dans la pénombre",
-    ton: "sombre",
-    galerie: [
-      { src: "/images/esterel-riz.webp", alt: "L’Estérel sur bracelet grains de riz noirci" },
-      { src: "/images/esterel-couronne.webp", alt: "La couronne cannelée de l’Estérel" },
-      { src: "/images/cuir.webp", alt: "Le bracelet en cuir noir et ses coutures" },
+    recit: [
+      "Tout est noir : la boîte, le cadran, le cuir. Pour lire l’heure, il reste les index et les aiguilles, argentés et polis.",
+      "Le cadran est brossé en rayons, du centre vers le bord. De face, il paraît uni. Penchez le poignet, et un éventail de lumière fait le tour.",
+      "La boîte est en acier noirci. La couleur est déposée sous vide, en une couche très fine et bien plus dure que l’acier.",
+    ],
+    porter: "Le soir, surtout. Elle disparaît sous une manche et réapparaît quand on lève son verre.",
+    portrait: { src: "/images/esterel-riz.webp", alt: "L’Estérel sur bracelet grains de riz noirci" },
+    details: [
+      { titre: "Des aiguilles à deux faces", texte: "Un côté poli, un côté satiné. Quand l’un s’éteint, l’autre s’allume : on lit l’heure avec très peu de lumière.", src: "/images/aiguilles.webp", alt: "Les aiguilles dauphine de l’Estérel, de très près" },
+      { titre: "Une couronne cannelée", texte: "Trente-quatre cannelures, assez profondes pour être saisies du bout des doigts.", src: "/images/esterel-couronne.webp", alt: "La couronne cannelée de l’Estérel" },
+      { titre: "Un soleillage noir", texte: "Un brossage en rayons, du centre vers le bord. C’est lui qui fait tourner la lumière.", src: "/images/fin-soleillage.webp", alt: "Le brossage en rayons du cadran noir" },
     ],
   },
   {
@@ -126,14 +134,17 @@ export const modeles: Modele[] = [
     phrase: "Cadran argenté. Les secondes tournent à part, à\u00a0six\u00a0heures.",
     origine: "C’est la rade de Villefranche-sur-Mer.",
     choix: { ...base, cadran: "argent", boite: "acier", bracelet: "cuir-gris" },
-    macro: "/images/rade-macro.webp",
-    macroMobile: "/images/rade-mobile.webp",
-    macroAlt: "La Rade argentée, vue de trois quarts",
-    ton: "sombre",
-    galerie: [
-      { src: "/images/rade-riz.webp", alt: "La Rade sur bracelet grains de riz" },
-      { src: "/images/rade-secondes.webp", alt: "Le compteur des secondes de la Rade" },
-      { src: "/images/cuir.webp", alt: "Les coutures du bracelet en cuir" },
+    recit: [
+      "Sur la Rade, les secondes ont leur propre cadran. Il est creusé à six heures, gravé de sillons très fins, et une petite aiguille en fait le tour chaque minute.",
+      "L’argent du grand cadran change avec le ciel : presque blanc à midi, gris de plomb quand il pleut. Il est brossé en rayons, comme celui de l’Estérel, et la différence est surprenante.",
+      "La petite seconde vient des montres de poche. Elle donne à la Rade un air plus ancien, et laisse le centre du cadran aux heures et aux minutes.",
+    ],
+    porter: "Tous les jours, avec tout. Le cuir gris suit le cadran, les grains de riz en font une montre de fête.",
+    portrait: { src: "/images/rade-riz.webp", alt: "La Rade sur bracelet grains de riz" },
+    details: [
+      { titre: "Un compteur creusé", texte: "Il est plus bas que le cadran, et son fond est azuré : des cercles serrés, où la lumière dessine une croix.", src: "/images/fin-azurage.webp", alt: "Les sillons concentriques du compteur des secondes" },
+      { titre: "Un cuir velouté", texte: "Du veau gris, ouvert en surface, aux coutures claires. C’est le plus souple de nos trois cuirs.", src: "/images/bracelet-cuir-gris.webp", alt: "Le bracelet en cuir gris" },
+      { titre: "Neuf rangs de grains", texte: "Le bracelet en acier se change sans outil. Il coule sur le poignet et ne pince pas.", src: "/images/fin-satin.webp", alt: "Les grains polis et les maillons satinés du bracelet" },
     ],
   },
 ];
@@ -157,9 +168,10 @@ export const nettoyerGravure = (t: string) =>
     .replace(/[^A-ZÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒ0-9 .&'’-]/g, "")
     .slice(0, GRAVURE_MAX);
 
-export const fiche = (c: Choix): [string, string][] => {
+/** La fiche technique, par parties de la montre. */
+export const fiche = (c: Choix): [string, [string, string][]][] => {
   const t = tailles[c.taille];
-  return [
+  const f: [string, string][] = [
     ["Boîte", `${boites[c.boite].nom} 316L, ${c.taille} mm`],
     ["Épaisseur", `${String(t.epaisseur).replace(".", ",")} mm`],
     ["Corne à corne", `${String(t.corne).replace(".", ",")} mm`],
@@ -174,5 +186,12 @@ export const fiche = (c: Choix): [string, string][] => {
     ["Étanchéité", "50 mètres"],
     ["Bracelet", bracelets[c.bracelet].matiere],
     ["Entre-cornes", `${t.bracelet} mm`],
+  ];
+  const prendre = (...noms: string[]) => noms.map((n) => f.find(([x]) => x === n)!);
+  return [
+    ["Boîte", prendre("Boîte", "Épaisseur", "Corne à corne", "Verre", "Fond", "Étanchéité")],
+    ["Cadran", prendre("Cadran", "Aiguilles")],
+    ["Mouvement", prendre("Mouvement", "Fréquence", "Rubis", "Réserve de marche")],
+    ["Bracelet", prendre("Bracelet", "Entre-cornes")],
   ];
 };

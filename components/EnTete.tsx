@@ -14,10 +14,12 @@ const GAUCHE = [
 const DROITE = [
   ["/savoir-faire", "Savoir-faire"],
   ["/maison", "La maison"],
+  ["/carnet", "Le carnet"],
 ];
 const SERVICE = [
   ["/guide-des-tailles", "Trouver sa taille"],
   ["/ateliers", "Les ateliers"],
+  ["/lexique", "Le lexique"],
   ["/services", "Entretien et garantie"],
   ["/livraison", "Livraison et retours"],
   ["/questions", "Questions fréquentes"],

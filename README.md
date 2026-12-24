@@ -15,9 +15,13 @@ npm run dev
 | E-mail, téléphone, adresse, ateliers, avis provisoire | `lib/maison.ts` |
 | Accueil | `app/page.tsx` et `components/Accueil.tsx` |
 | Histoire de la marque | `app/maison/page.tsx` |
+| Articles du carnet | `lib/carnet.ts` |
+| Lexique | `lib/lexique.ts` |
+| Photos provisoires (Unsplash) | `lib/photos.ts` |
 | Autres pages | un dossier par page dans `app/` |
 | Images | `public/images/` : garder le même nom de fichier |
-| Couleurs, tailles, espacements, relief | `app/globals.css` |
+| Couleurs, tailles, en-tête, configurateur, panier | `app/globals.css` |
+| Mise en page des parties | `app/mise-en-page.css` |
 
 ## À faire avant d'ouvrir la boutique
 
@@ -29,7 +33,10 @@ npm run dev
 
 ## Comment c'est fait
 
-- `components/Pan.tsx` et `components/Defilement.tsx` : les écrans qui se montent dessus.
+- `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote le mouvement et la couleur de l'en-tête.
+- `components/Blocs.tsx` : les mises en scène partagées (texte et image, tuiles, calibre, écrin, étapes). `components/Vue.tsx` : une image encadrée.
+- `components/Lumiere.tsx` : l'Estérel dans le noir, 21 éclairages fondus selon la position de la lampe.
+- `components/Balancier.tsx` : la vidéo du balancier. `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
 - `components/Film.tsx` : l'ouverture, pilotée par le défilement. À la fin, la montre et son nom se placent selon la hauteur réellement visible.
 - `lib/pellicule.ts` et `public/decodeur.js` : les images des films, décodées en avance hors de la page.
 - `lib/camera.ts` : la trajectoire exacte de la caméra du film. Elle doit rester identique à celle de `outils/montre-3d/film.py`.

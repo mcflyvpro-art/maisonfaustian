@@ -12,7 +12,7 @@ export default function Retractation() {
         <label className="champ-large">Numéro de commande<input className="champ" name="commande" required /></label>
       </div>
       <button type="submit" className="bouton">Confirmer la rétractation</button>
-      {ferme && <p className="message" role="status">La boutique n’est pas encore ouverte : aucune commande n’existe, rien n’a été envoyé.</p>}
+      {ferme && <p className="message" role="status">La boutique n’est pas encore ouverte : aucune commande n’existe, rien n’a été envoyé.</p>}
     </form>
   );
 }

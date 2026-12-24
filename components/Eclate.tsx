@@ -95,7 +95,7 @@ export default function Eclate() {
     <div className="eclate" ref={piste}>
       <div className="eclate-scene" ref={scene}>
         <div className="eclate-cadre">
-          <canvas ref={toile} width={760} height={1400} role="img" aria-label="La montre ouverte : verre, aiguilles, cadran, boîte, mouvement et fond" />
+          <canvas ref={toile} width={760} height={1400} role="img" aria-label="La montre ouverte : verre, aiguilles, cadran, boîte, mouvement et fond" />
           <ul>
             {PIECES.map(([nom, y]) => <li key={nom} style={{ top: `${y * 100}%` }}>{nom}</li>)}
           </ul>

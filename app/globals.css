@@ -1,0 +1,263 @@
+:root {
+  --blanc: #fff;
+  --craie: #f4f4f4;
+  --argent: #d9dadb;
+  --graphite: #5a5c5e;
+  --noir: #000;
+  --bord: clamp(20px, 3.2vw, 56px);
+  --titre: var(--apostrophe), var(--didone), "Didot", serif;
+  --doux: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  background: var(--craie);
+  color: var(--noir);
+  font-family: var(--jost), "Century Gothic", sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { overflow-x: clip; }
+img, svg { display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; padding: 0; }
+h1, h2, h3 { font: inherit; }
+::selection { background: var(--noir); color: var(--blanc); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 2px; }
+
+.invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saut { position: fixed; z-index: 30; top: 8px; left: 8px; padding: 10px 16px; background: var(--noir); color: var(--blanc); transform: translateY(-200%); }
+.saut:focus { transform: none; }
+
+/* Titres : un seul dessin de lettre, très grand ou très petit, jamais entre les deux */
+.ouverture-legende h2, .plein-texte h2, .orbe h2, .face h1, .maison-tete h1, .collection h1, .suivante span {
+  font-family: var(--titre);
+  font-size: clamp(46px, 7.4vw, 128px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.lien {
+  display: inline-block;
+  padding: 12px 0;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--doux);
+}
+@media (hover: hover) {
+  .lien:hover { background-size: 0 1px; background-position: 100% calc(100% - 9px); }
+}
+
+/* En-tête */
+.entete {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  color: var(--noir);
+  transition: transform 0.6s var(--doux), color 0.3s, background-color 0.3s;
+}
+.entete[data-sombre] { color: var(--blanc); }
+.entete[data-fond] { background: var(--craie); }
+.entete[data-fond][data-sombre] { background: var(--noir); }
+.entete[data-cache]:not(:focus-within) { transform: translateY(-101%); }
+.entete nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 76px;
+  padding: 0 var(--bord);
+}
+.entete a { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+.entete a:last-child { justify-self: end; }
+.entete a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.entete .entete-nom {
+  font-family: var(--titre);
+  font-size: clamp(21px, 2vw, 30px);
+  letter-spacing: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0.5s;
+}
+.entete .entete-nom[data-visible] { opacity: 1; visibility: visible; }
+
+/* La montre de face. Largeur de l'image : 7.04 unités du modèle, cadran : 3.2 */
+.montre { position: relative; aspect-ratio: 4 / 5; }
+.montre img { object-fit: contain; }
+.montre-loupe { position: absolute; top: 50%; left: 50%; width: 62.5%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.aiguilles { position: absolute; top: 50%; left: 50%; width: 45.4545%; aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; }
+
+/* Ouverture */
+.ouverture { height: 260svh; background: var(--craie); }
+.ouverture-scene { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.ouverture-objet {
+  --u: min(max(32vw, 32svh), 66vw);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--u) * 7.04);
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+.ouverture-legende {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0 var(--bord);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+.ouverture[data-fini] .ouverture-legende { opacity: 1; visibility: visible; }
+.ouverture-legende .lien { justify-self: end; }
+
+/* Promesse */
+.promesse, .recit { background: var(--blanc); text-align: center; padding: clamp(120px, 24svh, 260px) var(--bord); }
+.promesse p, .recit p, .introuvable h1 {
+  max-width: 21em;
+  margin: 0 auto;
+  font-family: var(--titre);
+  font-size: clamp(29px, 4vw, 62px);
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+.promesse .lien, .recit .lien { margin-top: 44px; }
+.introuvable { min-height: 100svh; display: grid; place-content: center; justify-items: center; }
+
+/* Plein cadre */
+.plein { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--noir); }
+.photo { position: absolute; inset: 0; display: block; }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.plein-texte {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 var(--bord) clamp(36px, 7svh, 72px);
+  color: var(--blanc);
+}
+
+/* Cercle */
+.orbe {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 100svh;
+  padding: 72px var(--bord);
+  background: var(--blanc);
+}
+.orbe .lien { justify-self: end; }
+.rond { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--argent); }
+.rond img { object-fit: cover; }
+.orbe .rond { width: min(50vw, 84svh); }
+
+/* Collection */
+.collection { min-height: 100svh; padding: 116px var(--bord) 96px; background: var(--craie); text-align: center; }
+.collection ul { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 28px; }
+.collection li a { display: block; }
+.collection .montre { width: min(100%, 62svh); margin: 0 auto; }
+.collection h2 { font-family: var(--titre); font-size: clamp(30px, 3vw, 46px); line-height: 1.1; margin-top: 26px; }
+.collection p { max-width: 19em; margin: 10px auto 0; color: var(--graphite); text-wrap: balance; }
+
+/* Page d'une montre */
+.face {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 100svh;
+  padding: 76px var(--bord) 20px;
+  background: var(--craie);
+}
+.face .montre { height: min(calc(100svh - 96px), 62vw); }
+.face-texte { justify-self: end; max-width: 15.5em; display: grid; gap: 0.9em; }
+.face-texte p + p { color: var(--graphite); }
+
+.fiche {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(40px, 7vw, 130px);
+  padding: clamp(80px, 14svh, 160px) var(--bord);
+  background: var(--blanc);
+}
+.fiche dl { max-width: 540px; width: 100%; }
+.fiche dl div { display: grid; grid-template-columns: 8.5em 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--argent); }
+.fiche dl div:last-child { border: 0; }
+.fiche dt { color: var(--graphite); }
+
+.suivante { display: block; padding-top: clamp(64px, 11svh, 120px); background: var(--craie); text-align: center; overflow: hidden; }
+.suivante-cadre { height: min(56svh, 74vw); margin-top: 32px; overflow: hidden; }
+.suivante .montre { width: min(132svh, 165vw); left: 50%; transform: translate(-50%, -24%); }
+
+/* La maison */
+.maison-tete { background: var(--argent); }
+.maison-tete h1 { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-62%); text-align: center; }
+.recit { display: grid; gap: 1.1em; justify-items: center; font-size: 17px; }
+.recit p + p { margin-top: clamp(28px, 5svh, 56px); }
+/* deux cercles qui se rencontrent */
+.duo { display: flex; justify-content: center; padding: 0 var(--bord); background: var(--blanc); }
+.duo .rond { width: min(46vw, 78svh); background: none; mix-blend-mode: multiply; }
+.duo .rond + .rond { margin-left: calc(min(46vw, 78svh) * -0.14); }
+
+/* Pied */
+.pied { background: var(--noir); color: var(--blanc); }
+.eclipse { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+.eclipse-cadre { position: absolute; top: 50%; left: 50%; width: max(100vw, calc(100svh * 22 / 13), calc(560px * 22 / 13)); aspect-ratio: 22 / 13; transform: translate(-50%, -50%); }
+.eclipse .aiguilles { width: 51.6129%; }
+.pied-bas { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 40px var(--bord) 44px; }
+.pied-nom { font-family: var(--titre); font-size: 26px; }
+.pied-bas nav { display: flex; gap: 34px; }
+.pied-bas a { display: inline-flex; align-items: center; min-height: 44px; }
+.pied-bas p { justify-self: end; color: #a5a7a9; }
+@media (hover: hover) {
+  .pied-bas nav a:hover, .entete nav a:not(.entete-nom):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+}
+
+@media (max-width: 760px) {
+  .photo img { object-position: var(--pos-m, 50% 50%); }
+  .entete nav { height: 64px; }
+
+  .ouverture-legende { align-items: end; padding-bottom: 30px; }
+  .ouverture-legende h2 { font-size: 30px; line-height: 44px; }
+  .ouverture-legende .lien { font-size: 16px; padding: 10px 0; }
+
+  .orbe { grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 30px; }
+  .orbe .rond { width: 88vw; }
+  .orbe .lien { justify-self: center; }
+
+  .collection ul { grid-template-columns: 1fr; gap: 72px; }
+  .collection .montre { width: 78vw; }
+
+  .face { grid-template-columns: 1fr; justify-items: center; padding-top: 88px; padding-bottom: 72px; text-align: center; min-height: 0; }
+  .face .montre { height: auto; width: min(100%, 64svh); margin: 26px 0 28px; }
+  .face-texte { justify-self: center; max-width: 19em; }
+
+  .fiche { grid-template-columns: 1fr; padding-top: 24px; }
+  .plein + .fiche { padding-top: 72px; }
+  .fiche dl div { grid-template-columns: 6.2em 1fr; }
+
+  .maison-tete h1 { transform: translateY(-110%); }
+  .duo { flex-direction: column; align-items: center; }
+  .duo .rond { width: 84vw; }
+  .duo .rond + .rond { margin: -11.7vw 0 0; }
+
+  .eclipse-cadre { width: max(100vw, calc(100svh * 2 / 3), calc(560px * 2 / 3)); aspect-ratio: 2 / 3; }
+  .eclipse .aiguilles { width: 72.7273%; }
+  .pied-bas { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+  .pied-bas nav { flex-wrap: wrap; justify-content: center; gap: 0 26px; }
+  .pied-bas p { justify-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .ouverture { height: 100svh; }
+  .ouverture-objet { width: min(calc(100svh / 6.2 * 7.04), calc(100vw / 4.7 * 7.04)); }
+  .ouverture-legende { opacity: 1; visibility: visible; }
+}

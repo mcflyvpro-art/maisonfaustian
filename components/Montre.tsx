@@ -1,26 +1,172 @@
+"use client";
+
 import Image from "next/image";
-import Aiguilles from "./Aiguilles";
-import type { Montre as M } from "@/lib/montres";
+import { useEffect, useRef, useState } from "react";
+import type { Choix } from "@/lib/catalogue";
+import { DEMI, dessiner, type Pose } from "@/lib/aiguilles-gl";
 
-const OMBRE = { garoupe: 0.17, esterel: 0.45, rade: 0.24 };
+/** 10 h 08 et 36 secondes : la pose classique, avant la mise à l'heure. */
+const POSE: Pose = { h: 304, m: 48.6, s: 216 };
+const DUREE = 2200;
 
-/** La montre vue de face, à l'heure. */
-export default function Montre({ montre, sizes, loupe = false, priority = false }: {
-  montre: M;
+type Vue = Pick<Choix, "cadran" | "boite" | "bracelet">;
+
+/** Une image qui laisse place à la suivante en fondu quand le choix change. */
+function Couche({ src, className, sizes, preload, montree }: {
+  src: string;
+  className: string;
   sizes: string;
-  /** ajoute l'image haute définition de la boîte, pour les très gros plans */
-  loupe?: boolean;
-  priority?: boolean;
+  preload?: boolean;
+  /** prévient quand une nouvelle image est vraiment à l'écran */
+  montree?: (src: string) => void;
 }) {
+  const [images, setImages] = useState([{ src, pret: true }]);
+  useEffect(() => {
+    setImages((l) => (l[l.length - 1].src === src ? l : [l[l.length - 1], { src, pret: false }]));
+  }, [src]);
+  const arrivee = (s: string) => {
+    montree?.(s);
+    setImages((l) => l.map((x) => (x.src === s ? { ...x, pret: true } : x)));
+    setTimeout(() => setImages((l) => (l.length > 1 && l[l.length - 1].src === s ? l.slice(-1) : l)), 600);
+  };
+  const dernier = images[images.length - 1];
+  return images.map((x) => (
+    <div key={x.src} className={className} data-cachee={(x === dernier ? !x.pret : dernier.pret) || undefined}>
+      <Image src={x.src} alt="" fill sizes={sizes} preload={preload} loading={preload ? undefined : "eager"} onLoad={() => arrivee(x.src)} />
+    </div>
+  ));
+}
+
+/**
+ * La montre de face, à l'heure du visiteur.
+ * Le bracelet, la boîte et le cadran sont trois images superposées ; les aiguilles sont calculées.
+ * La lumière tourne quand on fait défiler ou quand on bouge la souris.
+ */
+export default function Montre({ choix, nom, sizes, preload = false, lancer = true, ombre = true }: {
+  choix: Vue;
+  nom: string;
+  sizes: string;
+  preload?: boolean;
+  /** faux tant que la montre doit rester figée à 10 h 08 */
+  lancer?: boolean;
+  ombre?: boolean;
+}) {
+  const cadre = useRef<HTMLDivElement>(null);
+  const toile = useRef<HTMLCanvasElement>(null);
+  const [proche, setProche] = useState(false);
+  // les aiguilles changent en même temps que le cadran, pas avant
+  const [cadran, setCadran] = useState(choix.cadran);
+  const petite = cadran === "argent";
+  const clair = cadran === "blanc" ? 0.07 : 0.86;
+  const lancement = useRef(lancer);
+  lancement.current = lancer;
+
+  useEffect(() => {
+    const el = cadre.current;
+    const c = toile.current;
+    if (!el || !c) return;
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let id = 0;
+    let visible = false;
+    let depuis = 0;
+    let tour = 0;
+    let souris = 0;
+    let dernier = "";
+
+    const taille = () => {
+      const l = el.offsetWidth * (DEMI * 2 / 7.04);
+      const t = Math.round(Math.min(1400, Math.max(80, l * Math.min(2.5, Math.max(2, devicePixelRatio || 1)))));
+      if (c.width !== t) {
+        c.width = c.height = t;
+        dernier = "";
+      }
+    };
+
+    const image = (t: number) => {
+      id = visible ? requestAnimationFrame(image) : 0;
+      const r = el.getBoundingClientRect();
+      const y = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      const cible = calme ? 0 : Math.max(-26, Math.min(26, y * -42 + souris));
+      tour += (cible - tour) * 0.09;
+
+      const d = new Date();
+      const s = d.getSeconds() + (calme ? 0 : Math.floor(d.getMilliseconds() / 125) / 8);
+      const m = d.getMinutes() + s / 60;
+      const h = (d.getHours() % 12) + m / 60;
+      let pose: Pose = { h: h * 30, m: m * 6, s: s * 6 };
+      if (!lancement.current) {
+        depuis = 0;
+        pose = POSE;
+      } else if (!calme) {
+        if (!depuis) depuis = t;
+        const k = Math.min(1, (t - depuis) / DUREE);
+        if (k < 1) {
+          const e = 1 - Math.pow(1 - k, 4);
+          const vers = (a: number, b: number) => a + (((b - a) % 360) + 360) % 360 * e;
+          pose = { h: vers(POSE.h, pose.h), m: vers(POSE.m, pose.m), s: vers(POSE.s, pose.s) };
+        }
+      }
+      const signe = `${pose.h.toFixed(2)}|${pose.m.toFixed(2)}|${pose.s.toFixed(2)}|${tour.toFixed(1)}`;
+      if (signe === dernier) return;
+      dernier = signe;
+      el.style.setProperty("--gauche", (Math.max(0, -tour) / 26).toFixed(3));
+      el.style.setProperty("--droite", (Math.max(0, tour) / 26).toFixed(3));
+      dessiner(c, { pose, tour, petite, clair });
+    };
+
+    const vue = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) {
+          setProche(true);
+          taille();
+          if (!id) id = requestAnimationFrame(image);
+        }
+      },
+      { rootMargin: "20% 0px" },
+    );
+    vue.observe(el);
+    const mesure = new ResizeObserver(taille);
+    mesure.observe(el);
+    const bouger = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") souris = (e.clientX / innerWidth - 0.5) * 30;
+    };
+    addEventListener("pointermove", bouger, { passive: true });
+    return () => {
+      cancelAnimationFrame(id);
+      visible = false;
+      vue.disconnect();
+      mesure.disconnect();
+      removeEventListener("pointermove", bouger);
+    };
+  }, [petite, clair]);
+
+  const corps = `/images/c/corps-${choix.boite}-${choix.cadran}`;
+  const bracelet = `/images/c/bracelet-${choix.bracelet}`;
+  const metal = choix.bracelet.startsWith("riz");
   return (
-    <div className="montre">
-      <Image src={`/images/${montre.slug}-face.webp`} alt={`Montre ${montre.nom} vue de face`} fill sizes={sizes} preload={priority} />
-      {loupe && (
-        <div className="montre-loupe">
-          <Image src={`/images/${montre.slug}-loupe.webp`} alt="" fill sizes="(max-width: 760px) 260vw, 145vw" preload={priority} />
+    <div className="montre" ref={cadre} role="img" aria-label={nom}>
+      {ombre && (
+        <div className="montre-ombre">
+          <Image src="/images/c/ombre.webp" alt="" fill sizes="40vw" />
         </div>
       )}
-      <Aiguilles lumiere={montre.slug} petiteSeconde={montre.petiteSeconde} encre={montre.encre} ombre={OMBRE[montre.slug]} />
+      <Couche src={`${bracelet}-0.webp`} className="montre-bracelet" sizes={sizes} preload={preload} />
+      {proche && metal && (
+        <>
+          <Couche src={`${bracelet}-1.webp`} className="montre-bracelet jour-gauche" sizes={sizes} />
+          <Couche src={`${bracelet}-2.webp`} className="montre-bracelet jour-droite" sizes={sizes} />
+        </>
+      )}
+      <Couche src={`${corps}-0.webp`} className="montre-corps" sizes={sizes} preload={preload}
+        montree={(s) => setCadran((["blanc", "noir", "argent"] as const).find((k) => s.includes(`-${k}-0.`)) ?? choix.cadran)} />
+      {proche && (
+        <>
+          <Couche src={`${corps}-1.webp`} className="montre-corps jour-gauche" sizes={sizes} />
+          <Couche src={`${corps}-2.webp`} className="montre-corps jour-droite" sizes={sizes} />
+        </>
+      )}
+      <canvas ref={toile} className="montre-aiguilles" width={8} height={8} />
     </div>
   );
 }

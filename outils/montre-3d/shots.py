@@ -1,4 +1,4 @@
-import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from watch import *
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', '')
 M={'garoupe':dict(dial='white',strap='black'),'esterel':dict(dial='black',strap='black',case='dlc'),'rade':dict(dial='silver',strap='grey',small_seconds=True)}

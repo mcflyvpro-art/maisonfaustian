@@ -2,60 +2,74 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Montre from "@/components/Montre";
+import Configurateur from "@/components/Configurateur";
+import Pan from "@/components/Pan";
 import Photo from "@/components/Photo";
-import { montre, montres } from "@/lib/montres";
+import { fiche, modele, modeles } from "@/lib/catalogue";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
-export const generateStaticParams = () => montres.map(({ slug }) => ({ slug }));
+export const generateStaticParams = () => modeles.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const m = montre((await params).slug);
-  return m ? { title: m.nom, description: m.texte } : {};
+  const m = modele((await params).slug);
+  return m ? { title: m.nom, description: m.phrase } : {};
 }
 
 export default async function Page({ params }: Props) {
-  const m = montre((await params).slug);
+  const m = modele((await params).slug);
   if (!m) notFound();
-  const suivante = montres[(montres.indexOf(m) + 1) % montres.length];
+  const autres = modeles.filter((x) => x !== m);
 
   return (
     <>
-      <section className="face" data-ton="clair">
-        <h1>{m.nom}</h1>
-        <Montre montre={m} sizes="(max-width: 760px) 90vw, 50vw" priority />
-        <div className="face-texte">
-          <p>{m.texte}</p>
-          <p>{m.origine}</p>
-        </div>
-      </section>
+      <Pan className="pan-produit">
+        <Configurateur
+          depart={m.choix}
+          titre={m.nom}
+          texte={<div className="options-texte"><p>{m.phrase}</p><p>{m.origine}</p></div>}
+        />
+      </Pan>
 
-      <section className="plein" data-ton={m.macroSombre ? "sombre" : "clair"}>
+      <Pan ton={m.ton} className="plein">
         <Photo src={m.macro} mobile={m.macroMobile} alt={m.macroAlt} />
-      </section>
+      </Pan>
 
-      <section className="fiche" data-ton="clair">
-        <div className="rond">
-          <Image src={m.detail} alt={m.detailAlt} fill sizes="(max-width: 760px) 90vw, 45vw" />
-        </div>
+      <Pan className="galerie">
+        <ul tabIndex={0} aria-label={`Photos de la ${m.nom}`}>
+          {m.galerie.map((g) => (
+            <li key={g.src}><Image src={g.src} alt={g.alt} fill sizes="(max-width: 760px) 86vw, 34vw" /></li>
+          ))}
+        </ul>
+      </Pan>
+
+      <Pan className="fiche">
+        <h2>Caractéristiques</h2>
         <dl>
-          {m.fiche.map(([titre, valeur]) => (
-            <div key={titre}>
-              <dt>{titre}</dt>
-              <dd>{valeur}</dd>
-            </div>
+          {fiche(m.choix).map(([titre, valeur]) => (
+            <div key={titre}><dt>{titre}</dt><dd>{valeur}</dd></div>
           ))}
         </dl>
-      </section>
+      </Pan>
 
-      <Link className="suivante" href={`/montres/${suivante.slug}`} data-ton="clair">
-        <span>{suivante.nom}</span>
-        <div className="suivante-cadre">
-          <Montre montre={suivante} sizes="(max-width: 760px) 130vw, 60vw" />
+      <Pan ton="sombre" className="plein plein-ombre">
+        <Photo src="/images/mouvement.webp" mobile="/images/mouvement-mobile.webp" alt="Le mouvement automatique, vu par le fond" />
+        <div className="plein-texte">
+          <h2>Le mouvement</h2>
+          <Link className="lien" href="/savoir-faire">Le savoir-faire</Link>
         </div>
-      </Link>
+      </Pan>
+
+      {autres.slice(0, 1).map((a) => (
+        <Pan key={a.slug} ton={a.ton} className={`plein ${a.ton === "sombre" ? "plein-ombre" : "plein-haut"}`}>
+          <Photo src={a.macro} mobile={a.macroMobile} alt={a.macroAlt} />
+          <div className="plein-texte">
+            <h2>{a.nom}</h2>
+            <Link className="lien" href={`/montres/${a.slug}`}>Voir la montre</Link>
+          </div>
+        </Pan>
+      ))}
     </>
   );
 }

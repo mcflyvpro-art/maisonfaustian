@@ -1,54 +1,66 @@
-import Image from "next/image";
 import Link from "next/link";
-import Montre from "@/components/Montre";
-import Ouverture from "@/components/Ouverture";
+import Accueil from "@/components/Accueil";
+import Essayage from "@/components/Essayage";
+import Pan from "@/components/Pan";
 import Photo from "@/components/Photo";
-import { montre } from "@/lib/montres";
 
-export default function Accueil() {
-  const garoupe = montre("garoupe")!;
+const MER = "https://images.unsplash.com/photo-1601723409541-82a67876889e?w=2400&q=85&fm=jpg&sat=-100";
+
+export default function Page() {
   return (
     <>
-      <h1 className="invisible">Maison Faustian</h1>
+      <Pan className="pan-film">
+        <h1 className="invisible">Maison Faustian</h1>
+        <Accueil />
+      </Pan>
 
-      <Ouverture
-        legende={
-          <>
-            <h2>Garoupe</h2>
-            <Link className="lien" href="/montres/garoupe">Voir la montre</Link>
-          </>
-        }
-      >
-        <Montre montre={garoupe} sizes="(max-width: 760px) 420vw, 225vw" loupe priority />
-      </Ouverture>
-
-      <section className="promesse" data-ton="clair">
+      <Pan className="promesse">
         <p>
-          Deux amis, la même passion pour l’horlogerie, et une promesse : proposer des montres de la meilleure
+          Deux amis, la même passion pour l’horlogerie, et une promesse&nbsp;: proposer des montres de la meilleure
           qualité, au meilleur prix.
         </p>
         <Link className="lien" href="/maison">La maison</Link>
-      </section>
+      </Pan>
 
-      <section className="plein" data-ton="clair">
+      <Pan className="plein">
         <Photo src="/images/persiennes.webp" mobile="/images/persiennes-mobile.webp" alt="La Garoupe posée sur un mur blanc, sous la lumière des persiennes" />
-      </section>
+      </Pan>
 
-      <section className="plein" data-ton="sombre">
+      <Pan ton="sombre" className="plein">
         <Photo src="/images/esterel-macro.webp" mobile="/images/esterel-mobile.webp" alt="L’Estérel noire, vue de trois quarts dans la pénombre" />
         <div className="plein-texte">
           <h2>Estérel</h2>
           <Link className="lien" href="/montres/esterel">Voir la montre</Link>
         </div>
-      </section>
+      </Pan>
 
-      <section className="orbe" data-ton="clair">
-        <h2>Rade</h2>
-        <div className="rond">
-          <Image src="/images/rade-secondes.webp" alt="Le compteur des secondes de la Rade" fill sizes="(max-width: 760px) 88vw, 50vw" />
+      <Pan ton="sombre" className="plein plein-ombre">
+        <Photo src="/images/rade-macro.webp" mobile="/images/rade-mobile.webp" alt="La Rade et son compteur des secondes à six heures" position="50% 40%" />
+        <div className="plein-texte">
+          <h2>Rade</h2>
+          <Link className="lien" href="/montres/rade">Voir la montre</Link>
         </div>
-        <Link className="lien" href="/montres/rade">Voir la montre</Link>
-      </section>
+      </Pan>
+
+      <Pan className="studio">
+        <Essayage />
+      </Pan>
+
+      <Pan ton="sombre" className="plein plein-ombre">
+        <Photo src="/images/mouvement.webp" mobile="/images/mouvement-mobile.webp" alt="Le mouvement automatique et sa masse oscillante montée sur billes" />
+        <div className="plein-texte">
+          <h2>Le mouvement</h2>
+          <Link className="lien" href="/savoir-faire">Le savoir-faire</Link>
+        </div>
+      </Pan>
+
+      <Pan className="plein plein-haut">
+        <Photo src={MER} alt="Un voilier au mouillage sur une mer calme" position="70% 100%" positionMobile="82% 100%" />
+        <div className="plein-texte">
+          <h2>La maison</h2>
+          <Link className="lien" href="/maison">Notre histoire</Link>
+        </div>
+      </Pan>
     </>
   );
 }

@@ -2,55 +2,102 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePanier } from "@/lib/panier";
 
-/** En-tête symétrique. Sa couleur suit la section qui passe dessous, il s'efface quand on descend. */
+const GAUCHE = [
+  ["/montres", "Montres"],
+  ["/bracelets", "Bracelets"],
+  ["/composer", "Composer"],
+];
+const DROITE = [
+  ["/savoir-faire", "Savoir-faire"],
+  ["/maison", "La maison"],
+];
+const SERVICE = [
+  ["/guide-des-tailles", "Trouver sa taille"],
+  ["/ateliers", "Les ateliers"],
+  ["/services", "Entretien et garantie"],
+  ["/livraison", "Livraison et retours"],
+  ["/questions", "Questions fréquentes"],
+  ["/contact", "Contact"],
+];
+
+/** En-tête symétrique. Sa couleur suit le pan qui passe dessous, il s'efface quand on descend. */
 export default function EnTete() {
   const chemin = usePathname();
-  const [sombre, setSombre] = useState(false);
-  const [cache, setCache] = useState(false);
-  const [fond, setFond] = useState(false);
-  const [nom, setNom] = useState(chemin !== "/");
+  const { nombre } = usePanier();
+  const [etat, setEtat] = useState({ sombre: false, cache: false, pose: false });
+  const menu = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    let avant = window.scrollY;
+    menu.current?.close();
+    let avant = scrollY;
     let demande = 0;
+    let cache = false;
     const lire = () => {
       demande = 0;
-      const y = window.scrollY;
-      const zones = document.querySelectorAll<HTMLElement>("[data-ton]");
+      const y = scrollY;
       let ton = "clair";
-      zones.forEach((z) => {
+      document.querySelectorAll<HTMLElement>(".pan").forEach((z) => {
         const r = z.getBoundingClientRect();
-        if (r.top <= 36 && r.bottom > 36) ton = z.dataset.ton ?? "clair";
+        if (r.top <= 38 && r.bottom > 38) ton = z.dataset.ton ?? "clair";
       });
-      setSombre(ton === "sombre");
       if (Math.abs(y - avant) > 6) {
-        setCache(y > avant && y > 60);
+        cache = y > avant && y > 60;
         avant = y;
       }
-      setFond(y > 60);
-      // sur l'accueil, le nom est d'abord porté par le cadran
-      setNom(chemin !== "/" || y > 60);
+      setEtat((e) => {
+        const n = { sombre: ton === "sombre", cache, pose: y > 10 };
+        return e.sombre === n.sombre && e.cache === n.cache && e.pose === n.pose ? e : n;
+      });
     };
     const planifier = () => {
       if (!demande) demande = requestAnimationFrame(lire);
     };
     lire();
-    window.addEventListener("scroll", planifier, { passive: true });
+    addEventListener("scroll", planifier, { passive: true });
     return () => {
       cancelAnimationFrame(demande);
-      window.removeEventListener("scroll", planifier);
+      removeEventListener("scroll", planifier);
     };
   }, [chemin]);
 
+  const lien = ([href, nom]: string[]) => (
+    <Link key={href} href={href} aria-current={chemin.startsWith(href) ? "page" : undefined}>{nom}</Link>
+  );
+  const panier = (
+    <Link href="/panier" className="entete-panier" aria-label={`Panier, ${nombre} article${nombre > 1 ? "s" : ""}`}>
+      Panier{nombre > 0 && <span>{nombre}</span>}
+    </Link>
+  );
+
   return (
-    <header className="entete" data-sombre={sombre || undefined} data-cache={cache || undefined} data-fond={fond || undefined}>
+    <header className="entete" data-sombre={etat.sombre || undefined} data-cache={etat.cache || undefined} data-pose={etat.pose || undefined} data-brume={(chemin === "/" && !etat.pose) || undefined}>
       <nav aria-label="Navigation principale">
-        <Link href="/montres" aria-current={chemin.startsWith("/montres") ? "page" : undefined}>Montres</Link>
-        <Link href="/" className="entete-nom" data-visible={nom || undefined}>Maison Faustian</Link>
-        <Link href="/maison" aria-current={chemin === "/maison" ? "page" : undefined}>La maison</Link>
+        <div className="entete-gauche">
+          <button type="button" className="entete-menu" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">Menu</button>
+          {GAUCHE.map(lien)}
+        </div>
+        <Link href="/" className="entete-nom" data-visible={chemin !== "/" || etat.pose || undefined}>Maison Faustian</Link>
+        <div className="entete-droite">
+          {DROITE.map(lien)}
+          {panier}
+        </div>
       </nav>
+      <dialog className="menu" ref={menu} aria-label="Menu" onClick={(e) => e.target === e.currentTarget && menu.current?.close()}>
+        <div className="menu-corps">
+          <button type="button" className="menu-fermer" onClick={() => menu.current?.close()}>Fermer</button>
+          <nav aria-label="Menu">
+            <ul className="menu-grand">
+              {[...GAUCHE, ...DROITE].map((l) => <li key={l[0]}>{lien(l)}</li>)}
+            </ul>
+            <ul className="menu-petit">
+              {SERVICE.map((l) => <li key={l[0]}>{lien(l)}</li>)}
+            </ul>
+          </nav>
+        </div>
+      </dialog>
     </header>
   );
 }

@@ -2,8 +2,8 @@ Images 3D des montres (Blender en Python, sans interface).
 
 ```bash
 pip install bpy opencv-python numpy pillow
-mkdir -p out
-python3 shots.py 0.3 24 gf        # aperçu rapide d'une image (codes en bas de shots.py)
-python3 shots.py 1 40 gf          # version définitive
-python3 export.py out             # passage en noir et blanc, export dans public/images
+python3 prod.py corps bra      # boîtes, cadrans et bracelets superposables, sous trois lumières
+python3 film.py p 0 50 1 14 1  # film d'ouverture, téléphone (l pour ordinateur)
+python3 prod.py eclate mv mvp fond gr er rr rrl cuir cuirl seul
+python3 export2.py             # courbe photo noir et blanc, puis export dans public/images
 ```

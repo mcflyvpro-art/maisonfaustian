@@ -1,27 +1,35 @@
 import Link from "next/link";
-import Photo from "./Photo";
-import Aiguilles from "./Aiguilles";
-import { montres } from "@/lib/montres";
+import Pan from "./Pan";
+import { modeles } from "@/lib/catalogue";
+import { AVIS_PROVISOIRE } from "@/lib/maison";
+
+const colonnes: [string, [string, string][]][] = [
+  ["Boutique", [...modeles.map((m) => [`/montres/${m.slug}`, m.nom] as [string, string]), ["/bracelets", "Bracelets"], ["/composer", "Composer sa montre"], ["/guide-des-tailles", "Trouver sa taille"]]],
+  ["La maison", [["/maison", "Notre histoire"], ["/savoir-faire", "Savoir-faire"], ["/ateliers", "Les ateliers"], ["/contact", "Contact"]]],
+  ["Service", [["/services", "Entretien et garantie"], ["/livraison", "Livraison et retours"], ["/retractation", "Se rétracter"], ["/questions", "Questions fréquentes"]]],
+  ["Informations", [["/mentions-legales", "Mentions légales"], ["/conditions-de-vente", "Conditions de vente"], ["/confidentialite", "Confidentialité"]]],
+];
 
 export default function Pied() {
   return (
-    <footer className="pied" data-ton="sombre">
-      <div className="eclipse" aria-hidden="true">
-        <div className="eclipse-cadre">
-          <Photo src="/images/eclipse.webp" mobile="/images/eclipse-mobile.webp" alt="" />
-          <Aiguilles lumiere="eclipse" ombre={0} />
-        </div>
-      </div>
-      <div className="pied-bas">
+    <Pan ton="sombre" className="pied">
+      <footer>
         <Link href="/" className="pied-nom">Maison Faustian</Link>
         <nav aria-label="Pied de page">
-          {montres.map((m) => (
-            <Link key={m.slug} href={`/montres/${m.slug}`}>{m.nom}</Link>
+          {colonnes.map(([titre, liens]) => (
+            <div key={titre}>
+              <h2>{titre}</h2>
+              <ul>
+                {liens.map(([href, nom]) => <li key={href}><Link href={href}>{nom}</Link></li>)}
+              </ul>
+            </div>
           ))}
-          <Link href="/maison">La maison</Link>
         </nav>
-        <p>© {new Date().getFullYear()} Maison Faustian</p>
-      </div>
-    </footer>
+        <div className="pied-bas">
+          <p>{AVIS_PROVISOIRE}</p>
+          <p>© {new Date().getFullYear()} Maison Faustian</p>
+        </div>
+      </footer>
+    </Pan>
   );
 }

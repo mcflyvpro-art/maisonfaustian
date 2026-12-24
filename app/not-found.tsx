@@ -1,10 +1,10 @@
 import Link from "next/link";
+import Page from "@/components/Page";
 
 export default function Introuvable() {
   return (
-    <section className="promesse introuvable" data-ton="clair">
-      <h1>Cette page n’existe pas.</h1>
-      <Link className="lien" href="/montres">Voir les montres</Link>
-    </section>
+    <Page titre="Cette page n’existe pas.">
+      <Link className="bouton" href="/montres">Voir les montres</Link>
+    </Page>
   );
 }

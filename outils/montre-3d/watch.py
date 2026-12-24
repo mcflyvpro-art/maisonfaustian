@@ -155,9 +155,9 @@ def superell(a, b, e=3.2, n=56):
 def text(body, size, y, z, mat, parent, spacing=1.12):
     c = bpy.data.curves.new('t', 'FONT'); c.body = body; c.size = size; c.align_x = 'CENTER'; c.align_y = 'CENTER'
     c.font = bpy.data.fonts.load(ICI+'antic-didone.ttf', check_existing=True); c.space_character = spacing
-    c.extrude = .0008; c.offset = .0011; o = bpy.data.objects.new('text', c); o.location = (0, y, z); c.materials.append(mat); return link(o, parent)
+    c.extrude = .0008; c.offset = .0019; o = bpy.data.objects.new('text', c); o.location = (0, y, z); c.materials.append(mat); return link(o, parent)
 
-def build(dial='white', strap='black', small_seconds=False, hands=(10, 8, 36), crystal=True, with_text=True, strap_mode='worn', stitch=None, case='steel'):
+def build(dial='white', strap='black', small_seconds=False, hands=(10, 8, 36), crystal=True, with_text=True, strap_mode='worn', stitch=None, case='steel', open_case=False):
     root = link(bpy.data.objects.new('watch', None))
     steel = bsdf('steel', .82, 1, .055) if case == 'steel' else bsdf('dlc', .085, 1, .10); steel2 = bsdf('steel_satin', .7, 1, .26) if case == 'steel' else bsdf('dlc2', .06, 1, .3)
     hand_m = bsdf('hand', .86, 1, .08) if dial != 'white' else bsdf('hand', .10, 1, .09)
@@ -166,11 +166,11 @@ def build(dial='white', strap='black', small_seconds=False, hands=(10, 8, 36), c
     if dial == 'white': dm = add_bump(bsdf('dial', .86, 0, .42, Coat_Weight=.25, Coat_Roughness=.12), 180, .05, .001)
     elif dial == 'black': dm = sunray('dial', .035, .34)
     else: dm = sunray('dial', .42, .36)
-    st = leather('strap', {'black': .012, 'grey': .16, 'white': .7}[strap], .46 if strap == 'black' else .6)
-    stm = bsdf('stitch', stitch if stitch is not None else {'black': .03, 'grey': .3, 'white': .75}[strap], 0, .7)
+    st = leather('strap', {'black': .012, 'grey': .16, 'white': .66}.get(strap, .1), .46 if strap == 'black' else .6)
+    stm = bsdf('stitch', stitch if stitch is not None else {'black': .03, 'grey': .3, 'white': .8}.get(strap, .1), 0, .7)
     # case
     mid = catmull([(1.50, 0), (1.62, .03), (1.76, .10), (1.87, .20), (1.905, .31), (1.88, .42), (1.835, .465)], 8)
-    lathe('mid', [(0, 0), (1.45, 0)] + mid + [(1.835, .48)], steel, root)
+    lathe('mid', ([(1.62, .47), (1.62, .10), (1.50, .10), (1.50, 0)] if open_case else [(0, 0), (1.45, 0)]) + mid + [(1.835, .48)], steel, root)
     bez = catmull([(1.85, .482), (1.872, .505), (1.862, .545), (1.815, .60), (1.745, .64), (1.685, .652)], 8)
     lathe('bezel', [(1.80, .478)] + bez + [(1.655, .640), (1.65, .60)], steel, root)
     lathe('rehaut', [(1.652, .632), (1.575, .478)], steel2 if dial != 'white' else bsdf('rehaut', .8, .2, .35), root)
@@ -239,6 +239,9 @@ def build(dial='white', strap='black', small_seconds=False, hands=(10, 8, 36), c
         cr = [(1.652*k/40, .655+.085*(1-(k/40)**2.6)) for k in range(41)]
         lathe('crystal', cr, crystal_mat(), root, seg=256)
     # strap
+    if strap is None: return root
+    if strap.startswith('riz'):
+        rice(root, 'dlc' if strap == 'riz-noir' else 'steel', strap_mode); return root
     for sy in (-1, 1):
         if strap_mode == 'worn': pts = [(0, 1.935, .05), (0, 2.25, .06), (0, 2.80, -.10), (0, 3.45, -.55), (0, 3.95, -1.25), (0, 4.25, -2.1), (0, 4.32, -3.0), (0, 4.2, -4.0)]
         else: pts = [(0, 1.935, .07), (0, 2.28, .08), (0, 2.8, .02), (0, 3.4, -.03), (0, 4.6, -.03), (0, 6.2, -.03), (0, 8.2, -.03), (0, 10.5, -.03)]
@@ -278,6 +281,59 @@ def build(dial='white', strap='black', small_seconds=False, hands=(10, 8, 36), c
             d += .20
         mesh_obj('stitches', vs, fs, stm, root, 60)
     return root
+
+def rice(root, finish, mode):
+    """bracelet grains de riz : sept rangs de perles allongees entre deux maillons lisses"""
+    m = bsdf('riz', .82, 1, .06) if finish == 'steel' else bsdf('riz', .085, 1, .10)
+    m2 = bsdf('riz_satin', .62, 1, .24) if finish == 'steel' else bsdf('riz_satin', .05, 1, .28)
+    def bead(a, b, c, e, nu=20, nv=14):
+        v, f = [], []
+        for i in range(nv+1):
+            p = -pi/2+pi*i/nv
+            for j in range(nu):
+                t = 2*pi*j/nu; g = lambda x, k: abs(x)**(2/k)*(1 if x >= 0 else -1)
+                v.append((a*g(cos(p), 2.2)*g(cos(t), 2.2), b*g(sin(p), e), c*g(cos(p), 2.2)*g(sin(t), 2.2)))
+        for i in range(nv):
+            for j in range(nu): f.append((i*nu+j, i*nu+(j+1) % nu, (i+1)*nu+(j+1) % nu, (i+1)*nu+j))
+        o = mesh_obj('riz', v, f, m, root, 60); me = o.data; bpy.data.objects.remove(o); return me
+    n = 9; L = .30; gap = .018; r = .072
+    grain = bead(r*1.0, L/2, r*1.02, 3.0); lat = bead(.118, L/2, .088, 4.0); lat.materials[0] = m2
+    for sy in (-1, 1):
+        if mode == 'worn': pts = [(0, 1.99, .10), (0, 2.32, .06), (0, 2.80, -.10), (0, 3.45, -.55), (0, 3.95, -1.25), (0, 4.25, -2.1), (0, 4.32, -3.0), (0, 4.2, -4.0)]
+        else: pts = [(0, 1.99, .10), (0, 2.32, .07), (0, 2.8, .0), (0, 3.4, -.06), (0, 4.6, -.06), (0, 6.2, -.06), (0, 8.2, -.06), (0, 10.5, -.06)]
+        pa = path_from([(0, sy*y, z) for _, y, z in pts], 40); Ls = [0]
+        for i in range(1, len(pa)): Ls.append(Ls[-1]+(Vector(pa[i][0])-Vector(pa[i-1][0])).length)
+        def at(d):
+            i = next((k for k in range(1, len(Ls)) if Ls[k] >= d), len(Ls)-1); q = (d-Ls[i-1])/max(1e-6, Ls[i]-Ls[i-1])
+            return Vector(pa[i-1][0]).lerp(Vector(pa[i][0]), q), Vector(pa[i][1]).normalized()
+        k = 0; d = .335
+        while d < Ls[-1]-.2:
+            w = 1-.15*min(1, d/3.6)
+            for c in range(n+2):
+                off = (L+gap)/2 if (c % 2 == 0 and 0 < c < n+1) else 0
+                p, t = at(d+off); nr = Vector((0, -t.z, t.y))*(1 if sy > 0 else -1); X = Vector((1, 0, 0))
+                if c in (0, n+1): x = (.862 if c else -.862)*w; me = lat; sc = w
+                else: x = (c-(n+1)/2)*.1475*w; me = grain; sc = w
+                o = bpy.data.objects.new('riz', me); o.parent = root; link(o)
+                o.matrix_local = Matrix((( sc, t.x, nr.x, p.x+x), (0, t.y, nr.y, p.y), (0, t.z, nr.z, p.z), (0, 0, 0, 1)))
+            d += L+gap; k += 1
+        # maillon d'extremite, ajuste a la boite
+        v, f = [], []; nu, nv = 60, 14; W = .975
+        for side in (1, -1):
+            for i in range(nu+1):
+                x = -W+2*W*i/nu; y0 = sqrt(max(0, 1.895**2-x*x))
+                for j in range(nv+1):
+                    q = j/nv; y1 = 2.325; y = y0+(y1-y0)*q; ed = min(1, (1-abs(x)/W)*14)**.5; eq = min(1, (1-q)*9)**.5
+                    z = (.035+.135*ed*eq) if side > 0 else -.02
+                    v.append((x, sy*y, z+.055*(1-q)-(.0 if side > 0 else .06)))
+        N = (nu+1)*(nv+1)
+        for b in (0, N):
+            for i in range(nu):
+                for j in range(nv): a = b+i*(nv+1)+j; f.append((a, a+nv+1, a+nv+2, a+1))
+        for i in range(nu): f.append((i*(nv+1)+nv, (i+1)*(nv+1)+nv, N+(i+1)*(nv+1)+nv, N+i*(nv+1)+nv))
+        for i in (0, nu):
+            for j in range(nv): a = i*(nv+1)+j; f.append((a, a+1, N+a+1, N+a))
+        mesh_obj('riz', v, f, m2, root, 40)
 
 # ---------- scene helpers ----------
 def area(loc, target, size, power, size_y=None, name='key', vis_cam=False, color=1):

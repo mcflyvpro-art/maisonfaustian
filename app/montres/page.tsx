@@ -1,25 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Montre from "@/components/Montre";
-import { montres } from "@/lib/montres";
+import Pan from "@/components/Pan";
+import { euros, modeles, prixMontre } from "@/lib/catalogue";
 
 export const metadata: Metadata = { title: "Montres", description: "Les montres Maison Faustian : Garoupe, Estérel et Rade." };
 
 export default function Montres() {
   return (
-    <section className="collection" data-ton="clair">
+    <Pan className="collection studio">
       <h1>Montres</h1>
       <ul>
-        {montres.map((m, i) => (
+        {modeles.map((m, i) => (
           <li key={m.slug}>
             <Link href={`/montres/${m.slug}`}>
-              <Montre montre={m} sizes="(max-width: 760px) 80vw, 33vw" priority={i === 0} />
+              <Montre choix={m.choix} nom={`Montre ${m.nom}`} sizes="(max-width: 760px) 90vw, 33vw" preload={i === 0} />
               <h2>{m.nom}</h2>
-              <p>{m.texte}</p>
+              <p>{m.phrase}</p>
+              <p className="prix">{euros(prixMontre(m.choix))}</p>
             </Link>
           </li>
         ))}
       </ul>
-    </section>
+      <p className="collection-fin">
+        <Link className="bouton" href="/composer">Composer ma montre</Link>
+      </p>
+    </Pan>
   );
 }

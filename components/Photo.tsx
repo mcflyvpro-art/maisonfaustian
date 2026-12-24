@@ -1,20 +1,31 @@
 import { getImageProps } from "next/image";
+import type { CSSProperties } from "react";
 
-/** Photo plein cadre, avec un cadrage différent sur téléphone si on en fournit un. */
-export default function Photo({ src, mobile, alt, position, positionMobile }: {
+/** Photo plein cadre. Une copie floue, déjà prête, apparaît par-dessus quand l'image est recouverte. */
+export default function Photo({ src, mobile, alt, position, positionMobile, preload = false }: {
   src: string;
   mobile?: string;
   alt: string;
   position?: string;
   positionMobile?: string;
+  preload?: boolean;
 }) {
-  const { props } = getImageProps({ src, alt, fill: true, sizes: "100vw" });
-  const petit = mobile ? getImageProps({ src: mobile, alt, fill: true, sizes: "100vw" }).props : null;
-  const { style: _, ...reste } = props;
+  const image = (s: string, sizes: string, loading?: "eager") => {
+    const { style: _s, ...p } = getImageProps({ src: s, alt, fill: true, sizes, loading }).props;
+    return p;
+  };
+  const media = "(max-width: 760px), (max-aspect-ratio: 10/11)";
+  const lien = { "--pos": position, "--pos-m": positionMobile ?? position } as CSSProperties;
   return (
-    <picture className="photo" style={{ "--pos": position, "--pos-m": positionMobile ?? position } as React.CSSProperties}>
-      {petit && <source media="(max-width: 760px), (max-aspect-ratio: 10/11)" srcSet={petit.srcSet} sizes="100vw" />}
-      <img {...reste} alt={alt} />
-    </picture>
+    <div className="photo" style={lien}>
+      <picture>
+        {mobile && <source media={media} srcSet={image(mobile, "100vw").srcSet} sizes="100vw" />}
+        <img {...image(src, "100vw", preload ? "eager" : undefined)} alt={alt} fetchPriority={preload ? "high" : undefined} />
+      </picture>
+      <picture className="photo-floue" aria-hidden="true">
+        {mobile && <source media={media} srcSet={image(mobile, "64px").srcSet} sizes="64px" />}
+        <img {...image(src, "64px")} alt="" />
+      </picture>
+    </div>
   );
 }

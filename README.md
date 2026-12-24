@@ -32,6 +32,8 @@ npm run dev
 - `components/Pan.tsx` et `components/Defilement.tsx` : les écrans qui se montent dessus.
 - `components/Film.tsx` : l'ouverture, pilotée par le défilement. À la fin, la montre et son nom se placent selon la hauteur réellement visible.
 - `lib/pellicule.ts` et `public/decodeur.js` : les images des films, décodées en avance hors de la page.
+- `lib/camera.ts` : la trajectoire exacte de la caméra du film. Elle doit rester identique à celle de `outils/montre-3d/film.py`.
+- `lib/projecteur.ts` : recompose l'image exacte entre deux prises, pour que le mouvement soit continu même en défilant très doucement.
 - Pour rester fluide : pendant le défilement on ne change que `opacity` et `transform`, jamais une ombre, un arrondi ou un flou.
 - Sur iPhone, la barre du navigateur change la hauteur de l'écran : `svh` (barre visible) et `lvh` (barre repliée) diffèrent d'environ 100 px. Ne pas mélanger les deux dans un même calcul de position.
 - `components/Montre.tsx` : la montre de face. Bracelet, boîte et cadran sont trois images superposées, sous trois lumières.

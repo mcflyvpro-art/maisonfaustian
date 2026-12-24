@@ -23,7 +23,7 @@ def pose(cam,mp,mode,u):
     """u : 0 -> 1"""
     e=ease(u); a=ease(min(1,u*1.12))
     # portrait : cadre final large de 4.7 unites ; paysage : haut de 6.2
-    az=radians(lerp(-131,-90,e)); el=radians(lerp(23,90,a**.92)); dist=llerp(4.0,40 if mode=='p' else 160,e)
+    az=radians(lerp(-131,-90,e)); el=radians(lerp(23,90,a**.92)); dist=llerp(4.0,160,e)
     endw=11.4 if mode=='p' else 6.2*1280/720          # grande dimension du cadre
     startw=3.5 if mode=='p' else 3.7
     fw=llerp(startw,endw,e); lens=36*dist/fw
@@ -39,7 +39,7 @@ def go(mode,frames,spp,k,tag=''):
     os.makedirs('out/film',exist_ok=True)
     for i in frames:
         p=ICI+f'out/film/{mode}{tag}_{i:02d}.png'
-        if os.path.exists(p) and not tag: continue
+        if os.path.exists(p): continue
         pose(cam,mp,mode,i/(NF-1)); s.render.filepath=p; t=time.time(); bpy.ops.render.render(write_still=True); print('RENDER',mode,i,round(time.time()-t,1),flush=True)
 if __name__=='__main__':
     m,a,b,st,spp,k=sys.argv[1],*map(int,sys.argv[2:6]),float(sys.argv[6]); go(m,range(a,b,st),spp,k,sys.argv[7] if len(sys.argv)>7 else '')

@@ -118,16 +118,16 @@ export default function Defilement() {
         const q = i ? borne((ecran - hauts[i]) / (ecran + arc)) : 1;
         const p = s && !pan.seul ? borne((ecran - hauts[i + 1]) / (ecran + arc)) : 0;
         const proche = Math.abs(i - courant) < 2;
-        if (Math.abs(q - pan.q) > 0.002 || (q !== pan.q && (q === 0 || q === 1))) {
+        if (Math.abs(q - pan.q) > 0.0004 || (q !== pan.q && (q === 0 || q === 1))) {
           pan.q = q;
-          if (pan.flou) pan.flou.style.opacity = Math.min(1, q * 4).toFixed(2);
-          if (pan.ombre) pan.ombre.style.opacity = Math.min(1, q * 5).toFixed(2);
-          if (pan.photo && !calme) pan.photo.style.transform = q < 1 ? `translate3d(0, ${((q - 1) * 13).toFixed(2)}%, 0)` : "";
+          if (pan.flou) pan.flou.style.opacity = Math.min(1, q * 4).toFixed(4);
+          if (pan.ombre) pan.ombre.style.opacity = Math.min(1, q * 5).toFixed(4);
+          if (pan.photo && !calme) pan.photo.style.transform = q < 1 ? `translate3d(0, ${((q - 1) * 13).toFixed(4)}%, 0)` : "";
         }
-        if (Math.abs(p - pan.p) > 0.002 || (p !== pan.p && (p === 0 || p === 1))) {
+        if (Math.abs(p - pan.p) > 0.0004 || (p !== pan.p && (p === 0 || p === 1))) {
           pan.p = p;
-          if (pan.voile) pan.voile.style.opacity = (p * 0.46).toFixed(3);
-          if (pan.fond && !calme) pan.fond.style.transform = p > 0 ? `translate3d(0, ${(p * -0.025 * ecran).toFixed(1)}px, 0) scale(${(1 + p * 0.06).toFixed(4)})` : "";
+          if (pan.voile) pan.voile.style.opacity = (p * 0.46).toFixed(4);
+          if (pan.fond && !calme) pan.fond.style.transform = p > 0 ? `translate3d(0, ${(p * -0.025 * ecran).toFixed(3)}px, 0) scale(${(1 + p * 0.06).toFixed(5)})` : "";
           pan.el.toggleAttribute("data-loin", p > 0.4);
           pan.el.toggleAttribute("data-dessous", p >= 1);
         }

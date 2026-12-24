@@ -2,8 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { Pellicule } from "@/lib/pellicule";
+import { Projecteur } from "@/lib/projecteur";
 
 const IMAGES = 51;
+/** déplacement maximal d'une pièce entre deux images, en fraction de la hauteur (outils/montre-3d/mouvement.py) */
+const FORCE = 0.04;
 // hauteur de chaque pièce dans l'image, une fois la montre ouverte
 const PIECES: [string, number][] = [
   ["Verre saphir", 0.15],
@@ -24,14 +27,14 @@ export default function Eclate() {
     const p = piste.current;
     const s = scene.current;
     const c = toile.current;
-    const x = c?.getContext("2d");
-    if (!p || !s || !c || !x) return;
+    if (!p || !s || !c) return;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let projecteur: Projecteur | null = null;
     let film: Pellicule | null = null;
     let demande = 0;
     let instant = 0;
     let tete = -1;
-    let vue = -1;
+    let vue = "";
     const rendre = (t: number) => {
       demande = 0;
       const dt = Math.min(64, t - instant || 16);
@@ -40,13 +43,15 @@ export default function Eclate() {
       const avance = calme ? 1 : Math.min(1, Math.max(0, -p.getBoundingClientRect().top / course));
       const k = Math.min(1, avance / 0.75);
       const cible = k * (IMAGES - 1);
-      tete = tete < 0 ? cible : tete + (cible - tete) * (1 - Math.exp(-dt / 70));
-      if (Math.abs(cible - tete) > 0.3) planifier();
+      tete = tete < 0 ? cible : tete + (cible - tete) * (1 - Math.exp(-dt / 95));
+      if (Math.abs(cible - tete) > 0.002) planifier();
       else tete = cible;
-      const image = film?.prendre(Math.round(tete));
-      if (image && image[0] !== vue) {
-        vue = image[0];
-        x.drawImage(image[1], 0, 0, c.width, c.height);
+      const paire = film?.avancer(tete);
+      if (paire && projecteur) {
+        const signe = `${paire.a}|${paire.b}|${paire.t.toFixed(4)}`;
+        if (signe !== vue && projecteur.pieces(paire.a, paire.b, paire.t)) vue = signe;
+        else if (projecteur.perdu) film?.oublier();
+        if (paire.encore) planifier();
       }
       s.toggleAttribute("data-ouvert", k > 0.82);
     };
@@ -54,21 +59,34 @@ export default function Eclate() {
       if (!demande) demande = requestAnimationFrame(rendre);
     };
     let pres = false;
+    const commencer = () => {
+      projecteur = Projecteur.creer(c, "pieces");
+      if (!projecteur) return;
+      film = new Pellicule(IMAGES, (i) => `/images/film/e-${String(i).padStart(2, "0")}.webp`, projecteur, planifier);
+      const carte = new Image();
+      carte.onload = () => {
+        projecteur?.cartographier({ image: carte, colonnes: 10, lignes: 5, force: FORCE });
+        planifier();
+      };
+      carte.src = "/images/film/e-mouvement.webp";
+    };
     const approche = new IntersectionObserver(
       ([e]) => {
         pres = e.isIntersecting;
-        if (pres && !film) film = new Pellicule(IMAGES, (i) => `/images/film/e-${String(i).padStart(2, "0")}.webp`, planifier);
+        if (pres && !projecteur) commencer();
         if (pres) planifier();
       },
       { rootMargin: "150% 0px" },
     );
     approche.observe(p);
     const suivre = () => pres && planifier();
+    c.addEventListener("webglcontextrestored", suivre);
     addEventListener("scroll", suivre, { passive: true });
     return () => {
       film?.fermer();
       approche.disconnect();
       cancelAnimationFrame(demande);
+      c.removeEventListener("webglcontextrestored", suivre);
       removeEventListener("scroll", suivre);
     };
   }, []);

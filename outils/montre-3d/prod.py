@@ -27,8 +27,8 @@ def fond(b,spp=32):
     reset(); r=link(bpy.data.objects.new('r',None)); mv=link(bpy.data.objects.new('mv',None),r); mv.location.z=-.42; movement(mv); caseback(r,rim=BOI[b])
     env(rot(10),base=.05); sun((.5,-.4,-1),1.0,3); camera((0,0,40),(0,0,0),ortho=4.9); render(OUT+n+'.png',1360,1360,spp,transparent=True)
 BGS=.9
-def eclate(i,n=26,spp=16):
-    nm=f'c/eclate_{i:02d}'
+def eclate(i,n=26,spp=16,nm=None):
+    nm=nm or f'c/eclate_{i:02d}'
     if done(nm): return
     q=film.ease(i/(n-1)); reset(); w=build(dial='white',strap=None,hands=(10,8,36),crystal=True,open_case=True); G={}
     for name,z in (('verre',3.05),('aiguilles',2.05),('cadran',1.15)): G[name]=link(bpy.data.objects.new(name,None),w); G[name].location.z=z*q
@@ -92,6 +92,6 @@ def seul(k):
     env(rot(0),base=.16); d=Vector((.72,-.5,-.62)).normalized(); sun(tuple(d),5.2,.6)
     camera((0,-4.6,18),(0,-3.55,0),lens=88,roll=-24); render(OUT+n+'.png',960,1200,24)
 JOBS={'corps':lambda:[corps(b,c,l) for l in range(3) for b in BOI for c in CAD],'bra':lambda:[bracelet(k,l) for l in range(3) for k in BRA if l==0 or 'riz' in k],
- 'fond':lambda:[fond(b) for b in BOI],'eclate':lambda:[eclate(i) for i in range(26)],'gr':garoupe_riz,'er':esterel_riz,'rr':rade_riz,'mv':mvt,'mvp':lambda:mvt(True),'cuir':cuir,'cuirl':lambda:cuir(True),'rrl':lambda:rade_riz(True),'seul':lambda:[seul(k) for k in BRA]}
+ 'fond':lambda:[fond(b) for b in BOI],'eclate':lambda:[eclate(i) for i in range(26)],'en':lambda:[eclate(k/2,nm=f'c/eclatn_{k:02d}') for k in range(1,51,2)],'gr':garoupe_riz,'er':esterel_riz,'rr':rade_riz,'mv':mvt,'mvp':lambda:mvt(True),'cuir':cuir,'cuirl':lambda:cuir(True),'rrl':lambda:rade_riz(True),'seul':lambda:[seul(k) for k in BRA]}
 if __name__=='__main__':
     for j in sys.argv[1:]: JOBS[j]()

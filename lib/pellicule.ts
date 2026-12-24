@@ -1,16 +1,23 @@
-/**
- * La pellicule du film d'ouverture.
- * Les fichiers se chargent du plus large au plus fin (le film est lisible tout de suite), puis seules les images
- * proches de la tête de lecture sont décodées, en avance, dans un worker : défiler ne coûte qu'une copie.
- */
-type Image = ImageBitmap | HTMLImageElement;
+import type { Image } from "./projecteur";
 
-const AVANT = 9;
-const ARRIERE = 5;
-const REPERE = 14;
+/**
+ * La pellicule d'un film piloté par le défilement.
+ * Les fichiers se chargent du plus large au plus fin (le film est lisible tout de suite), puis seules les images
+ * proches de la tête de lecture sont décodées, en avance, dans un worker, et confiées à l'écran une par une.
+ */
+const AVANT = 5;
+const ARRIERE = 3;
+const REPERE = 10;
+
+const liberer = (im?: Image) => {
+  if (im && "close" in im) im.close();
+};
+
+export type Ecran = { poser(i: number, image: Image): void; oter(i: number): void };
 
 export class Pellicule {
-  private images = new Map<number, Image>();
+  private poses = new Set<number>();
+  private attente: [number, Image][] = [];
   private presents = new Set<number>();
   private demandes = new Set<number>();
   private ordre: number[] = [];
@@ -20,8 +27,8 @@ export class Pellicule {
   private sens = 1;
   private fermee = false;
 
-  constructor(private nombre: number, private url: (i: number) => string, private prevenir: () => void) {
-    for (const pas of [REPERE, 7, 3, 1]) for (let i = 0; i < nombre; i += pas) if (!this.ordre.includes(i)) this.ordre.push(i);
+  constructor(private nombre: number, private url: (i: number) => string, private ecran: Ecran, private prevenir: () => void) {
+    for (const pas of [REPERE, 5, 2, 1]) for (let i = 0; i < nombre; i += pas) if (!this.ordre.includes(i)) this.ordre.push(i);
     for (let i = 0; i < nombre; i++) this.rang.set(url(i), i);
     try {
       if (typeof createImageBitmap === "function") this.ouvrier = new Worker("/decodeur.js");
@@ -40,7 +47,7 @@ export class Pellicule {
     this.ouvrier?.terminate();
     this.ouvrier = null;
     this.demandes.clear();
-    for (let i = 0; i < this.nombre; i++) if (!this.presents.has(i) && !this.ordre.includes(i)) this.ordre.push(i);
+    for (let i = 0; i < this.nombre; i++) if (!this.poses.has(i) && !this.ordre.includes(i)) this.ordre.push(i);
     for (let k = 0; k < 5; k++) this.charger();
   }
 
@@ -51,7 +58,7 @@ export class Pellicule {
     const im = new Image();
     im.onload = () => {
       this.presents.add(i);
-      this.images.set(i, im);
+      this.attente.push([i, im]);
       this.prevenir();
       this.charger();
     };
@@ -59,13 +66,12 @@ export class Pellicule {
     im.src = this.url(i);
   }
 
-  private recevoir({ url, image, echec }: { url: string; image?: ImageBitmap; echec?: boolean }) {
+  private recevoir({ url, image, echec }: { url: string; image?: Exclude<Image, HTMLImageElement>; echec?: boolean }) {
     const i = this.rang.get(url);
-    if (i === undefined || this.fermee) return image?.close();
+    if (i === undefined || this.fermee) return liberer(image);
     if (image) {
       this.demandes.delete(i);
-      this.images.get(i) || this.images.set(i, image);
-      this.decoder();
+      this.attente.push([i, image]);
       this.prevenir();
     } else if (echec && this.demandes.delete(i)) {
       this.presents.delete(i);
@@ -76,48 +82,69 @@ export class Pellicule {
     }
   }
 
+  private garder(i: number) {
+    return i % REPERE === 0 || i === this.nombre - 1;
+  }
+
   /** Prépare les images autour de la tête, dans le sens du mouvement, et libère les autres. */
   private decoder() {
     if (!this.ouvrier) return;
-    const garder = (i: number) => i % REPERE === 0 || i === this.nombre - 1;
-    const voulues: number[] = [this.tete];
+    const voulues: number[] = [this.tete, this.tete + 1];
     for (let k = 1; k <= AVANT; k++) {
-      voulues.push(this.tete + k * this.sens);
-      if (k <= ARRIERE) voulues.push(this.tete - k * this.sens);
+      voulues.push(this.tete + (this.sens > 0 ? 1 + k : -k));
+      if (k <= ARRIERE) voulues.push(this.tete + (this.sens > 0 ? -k : 1 + k));
     }
-    for (let i = 0; i < this.nombre; i++) if (garder(i)) voulues.push(i);
+    for (let i = 0; i < this.nombre; i++) if (this.garder(i)) voulues.push(i);
     for (const i of voulues) {
-      if (this.demandes.size >= 4) break;
-      if (!this.presents.has(i) || this.images.has(i) || this.demandes.has(i)) continue;
+      if (this.demandes.size >= 3) break;
+      if (!this.presents.has(i) || this.poses.has(i) || this.demandes.has(i) || this.attente.some((x) => x[0] === i)) continue;
       this.demandes.add(i);
       this.ouvrier.postMessage({ url: this.url(i), decoder: true });
     }
-    for (const [i, im] of this.images)
-      if (Math.abs(i - this.tete) > AVANT + 3 && !garder(i)) {
-        (im as ImageBitmap).close();
-        this.images.delete(i);
+    for (const i of this.poses)
+      if (Math.abs(i - this.tete) > AVANT + 3 && !this.garder(i)) {
+        this.ecran.oter(i);
+        this.poses.delete(i);
       }
   }
 
-  /** L'image prête la plus proche de n. */
-  prendre(n: number): [number, Image] | null {
-    if (n !== this.tete) {
-      this.sens = n > this.tete ? 1 : -1;
-      this.tete = n;
-      this.decoder();
+  /**
+   * À appeler à chaque image affichée, avec la position exacte n (ex. 12,4).
+   * Rend les deux images qui l'encadrent, ou la plus proche en attendant, et s'il reste du travail.
+   */
+  avancer(n: number): { a: number; b: number; t: number; encore: boolean } | null {
+    const tete = Math.min(this.nombre - 2, Math.floor(n));
+    if (tete !== this.tete) {
+      this.sens = tete > this.tete ? 1 : -1;
+      this.tete = tete;
+      this.attente.sort((x, y) => Math.abs(x[0] - tete) - Math.abs(y[0] - tete));
     }
-    for (let k = 0; k < this.nombre; k++)
-      for (const i of [n - k, n + k]) {
-        const im = this.images.get(i);
-        if (im) return [i, im];
-      }
-    return null;
+    // une seule image par affichage : la page ne s'arrête jamais pour en recevoir plusieurs
+    const suivante = this.attente.shift();
+    if (suivante) {
+      this.ecran.poser(...suivante);
+      this.poses.add(suivante[0]);
+      liberer(suivante[1]);
+    }
+    this.decoder();
+    const encore = this.attente.length > 0;
+    if (this.poses.has(tete) && this.poses.has(tete + 1)) return { a: tete, b: tete + 1, t: n - tete, encore };
+    let a = -1;
+    for (const i of this.poses) if (a < 0 || Math.abs(i - n) < Math.abs(a - n)) a = i;
+    return a < 0 ? null : { a, b: a, t: 0, encore };
+  }
+
+  /** L'écran a perdu ses images (mémoire graphique reprise par le système) : on recommence. */
+  oublier() {
+    this.poses.clear();
+    this.demandes.clear();
+    this.decoder();
   }
 
   fermer() {
     this.fermee = true;
     this.ouvrier?.terminate();
-    for (const im of this.images.values()) if ("close" in im) im.close();
-    this.images.clear();
+    for (const [, im] of this.attente) liberer(im);
+    this.attente = [];
   }
 }

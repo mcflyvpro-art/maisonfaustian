@@ -68,7 +68,8 @@ export default function Montre({ choix, nom, sizes, preload = false, lancer = tr
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let id = 0;
     let visible = false;
-    let depuis = 0;
+    let depart = 0;
+    let avant = 0;
     let tour = 0;
     let souris = 0;
     let dernier = "";
@@ -91,30 +92,27 @@ export default function Montre({ choix, nom, sizes, preload = false, lancer = tr
 
     const image = (t: number) => {
       id = visible ? requestAnimationFrame(image) : 0;
-      // recouverte par l'écran suivant, la montre se fige : tout le calcul va au défilement
-      if (pan?.hasAttribute("data-loin")) return;
+      const dt = Math.min(64, t - avant);
+      avant = t;
+      // recouverte par l'écran suivant ou pas encore révélée, la montre se fige : tout le calcul va au défilement
+      if (pan?.hasAttribute("data-loin") || el.parentElement?.style.visibility === "hidden") return;
       const r = el.getBoundingClientRect();
       const y = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-      const cible = calme ? 0 : Math.max(-26, Math.min(26, y * -42 + souris));
+      const cible = calme || !lancement.current ? 0 : Math.max(-26, Math.min(26, y * -42 + souris));
       tour += (cible - tour) * 0.09;
-      const lumiere = Math.round(tour * 2) / 2;
+      const lumiere = Math.round(tour * 10) / 10;
 
       const d = new Date();
       const s = d.getSeconds() + (calme ? 0 : Math.floor(d.getMilliseconds() / 125) / 8);
       const m = d.getMinutes() + s / 60;
       const h = (d.getHours() % 12) + m / 60;
       let pose: Pose = { h: h * 30, m: m * 6, s: s * 6 };
-      if (!lancement.current) {
-        depuis = 0;
-        pose = POSE;
-      } else if (!calme) {
-        if (!depuis) depuis = t;
-        const k = Math.min(1, (t - depuis) / DUREE);
-        if (k < 1) {
-          const e = 1 - Math.pow(1 - k, 4);
-          const vers = (a: number, b: number) => a + (((b - a) % 360) + 360) % 360 * e;
-          pose = { h: vers(POSE.h, pose.h), m: vers(POSE.m, pose.m), s: vers(POSE.s, pose.s) };
-        }
+      // la mise à l'heure : les aiguilles partent de la pose, et y reviennent si l'on remonte dans le film
+      depart = calme ? (lancement.current ? 1 : 0) : Math.min(1, Math.max(0, depart + (lancement.current ? dt / DUREE : -dt / 700)));
+      if (depart < 1) {
+        const e = depart * depart * (3 - 2 * depart);
+        const vers = (a: number, b: number) => a + (((b - a) % 360) + 360) % 360 * e;
+        pose = { h: vers(POSE.h, pose.h), m: vers(POSE.m, pose.m), s: vers(POSE.s, pose.s) };
       }
       const signe = `${pose.h.toFixed(2)}|${pose.m.toFixed(2)}|${pose.s.toFixed(2)}|${lumiere}`;
       if (signe === dernier) return;

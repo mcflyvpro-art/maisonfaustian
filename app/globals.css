@@ -91,9 +91,18 @@ fieldset { border: 0; padding: 0; min-width: 0; }
   overflow: clip;
   background: var(--papier);
   border-radius: 50% 50% 0 0 / var(--arc) var(--arc) 0 0;
+}
+/* l'ombre portée est un calque à part : elle se lève quand le pan arrive, sans être redessinée */
+.pan-ombre {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--arc) + 60px);
+  opacity: 0;
+  border-radius: 50% 50% 0 0 / var(--arc) var(--arc) 0 0;
   box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.25), 0 -26px 70px rgba(0, 0, 0, 0.42);
 }
-.pile > main > .pan:first-of-type > .pan-corps { box-shadow: none; }
+.pan[data-proche] > .pan-ombre { will-change: opacity; }
+.pile > main > .pan:first-of-type > .pan-ombre { display: none; }
 .pan[data-ton="sombre"] > .pan-corps { background: #060606; color: var(--blanc); }
 /* l'épaisseur du bord, comme un verre biseauté */
 .pan-corps::after {
@@ -136,7 +145,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .page > .pan-corps { min-height: calc(100lvh + var(--dome)); }
 .pied { margin-top: calc(var(--arc) * -1); }
 .pile:has(> main > .page) .pied > .pan-fusion { display: none; }
-.pile:has(> main > .page) .pied > .pan-corps { box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22); }
+.pile:has(> main > .page) .pied > .pan-ombre { box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22); }
 
 /* ---------- En-tête ---------- */
 .entete { position: fixed; z-index: 40; inset: 0 0 auto; transition: transform 0.6s var(--doux), color 0.3s; }
@@ -259,6 +268,15 @@ dialog[data-sort]::backdrop { opacity: 0; transition: opacity 0.3s; }
 .recit .pan-fond { display: grid; justify-items: center; gap: clamp(28px, 5svh, 56px); padding: clamp(110px, 20svh, 220px) var(--bord); text-align: center; }
 .promesse p, .recit p { max-width: 21em; font-family: var(--titre); font-size: clamp(29px, 4vw, 62px); line-height: 1.22; letter-spacing: -0.008em; text-wrap: balance; }
 .recit .bouton { margin-top: 12px; }
+/* l'histoire : un texte qui se lit, en une colonne calme */
+.histoire > .pan-corps { background: var(--studio); }
+.histoire[data-ton="sombre"] > .pan-corps { background: radial-gradient(110% 80% at 30% 0%, #2b2b2c 0%, #101011 45%, #030303 100%); }
+.histoire .pan-fond { min-height: 100lvh; display: grid; place-content: center; padding: 120px var(--bord); }
+.histoire .pan-fond > div { max-width: 31em; font-size: clamp(20px, 1.75vw, 26px); line-height: 1.6; text-wrap: pretty; }
+.histoire p + p { margin-top: 1.3em; }
+.histoire .signature { margin-top: 1.6em; font-family: var(--titre); font-size: clamp(34px, 3.4vw, 54px); line-height: 1.1; }
+.histoire .bloc { white-space: nowrap; }
+.histoire .bouton { margin-top: 44px; font-size: 17px; }
 
 /* deux cercles qui se rencontrent */
 .rond { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }

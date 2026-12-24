@@ -162,8 +162,8 @@ export default function Film({ montre, legende }: { montre: (fini: boolean) => R
     <div className="film" ref={piste}>
       <div className="film-scene" ref={scene} data-fini={fini || undefined}>
         <picture className="film-affiche">
-          <source media={PORTRAIT} srcSet="/images/film/p-00.webp" />
-          <img src="/images/film/l-00.webp" alt="" fetchPriority="high" />
+          <source media={PORTRAIT} srcSet="/images/film/affiche-p.webp" />
+          <img src="/images/film/affiche-l.webp" alt="" fetchPriority="high" />
         </picture>
         <canvas ref={toile} className="film-toile" aria-hidden="true" />
         <div className="film-montre" ref={vraie}>{montre(fini)}</div>

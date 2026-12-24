@@ -13,6 +13,7 @@ export default function Pan({ ton = "clair", className = "", id, children }: {
   return (
     <section className={`pan ${className}`} data-ton={ton} id={id}>
       <div className="pan-fusion" aria-hidden="true" />
+      <div className="pan-ombre" aria-hidden="true" />
       <div className="pan-corps">
         <div className="pan-fond">{children}</div>
         <div className="pan-voile" aria-hidden="true" />

@@ -13,7 +13,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
  *   p : de 0 à 1 quand le suivant le recouvre (il recule et s'assombrit) ;
  *   data-sombre, data-cache et data-pose sur <html> : couleur et présence de l'en-tête.
  */
-type Pan = { el: HTMLElement; haut: number; colle: number; fixe: boolean; seul: boolean; sombre: boolean; q: number; p: number; proche: boolean; flou: HTMLElement | null; fond: HTMLElement | null; voile: HTMLElement | null; photo: HTMLElement | null };
+type Pan = { el: HTMLElement; haut: number; colle: number; fixe: boolean; seul: boolean; sombre: boolean; q: number; p: number; proche: boolean; flou: HTMLElement | null; ombre: HTMLElement | null; fond: HTMLElement | null; voile: HTMLElement | null; photo: HTMLElement | null };
 
 const borne = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -90,6 +90,7 @@ export default function Defilement() {
         const pan: Pan = {
           el, haut: y, colle, fixe, seul: el.classList.contains("page"), sombre: el.dataset.ton === "sombre", q: -1, p: -1, proche: false,
           flou: el.querySelector(":scope > .pan-fusion"),
+          ombre: el.querySelector(":scope > .pan-ombre"),
           fond: el.querySelector(":scope > .pan-corps > .pan-fond"),
           voile: el.querySelector(":scope > .pan-corps > .pan-voile"),
           photo: el.querySelector(".photo > picture"),
@@ -120,6 +121,7 @@ export default function Defilement() {
         if (Math.abs(q - pan.q) > 0.002 || (q !== pan.q && (q === 0 || q === 1))) {
           pan.q = q;
           if (pan.flou) pan.flou.style.opacity = Math.min(1, q * 4).toFixed(2);
+          if (pan.ombre) pan.ombre.style.opacity = Math.min(1, q * 5).toFixed(2);
           if (pan.photo && !calme) pan.photo.style.transform = q < 1 ? `translate3d(0, ${((q - 1) * 13).toFixed(2)}%, 0)` : "";
         }
         if (Math.abs(p - pan.p) > 0.002 || (p !== pan.p && (p === 0 || p === 1))) {

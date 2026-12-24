@@ -16,10 +16,10 @@ export default function Page() {
 
       <Pan className="promesse">
         <p>
-          Deux amis, la même passion pour l’horlogerie, et une promesse&nbsp;: proposer des montres de la meilleure
-          qualité, au meilleur prix.
+          Charles et Samuel, deux Avignonnais, se sont rencontrés à l’internat. Ils ont parlé de montres pendant trois ans,
+          puis ils ont voulu faire les leurs.
         </p>
-        <Link className="lien" href="/maison">La maison</Link>
+        <Link className="lien" href="/maison">Leur histoire</Link>
       </Pan>
 
       <Pan className="plein">

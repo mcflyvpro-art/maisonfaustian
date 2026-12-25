@@ -38,7 +38,7 @@ Quand aucun article écrit à la main n’est prévu dans la semaine, le site en
 3. Une seconde lecture compare chaque phrase aux sources. Au moindre doute, rien n’est publié.
 4. L’article est rangé dans un espace Vercel Blob (`lib/journal-magasin.ts`) et signé comme écrit par le site.
 
-Il faut un espace de rangement : dans Vercel, projet `maisonfaustian`, onglet Storage, créer un Blob privé et le relier au projet. Sans lui, le journal ne montre que les articles écrits à la main. Pour retirer un article automatique, supprimer son fichier dans cet espace. Pour essayer sans publier : `/api/journal?essai` sur une version de prévisualisation.
+Il faut deux réglages dans Vercel. D’abord une carte bancaire dans l’onglet AI Gateway, exigée même pour utiliser le crédit offert : sans elle, le modèle refuse de répondre (erreur 403). Ensuite un espace de rangement : dans le projet `maisonfaustian`, onglet Storage, créer un Blob privé et le relier au projet. Sans lui, le journal ne montre que les articles écrits à la main. Pour retirer un article automatique, supprimer son fichier dans cet espace. Pour essayer sans publier : `/api/journal?essai` sur une version de prévisualisation.
 
 ## À faire avant d'ouvrir la boutique
 

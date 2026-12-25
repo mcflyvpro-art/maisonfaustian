@@ -2,26 +2,26 @@
 
 import Image from "next/image";
 import { useId, useState } from "react";
-import { tailles, TAILLES, type Taille } from "@/lib/catalogue";
+import { LARGEUR_BRACELET, parId, tailles, TAILLES, type Modele, type Taille } from "@/lib/catalogue";
 
 const mm = (n: number) => `${String(n).replace(".", ",")} mm`;
 
 /** Le plan de la montre : de face et de profil, avec ses cotes. Les deux vues sont à la même échelle. */
-export default function Cotes({ depart = 38, montre = "garoupe" }: { depart?: Taille; montre?: "garoupe" | "esterel" | "rade" }) {
+export default function Cotes({ depart = 39, montre = "instant" }: { depart?: Taille; montre?: Modele["id"] }) {
   const [t, setT] = useState<Taille>(depart);
   const nom = useId();
   const c = tailles[t];
   return (
     <div className="cotes">
-      <div className="cotes-vues" style={{ "--echelle": t / 40 } as React.CSSProperties}>
+      <div className="cotes-vues" style={{ "--echelle": t / 41 } as React.CSSProperties}>
         <div className="cotes-face">
-          <Image src={montre === "garoupe" ? "/images/plan.webp" : `/images/plan-${montre}.webp`} alt={`La montre de ${t} mm vue de face`} fill sizes="(max-width: 760px) 90vw, 40vw" />
+          <Image src={`/images/plan-${montre}.webp`} alt={`La montre de ${t} mm vue de face`} fill sizes="(max-width: 760px) 90vw, 40vw" />
           <p className="cote cote-diametre"><span>{mm(t)}</span></p>
-          <p className="cote cote-corne"><span>{mm(c.corne)}</span></p>
-          <p className="cote cote-entre"><span>{mm(c.bracelet)}</span></p>
+          <p className="cote cote-corne"><span>{mm(c.longueur)}</span></p>
+          <p className="cote cote-entre"><span>{mm(LARGEUR_BRACELET)}</span></p>
         </div>
         <div className="cotes-profil">
-          <Image src={montre === "esterel" ? "/images/profil-esterel.webp" : "/images/profil.webp"} alt={`La montre de ${t} mm vue de profil`} fill sizes="(max-width: 760px) 90vw, 40vw" />
+          <Image src={`/images/profil-${parId(montre).choix.boite}.webp`} alt={`La montre de ${t} mm vue de profil`} fill sizes="(max-width: 760px) 90vw, 40vw" />
           <p className="cote cote-epaisseur"><span>{mm(c.epaisseur)}</span></p>
         </div>
       </div>

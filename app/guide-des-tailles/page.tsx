@@ -22,7 +22,7 @@ export default function Guide() {
           ["Un mètre de couturière", "Passez-le autour du poignet, juste derrière l’os, là où la montre se pose."],
           ["Ou une ficelle", "Faites le tour, marquez l’endroit où elle se rejoint, puis mesurez-la à plat."],
           ["Sans serrer", "Un doigt doit pouvoir passer dessous. Le poignet gonfle un peu en été."],
-          ["Lire la taille", "Jusqu’à 16 cm, la 36. De 15 à 18 cm, la 38. Au-delà de 17 cm, la 40."],
+          ["Lire la taille", "Jusqu’à 16 cm, la 37. De 15 à 18 cm, la 39. Au-delà de 17 cm, la 41."],
         ]} />
       </Pan>
 
@@ -34,10 +34,10 @@ export default function Guide() {
         <Cotes />
         <div className="tableau">
           <table>
-            <thead><tr><th scope="col">Boîte</th><th scope="col">Corne à corne</th><th scope="col">Épaisseur</th><th scope="col">Bracelet</th><th scope="col">Poignet</th></tr></thead>
+            <thead><tr><th scope="col">Boîte</th><th scope="col">Longueur</th><th scope="col">Épaisseur</th><th scope="col">Poignet</th></tr></thead>
             <tbody>
               {TAILLES.map((t) => (
-                <tr key={t}><th scope="row">{t} mm</th><td>{mm(tailles[t].corne)}</td><td>{mm(tailles[t].epaisseur)}</td><td>{tailles[t].bracelet} mm</td><td>{tailles[t].texte.replace("Poignets ", "").replace(" cm", "\u00a0cm")}</td></tr>
+                <tr key={t}><th scope="row">{t} mm</th><td>{mm(tailles[t].longueur)}</td><td>{mm(tailles[t].epaisseur)}</td><td>{tailles[t].texte.replace("Poignets ", "").replace(" cm", "\u00a0cm")}</td></tr>
               ))}
             </tbody>
           </table>
@@ -52,7 +52,7 @@ export default function Guide() {
           </div>
           <div>
             <h3>Le poids</h3>
-            <p>Sur cuir, les trois se font vite oublier. Le bracelet en acier ajoute du poids, mais il le répartit tout autour du poignet.</p>
+            <p>Sur cuir, elles se font vite oublier. Le bracelet en acier ajoute du poids, mais il le répartit tout autour du poignet.</p>
           </div>
         </div>
       </Pan>

@@ -4,6 +4,11 @@ const config: NextConfig = {
   redirects: async () => [
     { source: "/carnet", destination: "/journal", permanent: true },
     { source: "/carnet/:slug", destination: "/journal/:slug", permanent: true },
+    { source: "/journal/trois-lieux", destination: "/journal/un-projecteur-trois-montres", permanent: false },
+    { source: "/journal/grains-de-riz", destination: "/journal/deux-perforations", permanent: false },
+    { source: "/montres/garoupe", destination: "/montres/l-instant", permanent: false },
+    { source: "/montres/esterel", destination: "/montres/le-noir", permanent: false },
+    { source: "/montres/rade", destination: "/montres/la-seance", permanent: false },
   ],
   images: {
     formats: ["image/avif", "image/webp"],

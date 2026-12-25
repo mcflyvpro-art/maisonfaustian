@@ -11,19 +11,19 @@ import { dateLongue } from "@/lib/rubriques";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// un article pas encore paru répond « page introuvable », puis la page se refait dans l'heure
+// un article pas encore paru répond « page introuvable », puis la page se refait dans l'heure
 export const revalidate = 3600;
-export const generateStaticParams = () => journal().map(({ slug }) => ({ slug }));
+export const generateStaticParams = async () => (await journal()).map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const a = article((await params).slug);
+  const a = await article((await params).slug);
   return a ? { title: a.titre, description: a.resume, openGraph: { type: "article", publishedTime: a.date, images: [a.image] } } : {};
 }
 
 export default async function Page({ params }: Props) {
-  const a = article((await params).slug);
+  const a = await article((await params).slug);
   if (!a) notFound();
-  const autres = journal().filter((x) => x !== a);
+  const autres = (await journal()).filter((x) => x.slug !== a.slug);
   // d'abord un article de la même rubrique, puis le plus récent
   const proche = autres.find((x) => x.rubrique === a.rubrique) ?? autres[0];
   const suivants = [proche, autres.find((x) => x !== proche)!];
@@ -47,6 +47,7 @@ export default async function Page({ params }: Props) {
               : <Vue key={n} src={b.image} alt={b.alt} legende={b.legende} ratio="3 / 2" sizes="(max-width: 760px) 100vw, 900px" />,
             )}
             {a.source && <p className="article-source">Source&nbsp;: <a className="lien-texte" href={a.source.href} rel="noopener" target="_blank">{a.source.nom}</a></p>}
+            {a.auto && <p className="article-source">Article écrit par notre site à partir de cette page, puis comparé à elle phrase par phrase. Une erreur&nbsp;? <Link className="lien-texte" href="/contact">Dites-le-nous</Link></p>}
           </div>
         </article>
       </Pan>

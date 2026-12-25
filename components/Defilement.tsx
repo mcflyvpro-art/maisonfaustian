@@ -12,7 +12,8 @@ import { useEffect, useLayoutEffect, useRef } from "react";
  *   q : de 0 à 1 quand un pan arrive (flou et ombre devant son bord, s'il en a un) ;
  *   p : de 0 à 1 quand le suivant recouvre un pan collé (il recule et s'assombrit) ;
  *   data-glisse : photo qui défile un peu moins vite que son cadre ;
- *   data-sombre, data-cache et data-pose sur <html> : couleur et présence de l'en-tête.
+ *   data-sombre et data-pose sur <html> : l'en-tête est transparent tout en haut de la page, puis se pose en barre claire.
+ *   Il ne bouge plus jamais ensuite, quel que soit le sens ou la vitesse du défilement.
  */
 type Pan = { el: HTMLElement; haut: number; colle: number; arc: number; fixe: boolean; sombre: boolean; q: number; p: number; proche: boolean; flou: HTMLElement | null; ombre: HTMLElement | null; fond: HTMLElement | null; voile: HTMLElement | null };
 type Glisse = { el: HTMLElement; image: HTMLElement; haut: number; h: number; t: number };
@@ -75,8 +76,7 @@ export default function Defilement() {
     let ecran = innerHeight;
     let arc = 0;
     let demande = 0;
-    let avant = scrollY;
-    let cache = false;
+    let pose = false;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const mesurer = () => {
@@ -114,11 +114,9 @@ export default function Defilement() {
       const y = Math.max(0, scrollY);
       dernier.current = y;
       let courant = 0;
-      let sombre = false;
       const hauts = pans.map((p) => (p.fixe ? Math.max(p.haut - y, p.colle) : p.haut - y));
-      pans.forEach((p, i) => {
+      pans.forEach((_, i) => {
         if (hauts[i] <= ecran * 0.5) courant = i;
-        if (hauts[i] + p.arc * 0.35 <= 34) sombre = p.sombre;
       });
       pans.forEach((pan, i) => {
         const s = pans[i + 1];
@@ -149,15 +147,14 @@ export default function Defilement() {
         // l'image dépasse son cadre de 7 % en haut et en bas : elle ne laisse jamais de vide
         g.image.style.transform = `translate3d(0, ${((t - 0.5) * 12).toFixed(3)}%, 0)`;
       }
-      if (Math.abs(y - avant) > 6) {
-        cache = y > avant && y > 60;
-        avant = y;
+      // deux seuils différents : autour du haut de la page, la barre ne peut pas clignoter
+      const suite = pose ? y > 6 : y > 32;
+      if (suite !== pose || !racine.hasAttribute("data-lu")) {
+        pose = suite;
+        racine.toggleAttribute("data-pose", pose);
       }
-      if (y <= 10) cache = false;
       racine.toggleAttribute("data-lu", true);
-      racine.toggleAttribute("data-sombre", sombre);
-      racine.toggleAttribute("data-cache", cache);
-      racine.toggleAttribute("data-pose", y > 10);
+      racine.toggleAttribute("data-sombre", !!pans[0]?.sombre);
     };
 
     const planifier = () => {

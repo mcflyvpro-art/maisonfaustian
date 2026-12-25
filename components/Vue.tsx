@@ -2,7 +2,7 @@ import Image from "next/image";
 
 /**
  * Une image dans son cadre.
- *   forme : « voute » reprend l'arrondi de la maison en haut du cadre, « rond » est un cercle, « droit » n'a pas d'arrondi ;
+ *   forme : « voute » reprend l'arrondi de la maison en haut du cadre, « rond » est un cercle, « droit » n'a pas d'arrondi ;
  *   glisse : l'image défile un peu moins vite que son cadre (voir Defilement).
  */
 export default function Vue({ src, mobile, alt, ratio = "4 / 5", ratioMobile, sizes = "(max-width: 760px) 100vw, 50vw", forme = "droit", glisse = false, position, legende, preload = false }: {

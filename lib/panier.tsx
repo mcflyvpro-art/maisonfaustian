@@ -1,15 +1,15 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { bracelets, prixMontre, type Bracelet, type Choix } from "./catalogue";
+import { boites, bracelets, modeles, prixMontre, tailles, type Bracelet, type Choix } from "./catalogue";
 
 export type Article =
   | { type: "montre"; choix: Choix; quantite: number }
-  | { type: "bracelet"; bracelet: Bracelet; largeur: number; quantite: number };
+  | { type: "bracelet"; bracelet: Bracelet; quantite: number };
 
-const CLE = "maison-faustian-panier";
+const CLE = "maison-faustian-panier-2";
 export const cle = (a: Article) =>
-  a.type === "montre" ? `m-${Object.values(a.choix).join("-")}` : `b-${a.bracelet}-${a.largeur}`;
+  a.type === "montre" ? `m-${Object.values(a.choix).join("-")}` : `b-${a.bracelet}`;
 export const prix = (a: Article) => (a.type === "montre" ? prixMontre(a.choix) : bracelets[a.bracelet].seul);
 
 type Etat = {
@@ -28,7 +28,10 @@ const Contexte = createContext<Etat | null>(null);
 function valide(a: unknown): a is Article {
   const x = a as Article;
   try {
-    return (x.type === "montre" || x.type === "bracelet") && x.quantite > 0 && Number.isFinite(prix(x));
+    if (!(x.quantite > 0)) return false;
+    if (x.type === "bracelet") return x.bracelet in bracelets;
+    const c = x.choix;
+    return modeles.some((m) => m.id === c.modele) && c.boite in boites && c.bracelet in bracelets && c.taille in tailles && Number.isFinite(prix(x));
   } catch {
     return false;
   }

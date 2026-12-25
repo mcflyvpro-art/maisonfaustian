@@ -7,6 +7,7 @@ import Tiroir from "@/components/Tiroir";
 import { PanierProvider } from "@/lib/panier";
 import "./globals.css";
 import "./mise-en-page.css";
+import "./atelier.css";
 
 const didone = localFont({ src: "../fonts/antic-didone-latin-400-normal.woff2", variable: "--didone", display: "swap" });
 // L'apostrophe et le trait d'union d'Antic Didone sont mal dessinés : on emprunte ceux de Gilda Display, et rien d'autre.

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import Balancier from "./Balancier";
 import Montre from "./Montre";
 import Vignette from "./Vignette";
 import Vue from "./Vue";
@@ -27,14 +26,14 @@ export function Edito({ titre, niveau = 2, image, sens = "gauche", children }: {
   );
 }
 
-const TON: Record<Modele["slug"], string> = { garoupe: "clair", esterel: "noir", rade: "gris" };
+const TON: Record<Modele["id"], string> = { instant: "clair", noir: "noir", seance: "gris" };
 
 /** Les montres, chacune dans sa lumière. Sur téléphone, on les fait défiler du doigt. */
 export function Tuiles({ montres = modeles }: { montres?: Modele[] }) {
   return (
     <ul className="tuiles" data-nombre={montres.length} tabIndex={0} aria-label="Nos montres">
       {montres.map((m) => (
-        <li key={m.slug} data-fond={TON[m.slug]}>
+        <li key={m.slug} data-fond={TON[m.id]}>
           <Link href={`/montres/${m.slug}`}>
             <h3>{m.nom}</h3>
             <Montre choix={m.choix} nom={`Montre ${m.nom}`} sizes="(max-width: 760px) 80vw, 33vw" />
@@ -47,36 +46,13 @@ export function Tuiles({ montres = modeles }: { montres?: Modele[] }) {
   );
 }
 
-/** Le cœur de la montre : le balancier en marche et les chiffres du mouvement. */
-export function Calibre({ lien = true }: { lien?: boolean }) {
-  return (
-    <div className="calibre">
-      <Balancier />
-      <div className="calibre-texte">
-        <h2 className="titre">Le mouvement</h2>
-        <p>
-          Le balancier est la pièce qui compte le temps. Il part d’un côté, son ressort le rappelle, et il repart de l’autre, huit
-          fois par seconde. Ici, vous le voyez au ralenti.
-        </p>
-        <dl>
-          <div><dt>Remontage</dt><dd>Automatique, dans les deux sens</dd></div>
-          <div><dt>Fréquence</dt><dd>28 800 alternances par heure</dd></div>
-          <div><dt>Rubis</dt><dd>26</dd></div>
-          <div><dt>Réserve de marche</dt><dd>42 heures</dd></div>
-        </dl>
-        {lien && <Link className="lien" href="/savoir-faire">Le savoir-faire</Link>}
-      </div>
-    </div>
-  );
-}
-
 const accords: { titre: string; texte: string; choix: Choix }[] = [
-  { titre: "Le contraste", texte: "Cadran noir, acier poli, cuir blanc. Pour l’été.", choix: { cadran: "noir", boite: "acier", bracelet: "cuir-blanc", taille: 38, gravure: "" } },
-  { titre: "L’orage", texte: "Cadran argent, acier noir jusqu’au fermoir. Un ciel d’août vers six heures.", choix: { cadran: "argent", boite: "noir", bracelet: "riz-noir", taille: 38, gravure: "" } },
-  { titre: "L’inversé", texte: "Boîte noire, cadran blanc, cuir noir. On ne voit plus que l’heure.", choix: { cadran: "blanc", boite: "noir", bracelet: "cuir-noir", taille: 38, gravure: "" } },
+  { titre: "Le positif", texte: "L’Instant en acier noir, sur cuir blanc.", choix: { modele: "instant", boite: "noir", bracelet: "cuir-blanc", taille: 39, gravure: "" } },
+  { titre: "Le muet", texte: "La Séance, boîte et bracelet en acier.", choix: { modele: "seance", boite: "acier", bracelet: "pellicule", taille: 39, gravure: "" } },
+  { titre: "Le clair-obscur", texte: "Le Noir dans une boîte claire, sur cuir gris.", choix: { modele: "noir", boite: "acier", bracelet: "cuir-gris", taille: 39, gravure: "" } },
 ];
 
-/** Trois associations de cadran et de bracelet. */
+/** Trois associations que l'on ne trouve pas dans la collection. */
 export function Accords() {
   return (
     <ul className="accords">
@@ -92,8 +68,8 @@ export function Accords() {
 }
 
 /** Les derniers articles : le plus récent en grand, les suivants à côté. */
-export function Journal({ nombre = 4 }: { nombre?: number }) {
-  const [un, ...autres] = journal().slice(0, nombre);
+export async function Journal({ nombre = 4 }: { nombre?: number }) {
+  const [un, ...autres] = (await journal()).slice(0, nombre);
   return (
     <div className="journal">
       <Vignette a={un} forme="carte" />
@@ -107,8 +83,8 @@ export function Journal({ nombre = 4 }: { nombre?: number }) {
 /** Ce que l'on trouve en ouvrant le coffret. */
 export function Coffret() {
   return (
-    <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/ecrin.webp" alt="La montre dans son écrin rond en cuir noir" ratio="10 / 7" forme="droit" />}>
-      <p>Un écrin rond, comme une boîte de pellicule. Il est gainé de cuir noir, doublé de velours, et fait pour rester sur une commode.</p>
+    <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/ecrin-ouvert.webp" alt="La montre dans son écrin, une boîte de pellicule ronde" ratio="10 / 7" forme="droit" />}>
+      <p>Une boîte de pellicule, ronde, en métal noirci. À l’intérieur, du velours et une bobine sur laquelle le bracelet s’enroule.</p>
       <ul className="liste">
         <li>La montre, réglée à l’heure de Paris</li>
         <li>Sa carte de garantie, datée et numérotée</li>
@@ -123,7 +99,7 @@ const promesses: [string, string, string, string][] = [
   ["Livraison offerte", "En France, assurée et remise contre signature.", "/livraison", "Livraison et retours"],
   ["Quatorze jours pour changer d’avis", "Essayez-la chez vous, comme en boutique.", "/retractation", "Se rétracter"],
   ["Garantie de deux ans", "Le mouvement, la boîte, le cadran et les aiguilles.", "/services", "Entretien et garantie"],
-  ["Seize signes à graver", "Des initiales, une date, un prénom, au dos de la montre.", "/composer", "Composer ma montre"],
+  ["Une phrase à graver", "Vingt-six signes au dos, à la place de la nôtre.", "/composer", "Composer ma montre"],
 ];
 
 export function Promesses() {

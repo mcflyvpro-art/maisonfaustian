@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Le journal", description: "Des artic
 // la page est refaite toutes les heures : un article daté d'aujourd'hui paraît tout seul
 export const revalidate = 3600;
 
-export default function PageJournal() {
-  const articles = journal().map(({ corps: _c, source: _s, ...a }) => a);
+export default async function PageJournal() {
+  const articles = (await journal()).map(({ corps: _c, source: _s, ...a }) => a);
   return (
     <Pan className="ouverture journal-page">
       <div className="tete">

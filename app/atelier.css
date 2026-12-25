@@ -1,0 +1,134 @@
+/* La montre en trois dimensions : le plateau, l'ouverture, le mécanisme, les pièces. */
+
+/* ---------- Le plateau ---------- */
+.plateau { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.plateau[data-tourne] { cursor: grab; touch-action: pan-y; }
+.plateau[data-tenu] { cursor: grabbing; }
+.plateau:focus-visible { outline-offset: -6px; border-radius: 20px; }
+.plateau-affiche, .plateau-toile, .plateau-toile canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plateau-affiche img { object-fit: cover; }
+/* la montre en direct paraît sur l'image, puis l'image s'en va : à aucun moment on ne voit le fond à travers */
+.plateau-toile { opacity: 0; transition: opacity 0.45s linear; }
+.plateau[data-pret] .plateau-toile { opacity: 1; }
+.plateau-affiche { transition: opacity 0.2s linear 0.4s, visibility 0s 0.6s; }
+.plateau[data-pret] .plateau-affiche { opacity: 0; visibility: hidden; }
+
+/* ---------- L'ouverture ---------- */
+.pan-ouverture > .pan-corps { background: var(--studio); }
+.ouverture3d { height: 330lvh; }
+.ouverture3d-scene { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: radial-gradient(120% 90% at 28% 6%, #f4f4f4 0%, #dedfdf 42%, #b4b5b7 100%); }
+.ouverture3d-scene .plateau { position: absolute; inset: 0; }
+.ouverture3d-debut { position: absolute; inset: auto 0 0; padding: 30svh var(--bord) calc(100lvh - 100svh + clamp(34px, 6svh, 64px)); display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px var(--fossette, 40px); align-items: end; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, 0.34) 30%, rgba(0, 0, 0, 0.86) 76%); transition: opacity 0.5s linear, visibility 0s; }
+.ouverture3d-debut h1 { font-family: var(--titre); font-size: clamp(54px, 8.6vw, 156px); line-height: 0.92; letter-spacing: -0.02em; text-wrap: balance; }
+.ouverture3d-debut p { max-width: 24em; font-size: clamp(18px, 1.4vw, 22px); line-height: 1.5; text-wrap: pretty; }
+.ouverture3d-scene[data-parti] .ouverture3d-debut { opacity: 0; visibility: hidden; transition: opacity 0.5s linear, visibility 0s 0.5s; }
+.ouverture3d-fin { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 var(--bord); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.6s linear, visibility 0s 0.6s; }
+.ouverture3d-scene[data-arrive] .ouverture3d-fin { opacity: 1; visibility: visible; transition: opacity 0.6s linear; }
+.ouverture3d-fin h2 { font-size: clamp(30px, min(7.2vw, (50vw - 40svh - var(--bord)) / 3.55), 124px); }
+.ouverture3d-fin .lien { justify-self: end; pointer-events: auto; }
+
+/* ---------- La vitrine de la page produit ---------- */
+.vitrine { position: sticky; top: 0; height: 100svh; }
+.vitrine-plateau { position: absolute; inset: 72px 0 84px; }
+.vitrine-plateau .plateau-affiche img { object-fit: contain; }
+.vitrine-plateau .plateau-toile { -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+.vitrine-vues { position: absolute; left: 50%; bottom: 24px; display: flex; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 0 #fff; transform: translateX(-50%); }
+.vitrine-vues button { min-width: 76px; height: 44px; padding: 0 14px; border-radius: 999px; transition: background-color 0.3s, box-shadow 0.3s; }
+.vitrine-vues [aria-pressed="true"], .segments input:checked + span { background: linear-gradient(#fff, #eee); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 6px 14px -4px rgba(0, 0, 0, 0.28), inset 0 1px 0 #fff; }
+.vitrine-heure { position: absolute; top: 90px; left: var(--bord); min-height: 44px; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.vitrine-heure:disabled { color: var(--graphite); text-decoration: none; cursor: default; }
+.segments { max-width: 100%; }
+.segments span { padding: 0 12px; white-space: nowrap; }
+
+/* un bout de pellicule, pour choisir son bracelet */
+.film { --film: #c9cacb; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 29'%3E%3Cg fill='%23000'%3E%3Crect x='4' y='4' width='6' height='5.4' rx='1.6'/%3E%3Crect x='4' y='18.5' width='6' height='5.4' rx='1.6'/%3E%3Crect x='48' y='4' width='6' height='5.4' rx='1.6'/%3E%3Crect x='48' y='18.5' width='6' height='5.4' rx='1.6'/%3E%3C/g%3E%3Crect x='14' y='2.4' width='30' height='24.2' rx='3' fill='%23fff' fill-opacity='.14' stroke='%23000' stroke-opacity='.45'/%3E%3C/svg%3E") center / 100% 50%, linear-gradient(135deg, #fff, var(--film) 45%, var(--film)); }
+.film[data-ton="noir"] { --film: #1b1b1c; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 29'%3E%3Cg fill='%23d8d8d8'%3E%3Crect x='4' y='4' width='6' height='5.4' rx='1.6'/%3E%3Crect x='4' y='18.5' width='6' height='5.4' rx='1.6'/%3E%3Crect x='48' y='4' width='6' height='5.4' rx='1.6'/%3E%3Crect x='48' y='18.5' width='6' height='5.4' rx='1.6'/%3E%3C/g%3E%3Crect x='14' y='2.4' width='30' height='24.2' rx='3' fill='%23fff' fill-opacity='.05' stroke='%23fff' stroke-opacity='.35'/%3E%3C/svg%3E") center / 100% 50%, linear-gradient(135deg, #4a4a4b, var(--film) 45%); }
+.film[data-ton="gris"] { --film: #7e8082; }
+.film[data-ton="blanc"] { --film: #ecebea; }
+.ligne-film { position: absolute; inset: 12% 28%; border-radius: 6px; background-size: 100% 33.4%, auto; }
+
+/* ---------- Le mécanisme ---------- */
+.pan-mecanisme > .pan-corps { background: radial-gradient(90% 80% at 64% 40%, #4a4b4d 0%, #1c1c1d 48%, #050505 100%); }
+.mecanisme { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: 1fr auto; column-gap: var(--fossette); align-items: center; padding: clamp(70px, 8vw, 120px) var(--bord) clamp(50px, 5vw, 80px); }
+.mecanisme-plateau { position: absolute; inset: 0 0 0 31vw; }
+.mecanisme-texte, .mecanisme-commande { z-index: 1; }
+.mecanisme-texte { grid-area: 1 / 1; align-self: end; padding-bottom: 40px; }
+.mecanisme-texte p { max-width: 27em; margin-top: 1.2em; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.6; color: #d7d8d9; text-wrap: pretty; }
+.mecanisme-commande { grid-area: 2 / 1; align-self: start; display: grid; gap: 12px; max-width: 420px; }
+.mecanisme-commande label { min-height: 1.5em; font-family: var(--titre); font-size: clamp(22px, 1.9vw, 30px); font-variant-numeric: tabular-nums; }
+.mecanisme-commande input { width: 100%; }
+
+/* ---------- Les pièces ---------- */
+.pan-pieces > .pan-corps { background: linear-gradient(#efefef, #dcddde 45%, #c3c4c6); }
+.pan-pieces .tete { margin: 0; padding: var(--respire) var(--bord) 0; }
+.pieces { position: relative; }
+.pieces-cadre { height: min(88svh, 62vw); min-height: 560px; }
+.pieces-cadre .plateau { height: 100%; }
+/* le bracelet déroulé sort du cadre en s'effaçant, sans coupure */
+.pieces-cadre .plateau-toile, .pieces-cadre .plateau-affiche { -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 13%, #000 84%, transparent); }
+.reperes button { position: absolute; top: -22px; left: -22px; width: 44px; height: 44px; opacity: 0; visibility: hidden; transition: opacity 0.35s linear; will-change: transform; }
+.pieces-cadre[data-reperes] .reperes button { opacity: 1; visibility: visible; }
+.reperes button::before { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #000, 0 0 0 5px rgba(255, 255, 255, 0.55), 0 3px 9px rgba(0, 0, 0, 0.4); transition: transform 0.3s var(--doux); }
+.reperes span { position: absolute; top: 50%; left: 40px; padding: 3px 11px; border-radius: 99px; font-size: 15px; white-space: nowrap; background: #fff; transform: translateY(-50%); opacity: 0; transition: opacity 0.2s linear; pointer-events: none; }
+.reperes button:focus-visible span { opacity: 1; }
+@media (hover: hover) { .reperes button:hover { z-index: 2; } .reperes button:hover span { opacity: 1; } .reperes button:hover::before { transform: scale(1.35); } }
+.pieces-panneau { position: absolute; top: 50%; left: var(--bord); width: min(27vw, 400px); display: grid; gap: 26px; transform: translateY(-50%); pointer-events: none; }
+.pieces-panneau > * { pointer-events: auto; }
+.pieces:not([data-choix]) .pieces-panneau { top: auto; bottom: 118px; transform: none; gap: 10px; }
+.pieces-fiche { animation: paraitre 0.5s linear both; }
+.pieces-fiche .titre { font-size: clamp(40px, 4.2vw, 72px); }
+.pieces-fiche p { margin-top: 0.9em; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.55; text-wrap: pretty; }
+.pieces-fiche .matiere-ligne { padding-top: 0.9em; border-top: 1px solid rgba(0, 0, 0, 0.25); font-size: 15px; }
+.pieces-commandes { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.pieces-commandes button:not(.lien) { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.4); }
+.pieces-commandes svg { width: 20px; }
+.pieces-commandes .lien { margin-left: 6px; }
+.pieces-commandes .lien:only-child { margin-left: 0; }
+@media (hover: hover) { .pieces-commandes button:not(.lien):hover { background: #000; color: #fff; } }
+.pieces-liste { position: relative; display: flex; justify-content: safe center; gap: 2px; overflow-x: auto; padding: 10px var(--bord) 40px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--bord), #000 calc(100% - var(--bord)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--bord), #000 calc(100% - var(--bord)), transparent); }
+.pieces-liste::-webkit-scrollbar { display: none; }
+.pieces-liste button { min-height: 44px; padding: 0 clamp(10px, 0.75vw, 14px); border-radius: 99px; font-size: 15px; white-space: nowrap; }
+.pieces-liste [aria-pressed="true"] { background: #000; color: #fff; }
+@keyframes paraitre { from { opacity: 0; } }
+
+/* ---------- Le générique ---------- */
+.credits { display: grid; gap: clamp(44px, 5vw, 84px); max-width: 980px; margin: 0 auto; text-align: center; }
+.credits h3 { color: #a9abad; font-size: 17px; }
+.credits p { margin-top: 12px; font-family: var(--titre); font-size: clamp(28px, 3.4vw, 54px); line-height: 1.26; text-wrap: balance; }
+.credits .credits-note { max-width: 32em; margin: 0 auto; font-family: inherit; font-size: 17px; line-height: 1.55; color: #a9abad; }
+
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .ouverture3d-debut { grid-template-columns: 1fr; gap: 16px; }
+  .ouverture3d-fin { grid-template-columns: 1fr; align-content: space-between; justify-items: center; padding: 104px 0 calc(100lvh - 100svh + 44px); text-align: center; }
+  .ouverture3d-fin h2 { font-size: 58px; }
+  .ouverture3d-fin .lien { justify-self: center; }
+
+  /* la montre reste en vue pendant qu'on choisit : les options passent dessous */
+  .configurateur { grid-template-columns: minmax(0, 1fr); }
+  .vitrine { z-index: 3; top: -8svh; height: 66svh; background: var(--studio); border-radius: 0 0 50% 50% / 0 0 7vw 7vw; box-shadow: 0 1px 0 #fff, 0 26px 50px -8px rgba(0, 0, 0, 0.34); }
+  .vitrine-plateau { inset: 58px 0 76px; }
+  .vitrine-vues { bottom: 26px; }
+  .vitrine-vues button { min-width: 0; padding: 0 15px; font-size: 16px; }
+  .vitrine-heure { top: 60px; left: var(--bord); font-size: 14px; }
+
+  .mecanisme { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 84px var(--bord) 64px; }
+  .mecanisme > * { grid-area: auto; }
+  .mecanisme-texte { order: 0; padding: 0; }
+  .mecanisme-plateau { position: relative; inset: auto; order: 1; height: 112vw; max-height: 68svh; margin: 0 calc(var(--bord) * -1) 14px; }
+  .mecanisme-plateau .plateau-toile, .mecanisme-plateau .plateau-affiche { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+  .mecanisme-commande { order: 2; max-width: none; text-align: center; }
+
+  .pieces-cadre { height: 80svh; min-height: 500px; }
+  .pieces[data-choix] .pieces-cadre { height: 46svh; min-height: 310px; }
+  .pieces-cadre .plateau-toile, .pieces-cadre .plateau-affiche { -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 95%, transparent); mask-image: linear-gradient(transparent, #000 4%, #000 95%, transparent); }
+  .pieces-cadre { transition: height 0.6s var(--doux), min-height 0.6s var(--doux); }
+  .pieces-panneau, .pieces:not([data-choix]) .pieces-panneau { position: static; width: auto; min-height: 0; padding: 4px var(--bord) 10px; transform: none; gap: 18px; }
+  .pieces[data-choix] .pieces-panneau { min-height: 40svh; align-content: start; }
+  .pieces[data-choix] .pieces-commandes { order: -1; }
+  .pieces-fiche .titre { font-size: 40px; }
+  .pieces:not([data-choix]) .pieces-panneau { text-align: center; justify-items: center; }
+  .pieces-liste { justify-content: flex-start; padding: 14px var(--bord) 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ouverture3d { height: 100lvh; }
+}

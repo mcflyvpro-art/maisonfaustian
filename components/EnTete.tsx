@@ -28,7 +28,7 @@ const SERVICE = [
   ["/contact", "Contact"],
 ];
 
-/** En-tête symétrique. Sa couleur suit le pan qui passe dessous, il s'efface quand on descend (voir Defilement). */
+/** En-tête symétrique. Transparent tout en haut de la page, clair ensuite ; elle reste en place quand on défile (voir Defilement). */
 export default function EnTete() {
   const chemin = usePathname();
   const { nombre } = usePanier();
@@ -46,7 +46,7 @@ export default function EnTete() {
   );
 
   return (
-    <header className="entete" data-accueil={chemin === "/" || undefined}>
+    <header className="entete">
       <nav aria-label="Navigation principale">
         <div className="entete-gauche">
           <button type="button" className="entete-menu" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">Menu</button>

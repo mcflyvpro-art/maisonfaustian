@@ -1,4 +1,4 @@
-// Coordonnées et informations de la maison. Remplacer chaque « à compléter » avant l'ouverture.
+// Coordonnées et informations de la maison. Remplacer chaque « à compléter » avant l'ouverture.
 
 export const AVIS_PROVISOIRE =
   "Boutique en préparation. Les modèles, les caractéristiques, les lieux et les prix sont provisoires, aucune commande n’est encore possible.";
@@ -15,12 +15,12 @@ export const maison = {
 export const ateliers = [
   {
     nom: "Le dessin",
-    lieu: "Nice",
+    lieu: "Avignon",
     textes: [
-      "Chaque montre commence au crayon, puis en volume. La courbe des cornes et la largeur des index se règlent au dixième de millimètre.",
+      "Chaque montre commence au crayon, puis en volume. Les dents de la croix, l’écart des perforations, tout se règle au centième de millimètre.",
       "Un modèle en résine se porte ensuite pendant plusieurs jours. Une montre réussie à l’écran peut être trop haute sous une manche, et cela ne se voit qu’au poignet.",
     ],
-    image: "/images/dessin/croquis.webp",
+    image: "/images/dessin/croquis-instant.webp",
     alt: "Une montre dessinée au crayon",
     fond: true,
   },
@@ -28,38 +28,38 @@ export const ateliers = [
     nom: "La boîte",
     lieu: "Besançon",
     textes: [
-      "L’acier 316L est usiné dans la masse, puis poli à la main. Une corne demande autant de passages que toute la carrure.",
+      "L’acier 316L est usiné dans la masse, puis poli à la main. Les deux fentes où passe le bracelet demandent autant de soin que tout le reste.",
       "Le satinage vient en dernier, toujours dans le même sens. L’arête entre le poli et le satiné doit rester nette : c’est elle que l’œil suit.",
     ],
-    image: "/images/couronne-signe.webp",
-    alt: "La couronne en acier, le signe de la maison en relief",
+    image: "/images/boite-ouverte.webp",
+    alt: "La boîte vide : un anneau d’acier sans cornes, percé d’une fente pour le bracelet",
   },
   {
-    nom: "Le cadran et les aiguilles",
+    nom: "La croix, le disque, les bobines",
     lieu: "Besançon",
     textes: [
-      "Le soleillage est brossé du centre vers le bord, sur un disque plus fin qu’une pièce de monnaie. Les index sont taillés à facettes et posés un par un.",
-      "Les aiguilles sont pliées sur leur longueur. Un pli mal centré se voit tout de suite, car une moitié paraît plus large que l’autre.",
+      "Ces pièces n’existent dans aucun catalogue. Elles sont découpées au fil, dans de l’acier, puis reprises à la main : on coupe l’arête à 45 degrés, on la polit, on recommence.",
+      "L’obturateur du Noir est en aluminium, si mince qu’il pèse moins qu’une aiguille ordinaire. Il est laqué, puis équilibré pour ne pas freiner la montre.",
     ],
-    image: "/images/esterel-lunette.webp",
-    alt: "Des index argentés sur un cadran noir, au ras de la lunette",
+    image: "/images/trois-pieces.webp",
+    alt: "La croix de Malte et son doigt, sortis de la montre",
   },
   {
     nom: "Le cuir",
     lieu: "Grasse",
     textes: [
-      "Le veau est coupé, aminci sur les bords et cousu au point sellier, à deux aiguilles. Si un point lâche, les autres tiennent.",
+      "Le veau est coupé et aminci sur les bords. Les perforations sont percées à l’emporte-pièce, deux par image, et les cadres marqués à chaud.",
       "Les tranches sont teintes puis lissées plusieurs fois, jusqu’à ce que l’on ne sente plus les couches de cuir sous le doigt.",
     ],
-    image: "/images/cuir-attache.webp",
-    alt: "Le bracelet en cuir noir à la sortie des cornes",
+    image: "/images/cuir-atelier.webp",
+    alt: "Le bout d’un bracelet en cuir gris, perforé comme un film",
   },
   {
     nom: "L’assemblage et le réglage",
-    lieu: "Nice",
+    lieu: "Avignon",
     textes: [
       "Le mouvement est emboîté, réglé dans cinq positions, puis porté dix jours avant l’envoi. Une montre posée à plat ne marche pas comme une montre au poignet, et nous réglons pour le poignet.",
-      "La gravure se fait à ce moment-là, sur l’anneau du fond, avant de le visser.",
+      "La phrase du fond se grave à ce moment-là : la nôtre, ou la vôtre.",
     ],
     image: "HORLOGER",
     alt: "Les mains d’un horloger qui règle un mouvement",

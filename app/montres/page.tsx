@@ -3,19 +3,20 @@ import Link from "next/link";
 import Montre from "@/components/Montre";
 import Pan from "@/components/Pan";
 import Vue from "@/components/Vue";
-import { boites, bracelets, cadrans, euros, modeles, prixMontre } from "@/lib/catalogue";
+import { boites, bracelets, euros, modeles, prixMontre, type Modele } from "@/lib/catalogue";
 
-export const metadata: Metadata = { title: "Montres", description: "Les montres Maison Faustian : Garoupe, Estérel et Rade." };
+export const metadata: Metadata = { title: "Montres", description: "L’Instant, Le Noir et La Séance : trois montres tirées d’un projecteur de cinéma." };
 
-const FOND = { garoupe: "clair", esterel: "noir", rade: "gris" };
+const FOND: Record<Modele["id"], string> = { instant: "clair", noir: "noir", seance: "gris" };
 
-const comparer: [string, (m: (typeof modeles)[number]) => string][] = [
-  ["Cadran", (m) => cadrans[m.choix.cadran].nom],
-  ["Secondes", (m) => (m.choix.cadran === "argent" ? "Compteur à six heures" : "Trotteuse au centre")],
-  ["Boîte", (m) => boites[m.choix.boite].nom],
+const comparer: [string, (m: Modele) => string][] = [
+  ["Pièce de cinéma", (m) => m.piece],
+  ["Affichage", (m) => m.fiche.cadran],
+  ["Secondes", (m) => ({ instant: "Le doigt", noir: "Le bord du disque", seance: "Trotteuse au centre" })[m.id]],
+  ["Mouvement", (m) => m.fiche.mouvement],
+  ["Réserve", (m) => m.fiche.reserve],
+  ["Boîte", (m) => `${boites[m.choix.boite].nom}, 37, 39 ou 41 mm`],
   ["Bracelet", (m) => bracelets[m.choix.bracelet].nom],
-  ["Tailles", () => "36, 38 et 40 mm"],
-  ["Mouvement", () => "Automatique, 42 heures"],
   ["Prix", (m) => euros(prixMontre(m.choix))],
 ];
 
@@ -25,31 +26,32 @@ export default function Montres() {
       <Pan className="ouverture">
         <div className="tete">
           <h1 className="titre grand">Montres</h1>
-          <p>
-            Nous n’en faisons que trois. Elles partagent la même boîte et le même mouvement. Le cadran, la couleur de l’acier et le
-            cuir font le reste.
-          </p>
+          <p>Un projecteur tient en trois pièces. La croix arrête l’image, l’obturateur coupe la lumière, les bobines portent le film. Chacune a sa montre.</p>
         </div>
-        <Vue src="/images/trio.webp" alt="La Garoupe, l’Estérel et la Rade posées côte à côte" ratio="22 / 11" ratioMobile="4 / 3" sizes="100vw" position="50% 50%" glisse preload />
       </Pan>
 
       <Pan className="rangees">
         <ul>
           {modeles.map((m) => (
-            <li key={m.slug} data-fond={FOND[m.slug]}>
-              <Link className="rangee-montre" href={`/montres/${m.slug}`} aria-label={`Voir la ${m.nom}`}>
-                <Montre choix={m.choix} nom={`Montre ${m.nom}`} sizes="(max-width: 760px) 80vw, 36vw" />
+            <li key={m.slug} data-fond={FOND[m.id]}>
+              <Link className="rangee-montre" href={`/montres/${m.slug}`} aria-label={`Voir ${m.nom}`}>
+                <Montre choix={m.choix} nom={`Montre ${m.nom}`} sizes="(max-width: 760px) 90vw, 44vw" />
               </Link>
               <div className="rangee-texte">
                 <h2 className="titre">{m.nom}</h2>
                 <p>{m.recit[0]}</p>
-                <p>{m.porter}</p>
+                <p>{m.phrase}</p>
                 <p className="prix">{euros(prixMontre(m.choix))}</p>
                 <Link className="lien" href={`/montres/${m.slug}`}>Voir la montre</Link>
               </div>
             </li>
           ))}
         </ul>
+      </Pan>
+
+      <Pan className="panorama">
+        <Vue src="/images/instant-debout.webp" alt="L’Instant debout, bracelet fermé, dans la lumière du matin" ratio="21 / 11" ratioMobile="4 / 5" sizes="100vw" glisse position="50% 46%" />
+        <p className="panorama-texte">Toutes partagent la même boîte : un tambour sans cornes, que le bracelet traverse comme un film traverse sa machine.</p>
       </Pan>
 
       <Pan className="aere">
@@ -64,7 +66,7 @@ export default function Montres() {
             </tbody>
           </table>
         </div>
-        <p className="suite">Vous préférez un cadran noir dans une boîte claire ? <Link className="lien-texte" href="/composer">Composez votre montre</Link></p>
+        <p className="suite">Vous la voulez en noir, ou sur cuir blanc ? <Link className="lien-texte" href="/composer">Composez votre montre</Link></p>
       </Pan>
     </>
   );

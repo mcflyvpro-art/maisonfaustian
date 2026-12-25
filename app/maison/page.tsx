@@ -10,22 +10,20 @@ import SigneTrace from "@/components/SigneTrace";
 import Vue from "@/components/Vue";
 import { LOUPE, OBJECTIF, RUELLE, VILLAGE } from "@/lib/photos";
 
-export const metadata: Metadata = { title: "La maison", description: "Charles et Samuel ont grandi dans le Sud. Ils se sont rencontrés à l’internat, ont parlé de montres et de films pendant trois ans, puis ils ont voulu faire leurs montres." };
+export const metadata: Metadata = { title: "La maison", description: "Charles et Samuel ont grandi dans le Luberon et se sont rencontrés à l’internat, à Avignon. Ils y ont regardé des films, parlé de montres, puis voulu faire les leurs." };
 
 const valeurs: [string, string][] = [
-  ["L’élégance", "À la française, donc sans élever la voix. Rien sur le cadran qui ne serve à lire l’heure."],
-  ["La lumière", "Le cinéma nous l’a apprise. Nous dessinons les reflets d’une montre avant de dessiner ses contours."],
-  ["La durée", "Un dessin qui ne suit pas la mode, un mouvement qui se répare. Une montre se garde."],
-  ["Le juste prix", "La meilleure qualité possible, au meilleur prix possible. S’il faut choisir, nous enlevons une fonction, jamais une finition."],
+  ["L’élégance", "À la française, donc sans élever la voix. Même quand la montre montre tout, on doit pouvoir lire l’heure d’un coup d’œil."],
+  ["Le cinéma", "Chaque montre part d’une vraie pièce de projecteur et d’une idée de film. Si le lien ne tient pas en une phrase, nous ne la faisons pas."],
+  ["La niche", "Nous ne cherchons pas à plaire à tout le monde. Nous écrivons pour ceux qui restent jusqu’à la fin du générique."],
+  ["Le juste prix", "La meilleure qualité possible, au meilleur prix possible, avec de bons mouvements."],
   ["La franchise", "Nous disons ce qui est fait, et où. Nous disons aussi ce qui ne l’est pas encore."],
 ];
 
-const choix: [string, string][] = [
-  ["Pas de date", "Un guichet coupe un index et déséquilibre le cadran. Votre téléphone connaît la date."],
-  ["Trois tailles", "36, 38 et 40 mm, pour les hommes et pour les femmes, au même prix."],
-  ["Un seul mouvement", "Le même pour les trois montres. Nous préférons en connaître un très bien."],
-  ["Un fond ouvert", "Le mouvement est ce qu’il y a de plus beau dans une montre. Il se voit au dos, derrière un verre."],
-  ["Un bracelet qui se change à la main", "Deux petits leviers, dix secondes, et la montre du bureau devient celle du soir."],
+const refus: [string, string][] = [
+  ["Coller notre nom sur une montre toute faite", "On en trouve par milliers sur les catalogues d’usine. Il suffirait de choisir et de facturer trois fois le prix."],
+  ["Copier", "Nous aimons les Rolex, la Royal Oak, les montres de Venezianico. Raison de plus pour ne pas les refaire."],
+  ["Changer d’idée pour vendre plus", "Une montre peut attendre, ou ne pas sortir. Elle ne sortira pas à moitié."],
 ];
 
 export default function Maison() {
@@ -38,8 +36,8 @@ export default function Maison() {
 
       <Pan forme="vague" className="recit">
         <p>
-          Nous sommes Charles et&nbsp;Samuel. Nous avons grandi dans le Sud, nous nous sommes rencontrés à l’internat, et nous sommes
-          devenus amis en parlant de montres.
+          Nous sommes Charles et&nbsp;Samuel. Nous avons grandi dans le Luberon, chacun de son côté, et nous nous sommes rencontrés à
+          l’internat, à Avignon.
         </p>
       </Pan>
 
@@ -47,12 +45,12 @@ export default function Maison() {
         <Dessin nom="fauteuils" alt="Deux fauteuils de cinéma vus de dos, au nom de Samuel et de Charles, dessinés au crayon" l={1700} h={1190} sizes="(max-width: 760px) 100vw, 1000px" legende="Les fauteuils sont encore vides. Nos portraits arrivent." />
         <div className="deux-colonnes">
           <p>
-            Cela a duré trois ans. Le soir, l’un trouvait une montre et l’autre la démontait en paroles&nbsp;: la boîte, le cadran, la
-            forme des aiguilles, ce que nous aurions fait autrement.
+            Notre enfance tient sur une petite carte&nbsp;: Mérindol, Lacoste, Ménerbes, Cavaillon, L’Isle-sur-la-Sorgue. Pour sortir,
+            il y avait Salon, Aix, Marseille, et les calanques du côté de Niolon. Samuel a une deuxième maison, en Corse, à San Martino
+            di Lota, au-dessus de Bastia. Il y passe tous ses étés depuis qu’il est né.
           </p>
           <p>
-            Nous avons appris en regardant et en lisant, jusqu’à comprendre comment un échappement découpe le temps, et pourquoi une
-            simple facette suffit à faire vivre une aiguille. À force d’en parler, nous avons fini par vouloir le faire.
+            À l’internat, le soir, on sortait un projecteur et on regardait des films. Puis on en parlait. Puis on en venait à la montre que nous ferions un jour : un bon mouvement, et notre patte. On s’imaginait grands.
           </p>
         </div>
       </Pan>
@@ -60,16 +58,16 @@ export default function Maison() {
       <Pan className="panorama">
         <Vue src={LOUPE} alt="Un horloger, la loupe sur les lunettes, au-dessus d’un mouvement" ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" glisse position="38% 50%" />
         <p className="panorama-texte">
-          Pour nous, l’horlogerie est l’art suprême. Il y a de la sculpture dans une corne, de l’architecture dans un mouvement, et
-          tout cela tient sous une manche de chemise.
+          Aucun de nous deux n’est horloger. Charles connaît mieux les montres, Samuel connaît mieux les films. Le reste, nous
+          l’apprenons, et nous irons le demander à ceux qui savent.
         </p>
       </Pan>
 
       <Pan ton="sombre" className="pan-iris">
         <Iris image={<Image src={OBJECTIF} alt="L’objectif allumé d’un projecteur, dans le noir de la cabine" fill sizes="(max-width: 760px) 100vw, 100vw" style={{ objectPosition: "47% 39%" }} />}>
           <p>
-            L’autre passion, c’est le cinéma. Certains films nous ont appris autant qu’un cadran&nbsp;: où placer la lumière, et combien de
-            temps la laisser.
+            Ouvrez un projecteur : une croix de Malte, un disque, deux bobines. C’est déjà presque une
+            montre.
           </p>
           <Link className="lien" href="/inspirations">Nos inspirations</Link>
         </Iris>
@@ -89,15 +87,32 @@ export default function Maison() {
               Il se trace d’une seule ligne. Elle part de six heures, remonte la moitié d’un cadran, arrive à midi et se déroule comme
               une pellicule. Le trait épais et le petit trait sont les deux aiguilles. Au bout du compte, c’est un F.
             </p>
-            <p>Il est en relief sur la couronne et gravé sur la boucle.</p>
+            <p>Il est en relief sur la couronne de toutes nos montres.</p>
           </div>
         </div>
       </Pan>
 
       <Pan className="aere">
         <div className="regles">
-          <h2 className="titre">Ce que nous avons décidé</h2>
-          <dl>{choix.map(([t, p]) => <div key={t}><dt>{t}</dt><dd>{p}</dd></div>)}</dl>
+          <h2 className="titre">Notre nom</h2>
+          <div className="regles-texte">
+            <p>
+              Faust fait un pari avec le diable. Il perdra son âme le jour où il dira à l’instant qui passe de s’arrêter, parce qu’il est
+              trop beau.
+            </p>
+            <p>
+              Un projecteur fait cela vingt-quatre fois par seconde. Il arrête l’instant, juste assez pour qu’on le voie, puis il le laisse
+              filer. Nous avons trouvé que cela nous ressemblait.
+            </p>
+            <Link className="lien" href="/journal/arrete-toi-tu-es-si-beau">Le pari de Faust</Link>
+          </div>
+        </div>
+      </Pan>
+
+      <Pan ton="sombre" className="aere">
+        <div className="regles">
+          <h2 className="titre">Ce que nous ne ferons pas</h2>
+          <dl>{refus.map(([t, p]) => <div key={t}><dt>{t}</dt><dd>{p}</dd></div>)}</dl>
         </div>
       </Pan>
 
@@ -108,8 +123,8 @@ export default function Maison() {
             nos films préférés et beaucoup de patience.
           </p>
           <p>
-            Le reste ne se promet pas, nous pouvons seulement l’espérer. Qu’un matin, en attachant votre montre, vous ressentiez un
-            peu de ce que nous ressentions à l’internat, quand l’un de nous disait à l’autre&nbsp;: <span className="bloc">«&nbsp;Regarde celle-ci.&nbsp;»</span>
+            Pour l’instant, nos trois montres existent en dessin et en trois dimensions. La prochaine étape est un prototype. Quand il
+            sera là, vous le verrez ici en premier, avec ses défauts.
           </p>
           <p className="signature">Charles et Samuel</p>
           <Link className="bouton" href="/montres">Voir les montres</Link>

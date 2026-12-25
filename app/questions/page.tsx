@@ -6,21 +6,21 @@ export const metadata: Metadata = { title: "Questions fréquentes" };
 
 const groupes: [string, [string, string][]][] = [
   ["Choisir", [
-    ["Quelle taille choisir ?", "Mesurez votre poignet avec un mètre de couturière. Jusqu’à 16 cm, prenez la 36. De 15 à 18 cm, la 38. Au-delà, la 40. La page « Trouver sa taille » montre la montre en grandeur réelle."],
-    ["Quelle différence entre les trois montres ?", "Le cadran, la couleur de la boîte et le cuir. La Rade a en plus une petite seconde à six heures. La boîte et le mouvement sont les mêmes."],
+    ["Quelle taille choisir ?", "Mesurez votre poignet avec un mètre de couturière. Jusqu’à 16 cm, prenez la 37. De 15 à 18 cm, la 39. Au-delà, la 41. La page « Trouver sa taille » montre la montre en grandeur réelle."],
+    ["Quelle différence entre les trois montres ?", "Le mécanisme. L’Instant fait avancer ses minutes avec une croix de Malte, Le Noir cache la moitié de ses roues derrière un disque, La Séance fait passer son ressort d’une bobine à l’autre. La boîte et le bracelet sont les mêmes."],
     ["Sont-elles pour les hommes ou pour les femmes ?", "Les deux. Les trois tailles existent pour chaque montre, au même prix."],
     ["Peut-on les essayer ?", "Un salon d’essayage est prévu. En attendant, vous avez quatorze jours pour essayer la montre chez vous et la renvoyer."],
   ]],
   ["Porter", [
-    ["Faut-il remonter la montre ?", "Non, si vous la portez. Le mouvement se remonte avec vos gestes et garde 42 heures d’avance."],
+    ["Faut-il remonter la montre ?", "Non, si vous la portez. Le mouvement se remonte avec vos gestes et garde au moins 42 heures d’avance."],
     ["Est-elle précise ?", "Un mouvement mécanique prend ou perd quelques secondes par jour. C’est normal, et cela se règle."],
     ["Peut-on nager avec ?", "Elle est prévue pour 50 mètres : la pluie, la vaisselle, une baignade calme. Pas la plongée. Sur un bracelet en cuir, évitez l’eau."],
-    ["Pourquoi n’y a-t-il pas la date ?", "Pour garder un cadran entier. Un guichet coupe un index, et il faut le corriger cinq fois par an."],
+    ["Pourquoi n’y a-t-il pas la date ?", "Il n’y avait plus de place, et nous avions mieux à montrer."],
     ["Pourquoi avance-t-elle tout d’un coup ?", "Elle est probablement aimantée. Un horloger la remet d’aplomb en quelques secondes."],
   ]],
   ["Personnaliser", [
-    ["Peut-on changer le bracelet ?", "Oui, sans outil. Prenez du 18 mm pour la montre de 36, du 20 mm pour les 38 et 40."],
-    ["Que peut-on graver ?", "Seize signes au dos, sur l’anneau du fond : des initiales, une date, un prénom."],
+    ["Peut-on changer le bracelet ?", "Oui, sans outil. Ils mesurent tous 20 mm et vont sur toutes nos montres."],
+    ["Que peut-on graver ?", "Vingt-six signes au dos, sur l’anneau du fond, à la place de notre phrase."],
     ["Peut-on faire graver une montre déjà achetée ?", "Oui, en nous la renvoyant. Écrivez-nous d’abord, nous vous dirons le délai."],
   ]],
   ["Commander", [

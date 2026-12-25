@@ -1,0 +1,194 @@
+import * as T from "three";
+
+/**
+ * Les matières des montres. Les fichiers 3D ne contiennent que des formes et des noms de matière :
+ * le poli, le satiné, les perles et les côtes sont dessinés ici, à la bonne échelle quel que soit le zoom.
+ */
+type Grain = "aucun" | "droit" | "rond" | "rayon" | "grene" | "cotes" | "perle";
+type Reglage = { c: number; m: number; r: number; grain?: Grain; force?: number; aniso?: number; ech?: number; vernis?: number; clair?: number };
+
+const GENRE: Record<Grain, number> = { aucun: 0, droit: 1, rond: 2, rayon: 3, grene: 4, cotes: 5, perle: 6 };
+
+const REGLAGES: Record<string, Reglage> = {
+  acier_poli: { c: 0.8, m: 1, r: 0.09 },
+  acier_satin: { c: 0.58, m: 1, r: 0.3, grain: "droit", force: 0.1, aniso: 0.6, ech: 21 },
+  acier_bleui: { c: 0.16, m: 1, r: 0.22 },
+  noir_poli: { c: 0.022, m: 1, r: 0.14, vernis: 0.8 },
+  noir_miroir: { c: 0.004, m: 0, r: 0.06, vernis: 1 },
+  noir_satin: { c: 0.02, m: 0.5, r: 0.46 },
+  noir_mat: { c: 0.006, m: 0, r: 0.9 },
+  platine: { c: 0.13, m: 1, r: 0.4, grain: "grene", force: 0.22, ech: 9 },
+  platine_perlee: { c: 0.12, m: 1, r: 0.36, grain: "perle", force: 0.22 },
+  platine_claire: { c: 0.36, m: 1, r: 0.36, grain: "droit", force: 0.11, aniso: 0.55, ech: 12 },
+  pont_cotes: { c: 0.5, m: 1, r: 0.3, grain: "cotes", force: 0.2, aniso: 0.5, ech: 13 },
+  pont_radial: { c: 0.52, m: 1, r: 0.3, grain: "rayon", force: 0.12, aniso: 0.6, ech: 60 },
+  argent_clair: { c: 0.7, m: 0, r: 0.45, vernis: 0.1, clair: 2 },
+  argent_mat: { c: 0.82, m: 0, r: 0.5 },
+  opalin: { c: 0.74, m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
+  encre: { c: 0.004, m: 0, r: 0.8 },
+  rubis: { c: 0.012, m: 0, r: 0.05, vernis: 1 },
+  ruban: { c: 0.05, m: 1, r: 0.24, grain: "rond", force: 0.3, aniso: 0.5, ech: 7 },
+};
+const HABIT: Record<"acier" | "noir", Record<string, Reglage>> = {
+  acier: {
+    poli: { c: 0.78, m: 1, r: 0.1 },
+    satin: { c: 0.56, m: 1, r: 0.32, grain: "rond", force: 0.1, aniso: 0.6, ech: 13 },
+  },
+  noir: {
+    poli: { c: 0.034, m: 1, r: 0.17, vernis: 0.55 },
+    satin: { c: 0.026, m: 1, r: 0.4, grain: "rond", force: 0.1, aniso: 0.5, ech: 13, vernis: 0.12 },
+  },
+};
+
+const BRUIT = /* glsl */ `
+  uniform float uOmbre; uniform float uForce; uniform float uEch; uniform float uGenre;
+  varying vec3 vPlace; varying vec3 vNormale; varying vec3 vAxeX; varying vec3 vAxeY;
+  float hasard(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+  float fil(float x) { float i = floor(x), f = fract(x); return mix(hasard(i), hasard(i + 1.0), f * f * (3.0 - 2.0 * f)) - 0.5; }
+  float hasard2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float grain2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hasard2(i), hasard2(i + vec2(1, 0)), f.x), mix(hasard2(i + vec2(0, 1)), hasard2(i + vec2(1, 1)), f.x), f.y) - 0.5; }
+  // chaque finesse de trait s'efface quand elle devient plus petite qu'un pixel : rien ne scintille
+  float brosse(float w, float large) { float s = 0.0, a = 1.0, f = uEch; for (int k = 0; k < 3; k++) { s += a * fil(w * f + float(k) * 17.0) * (1.0 - smoothstep(0.25, 0.8, large * f)); f *= 2.7; a *= 0.85; } return s; }
+`;
+
+function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value: number } }) {
+  const u = { uOmbre: com.uOmbre, uForce: { value: r.force ?? 0 }, uEch: { value: r.ech ?? 5 }, uGenre: { value: GENRE[r.grain ?? "aucun"] } };
+  m.userData.u = u;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vPlace; varying vec3 vNormale; varying vec3 vAxeX; varying vec3 vAxeY;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlace = position; vNormale = normal;\n#ifdef USE_INSTANCING\n mat3 repere = normalMatrix * mat3(instanceMatrix);\n#else\n mat3 repere = normalMatrix;\n#endif\n vAxeX = repere * vec3(1.0, 0.0, 0.0); vAxeY = repere * vec3(0.0, 1.0, 0.0);");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", `#include <common>\n${BRUIT}`)
+      .replace("#include <color_fragment>", "#ifdef USE_COLOR\n diffuseColor.rgb *= mix(1.0, 0.16 + 0.84 * vColor.r, uOmbre);\n#endif")
+      .replace(
+        "#include <normal_fragment_begin>",
+        T.ShaderChunk.normal_fragment_begin.replace(/mat3 tbn = getTangentFrame\([\s\S]*?\);/, "mat3 tbn = mat3(vec3(1,0,0), vec3(0,1,0), normal);"),
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        /* glsl */ `
+        vec3 ax = normalize(vAxeX), ay = normalize(vAxeY); mat3 repere = mat3(ax, ay, cross(ax, ay));
+        vec3 sens = vec3(0.0, 1.0, 0.0); float w = vPlace.x; vec3 nObj = normalize(vNormale); float ray = length(vPlace.xy);
+        if (uGenre > 1.5 && uGenre < 2.5) { sens = vec3(-vPlace.y, vPlace.x, 0.0) / max(ray, 0.001); w = ray + vPlace.z; }
+        if (uGenre > 2.5 && uGenre < 3.5) { sens = vec3(vPlace.xy, 0.0) / max(ray, 0.001); w = atan(vPlace.y, vPlace.x); }
+        vec3 trav = normalize(cross(sens, nObj) + vec3(1e-5));
+        float large = uGenre > 2.5 && uGenre < 3.5 ? fwidth(ray) / max(ray, 0.4) + 0.0004 : fwidth(w);
+        vec3 pli = vec3(0.0);
+        if (uGenre > 0.5 && uGenre < 3.5) pli = trav * brosse(w, large);
+        else if (uGenre > 3.5 && uGenre < 4.5) { float e = 1.0 - smoothstep(0.2, 0.7, fwidth(vPlace.x) * uEch + fwidth(vPlace.y) * uEch); pli = vec3(grain2(vPlace.xy * uEch), grain2(vPlace.yx * uEch + 9.0), 0.0) * 1.6 * e; }
+        else if (uGenre > 4.5 && uGenre < 5.5) {
+          vec2 q = mat2(0.883, 0.469, -0.469, 0.883) * vPlace.xy; float b = fract(q.x / 2.4) - 0.5; float dq = fwidth(q.x);
+          sens = vec3(-0.469, 0.883, 0.0); trav = vec3(0.883, 0.469, 0.0);
+          pli = trav * (b * 0.85 + brosse(q.x, dq) * 0.8);
+        } else if (uGenre > 5.5) { vec2 c = fract(vPlace.xy / 1.05) - 0.5; float d = length(c); float e = 1.0 - smoothstep(0.015, 0.06, fwidth(vPlace.x) + fwidth(vPlace.y)); pli = vec3(c / max(d, 0.02), 0.0) * (sin(d * 58.0) * 0.55 * e + d * 1.1 - 0.35); }
+        normal = normalize(normal + repere * pli * uForce * (gl_FrontFacing ? 1.0 : -1.0));
+        #ifdef USE_ANISOTROPY
+          vec3 tv = repere * sens; tv = normalize(tv - normal * dot(tv, normal) + vec3(1e-5)); tbn = mat3(tv, cross(normal, tv), normal);
+        #endif
+        `,
+      );
+  };
+  m.customProgramCacheKey = () => `mf${m.anisotropy > 0 ? 1 : 0}${m.clearcoat > 0 ? 1 : 0}`;
+}
+
+export type Boite = "acier" | "noir";
+
+export class Matieres {
+  readonly commun = { uOmbre: { value: 1 } };
+  private cache = new Map<string, T.Material>();
+  /** `env` : le studio, déjà préparé pour les reflets */
+  constructor(private env: T.Texture) {}
+
+  private creer(nom: string, r: Reglage) {
+    const m = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: r.clair ?? 1, metalness: r.m, roughness: r.r, vertexColors: true, side: /^(ruban|noir_satin|boite_.*)$/.test(nom) ? T.DoubleSide : T.FrontSide });
+    m.color.setRGB(r.c, r.c, r.c);
+    if (r.aniso) m.anisotropy = r.aniso;
+    if (r.vernis) { m.clearcoat = r.vernis; m.clearcoatRoughness = 0.06; }
+    habiller(m, r, this.commun);
+    return m;
+  }
+
+  /** La matière d'un nom venu du fichier 3D. */
+  prendre(nom: string): T.Material {
+    let m = this.cache.get(nom);
+    if (m) return m;
+    if (nom === "verre") {
+      // un verre antireflet : on n'en voit que les reflets, et un mince trait sombre au bord
+      const v = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: 0.8, color: 0x000000, roughness: 0.03, metalness: 0, ior: 1.3, transparent: true, depthWrite: false });
+      v.onBeforeCompile = (s) => {
+        s.fragmentShader = s.fragmentShader.replace("#include <dithering_fragment>", /* glsl */ `#include <dithering_fragment>
+          float rasant = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0); float eclat = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+          gl_FragColor.a = clamp(eclat * 0.85 + rasant * 0.34 + 0.012, 0.0, 0.9);`);
+      };
+      m = v;
+    } else {
+      const habit = /^(boite|bracelet)_(poli|satin)$/.exec(nom);
+      const r = habit ? { ...HABIT.acier[habit[2]], ...(habit[1] === "bracelet" && habit[2] === "satin" ? { grain: "droit" as const } : {}) } : (REGLAGES[nom] ?? REGLAGES.acier_poli);
+      m = this.creer(nom, r);
+    }
+    this.cache.set(nom, m);
+    return m;
+  }
+
+  /** Passe la boîte et le bracelet en acier clair ou noirci. */
+  boite(b: Boite) {
+    for (const piece of ["boite", "bracelet"])
+      for (const fini of ["poli", "satin"]) {
+        const m = this.prendre(`${piece}_${fini}`) as T.MeshPhysicalMaterial;
+        const r = HABIT[b][fini];
+        m.color.setRGB(r.c, r.c, r.c);
+        m.roughness = r.r;
+        m.clearcoat = r.vernis ?? 0;
+        m.clearcoatRoughness = 0.06;
+        m.needsUpdate = true;
+      }
+  }
+
+  jeter() {
+    this.cache.forEach((m) => m.dispose());
+  }
+}
+
+/** Le studio : quelques panneaux de lumière dans une pièce sombre. Aucune image à charger. */
+const PANNEAUX: [number, number, number, number, number, number][] = [
+  // azimut, hauteur, demi-largeur, demi-hauteur, douceur, force (la caméra regarde vers -z, y est en haut)
+  [-36, 48, 30, 20, 16, 2.7],
+  [54, 24, 8, 44, 8, 2.4],
+  [-78, 4, 8, 46, 10, 1.5],
+  [104, 14, 7, 44, 10, 1.1],
+  [6, -50, 46, 9, 14, 0.9],
+  [6, 6, 8, 24, 12, 0.5],
+];
+export function studio(w = 512, h = 256, base = 0.13) {
+  const d = new Float32Array(w * h * 4);
+  const rad = Math.PI / 180;
+  const s = (x: number) => 1 / (1 + Math.exp(-Math.max(-40, Math.min(40, x))));
+  const P = PANNEAUX.map(([az, el, hw, hh, doux, force]) => {
+    const a = az * rad, e = el * rad;
+    return { n: [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], r: [Math.cos(a), 0, -Math.sin(a)], u: [-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)], hw, hh, doux, force };
+  });
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const u = ((i + 0.5) / w - 0.5) * 2 * Math.PI, v = ((j + 0.5) / h - 0.5) * Math.PI;
+      const x = Math.cos(v) * Math.cos(u), y = Math.sin(v), z = Math.cos(v) * Math.sin(u);
+      let L = base * (1 + 0.5 * y) * (0.35 + 0.65 * s((z + 0.35) * 9)); // plus sombre derrière la montre : son contour reste net
+      for (const p of P) {
+        const pz = x * p.n[0] + y * p.n[1] + z * p.n[2];
+        if (pz <= 0) continue;
+        const px = Math.atan2(x * p.r[0] + z * p.r[2], pz) / rad, py = Math.atan2(x * p.u[0] + y * p.u[1] + z * p.u[2], pz) / rad;
+        L += p.force * s(((p.hw - Math.abs(px)) / p.doux) * 4) * s(((p.hh - Math.abs(py)) / p.doux) * 4);
+      }
+      const k = (j * w + i) * 4;
+      d[k] = d[k + 1] = d[k + 2] = L;
+      d[k + 3] = 1;
+    }
+  const t = new T.DataTexture(d, w, h, T.RGBAFormat, T.FloatType);
+  t.mapping = T.EquirectangularReflectionMapping;
+  t.colorSpace = T.LinearSRGBColorSpace;
+  t.minFilter = t.magFilter = T.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}

@@ -1,4 +1,5 @@
-import { BOBINES, BOITES, CALANQUE, MER, PONT, PROJECTEUR, RADE, SALLE, TOURNEVIS } from "./photos";
+import { BOBINES, BOITES, CALANQUE, PONT, PROJECTEUR, SALLE, TOURNEVIS } from "./photos";
+import { articlesAuto } from "./journal-magasin";
 import type { Rubrique } from "./rubriques";
 
 /**
@@ -20,6 +21,8 @@ export type Article = {
   dessin?: boolean;
   corps: ({ h: string } | { p: string } | { image: string; alt: string; legende: string } | { croix: true })[];
   source?: { nom: string; href: string };
+  /** écrit par le site à partir de ses sources */
+  auto?: boolean;
 };
 
 const articles: Article[] = [
@@ -30,8 +33,8 @@ const articles: Article[] = [
     titre: "Comment une montre se remonte toute seule",
     resume: "Une demi-lune de métal, neuf billes et votre poignet.",
     minutes: 3,
-    image: "/images/mouvement.webp",
-    alt: "Le mouvement et sa masse oscillante, vus par le fond de la montre",
+    image: "/images/dos.webp",
+    alt: "La masse en forme de bobine, vue par le fond de la montre",
     corps: [
       { p: "Une montre mécanique ne contient ni pile ni électronique. Toute son énergie vient d’un ruban d’acier enroulé dans une petite boîte ronde, le barillet. En se détendant, ce ruban fait tourner les rouages, et les rouages poussent les aiguilles." },
       { p: "Il faut bien sûr retendre le ruban. Pendant des siècles, on l’a fait à la clé, puis à la couronne, chaque matin. Sur une montre automatique, c’est la masse oscillante qui s’en charge." },
@@ -52,8 +55,8 @@ const articles: Article[] = [
     titre: "Pourquoi les montres affichent dix heures dix",
     resume: "Les aiguilles sourient, et ce n’est pas un hasard.",
     minutes: 2,
-    image: "/images/dix-heures-huit.webp",
-    alt: "Un cadran blanc dont les aiguilles marquent dix heures huit",
+    image: "/images/ecran.webp",
+    alt: "Le petit écran blanc de L’Instant, à dix heures neuf",
     corps: [
       { p: "Ouvrez un magazine et regardez les publicités de montres. Il y est presque toujours dix heures dix, ou un peu avant. Les nôtres aussi, sur les photos de ce site : dix heures, huit minutes et trente-six secondes." },
       { h: "Une question de cadrage" },
@@ -68,24 +71,26 @@ const articles: Article[] = [
     source: { nom: "Karim et al., Frontiers in Psychology, 2017 (en anglais)", href: "https://www.frontiersin.org/articles/10.3389/fpsyg.2017.01410/full" },
   },
   {
-    slug: "grains-de-riz",
-    date: "2026-12-24",
-    rubrique: "Horlogerie",
-    titre: "Le bracelet grains de riz",
-    resume: "Un bijou des années 1940, souple comme une étoffe.",
+    slug: "deux-perforations",
+    date: "2026-12-25",
+    rubrique: "Cinéma",
+    titre: "Deux perforations par image",
+    resume: "Pourquoi notre bracelet a le même dessin que les films de Sergio Leone.",
     minutes: 2,
-    image: "/images/rade-riz-large.webp",
-    alt: "La Rade sur son bracelet grains de riz",
+    image: "/images/pellicule-roulee.webp",
+    alt: "Le bracelet en acier enroulé sur lui-même comme une bobine de film",
     corps: [
-      { p: "Il doit son nom à ses maillons : de petites perles d’acier allongées, rangées comme des grains. Entre deux files de maillons plus larges, elles se suivent en quinconce et plient dans presque tous les sens." },
-      { h: "Des fabricants de chaînes" },
-      { p: "On associe ce dessin à Gay Frères, une maison fondée à Genève en 1835, qui venait des chaînes de montres de poche et de la joaillerie. Quand la montre est passée au poignet, elle a mis ce savoir-faire dans les bracelets. Le grain de riz apparaît au début des années 1940, et de grandes maisons genevoises l’adoptent aussitôt." },
-      { h: "Pourquoi il est si souple" },
-      { p: "Un bracelet à gros maillons plie à chaque charnière, donc tous les centimètres environ. Ici, chaque grain bouge un peu. Le bracelet épouse le poignet au lieu de le contourner." },
-      { p: "Il prend aussi la lumière autrement. Un maillon plat envoie un seul grand reflet. Des dizaines de grains bombés en envoient chacun un petit, et l’ensemble scintille dès que la main bouge." },
-      { h: "Comment l’entretenir" },
-      { p: "De l’eau tiède, un savon doux, une brosse à dents souple. On rince, on sèche avec un linge, et on laisse la nuit à l’air. Faites-le une fois par mois en été, et après chaque bain de mer." },
+      { p: "Prenez un bout de film de cinéma. Il mesure 35 mm de large, et des trous courent le long des deux bords. Ce sont eux que la machine attrape pour faire avancer la bande. On les appelle des perforations." },
+      { h: "Quatre, puis deux" },
+      { p: "Chaque image occupe d’habitude la hauteur de quatre trous. Edison travaillait déjà ainsi, et le format est devenu la norme internationale en 1909. Il n’a presque pas bougé depuis." },
+      { p: "Au début des années 1960, la filiale italienne de Technicolor propose autre chose : n’en utiliser que deux. L’image est deux fois moins haute, donc très large, et l’on tourne deux fois plus longtemps avec la même bobine. Le procédé s’appelle Techniscope." },
+      { h: "Des visages en très grand" },
+      { p: "Sergio Leone s’en sert pour sa trilogie du dollar. Le format coûte moins cher et donne de vraies images de western, longues comme un horizon. Il y met des déserts, puis des yeux, cadrés de si près qu’ils remplissent l’écran d’un bord à l’autre." },
+      { h: "Vingt millimètres au lieu de trente-cinq" },
+      { p: "Notre bracelet est ce film-là, réduit à 20 mm. Un maillon porte une image et deux perforations de chaque côté. La taille des trous, leur écart et leur distance au bord sont ceux de la vraie pellicule, tous divisés par le même nombre." },
+      { p: "Personne ne vous le demandera au dîner. Mais si quelqu’un s’en aperçoit, vous aurez de quoi parler." },
     ],
+    source: { nom: "Techniscope, Film Atlas (en anglais)", href: "https://www.filmatlas.com/entry/208" },
   },
   {
     slug: "le-temps-au-cinema",
@@ -108,28 +113,28 @@ const articles: Article[] = [
     ],
   },
   {
-    slug: "trois-lieux",
-    date: "2026-12-24",
-    rubrique: "Le Sud",
-    titre: "Garoupe, Estérel, Rade",
-    resume: "D’où viennent les noms de nos trois montres.",
+    slug: "un-projecteur-trois-montres",
+    date: "2026-12-25",
+    rubrique: "Horlogerie",
+    titre: "Un projecteur, trois montres",
+    resume: "Comment nous sommes arrivés à L’Instant, au Noir et à La Séance.",
     minutes: 3,
-    image: RADE,
-    alt: "La baie de Villefranche-sur-Mer et ses voiliers, en contre-jour",
+    image: "/images/dessin/eclate.webp",
+    alt: "L’Instant ouverte, toutes ses pièces écartées, dessinée au crayon",
+    dessin: true,
     corps: [
-      { p: "Nos montres portent le nom de trois endroits de la Côte d’Azur. Une journée suffit pour les voir tous les trois, en partant de Saint-Raphaël le matin et en suivant la mer jusqu’à Villefranche." },
-      { h: "La Garoupe" },
-      { p: "C’est une petite plage du cap d’Antibes. Au début des années 1920, elle est encore déserte et couverte d’algues. Un couple d’Américains, Gerald et Sara Murphy, la fait nettoyer et y passe ses étés. Picasso les y rejoint en 1923." },
-      { p: "On vient alors sur la Côte en hiver. Eux y viennent en plein été, avec des parasols et des pique-niques. La montre a pris le blanc du sable et des façades à midi." },
-      { image: MER, alt: "Un voilier au mouillage sur une mer calme", legende: "La Méditerranée, un matin sans vent." },
-      { h: "L’Estérel" },
-      { p: "Entre Saint-Raphaël et Mandelieu, la montagne tombe dans l’eau. Sa roche est volcanique et date d’environ 250 millions d’années. Le jour, elle est rouge. Au coucher du soleil, il ne reste qu’une découpe noire avec un filet de lumière sur les arêtes." },
-      { p: "C’est cette heure-là que nous avons gardée : une boîte noire, un cadran noir, et seulement les bords qui brillent." },
-      { image: "/images/esterel-macro.webp", alt: "L’Estérel noire dans la pénombre", legende: "L’Estérel, à la tombée du jour." },
-      { h: "La Rade" },
-      { p: "La rade de Villefranche-sur-Mer est l’une des plus profondes de la Méditerranée : cinquante mètres en son milieu, presque le double à l’entrée. Les collines la protègent du vent. Le matin, l’eau y est si calme qu’elle ressemble à du métal brossé." },
-      { p: "Le cadran argenté vient de là. Le petit compteur des secondes, creusé dans le bas, tourne à part, comme un bateau autour de son ancre." },
-      { image: "/images/rade-macro.webp", alt: "La Rade argentée, vue de trois quarts", legende: "La Rade et son compteur des secondes." },
+      { p: "Nos premiers dessins ressemblaient à des montres que nous aimions. C’était leur défaut. Nous avons tout repris en partant de l’autre passion : le projecteur de cinéma." },
+      { h: "Ce qu’il y a dans un projecteur" },
+      { p: "Une lampe, un objectif, et trois pièces qui bougent. Les bobines portent le film. Une croix de Malte le fait avancer par à-coups. Un disque, l’obturateur, coupe la lumière pendant qu’il se déplace. Enlevez l’une des trois et il n’y a plus de cinéma." },
+      { p: "Une montre contient à peu près la même chose : un ressort enroulé, une pièce qui découpe le mouvement, des roues qui tournent. Les deux machines comptent le temps. L’une le montre en images, l’autre avec des aiguilles." },
+      { h: "La croix, pour L’Instant" },
+      { p: "Dans L’Instant, la croix fait avancer l’aiguille des minutes. Elle travaille quinze secondes, puis se repose quarante-cinq secondes. C’est la même proportion que dans un projecteur, où le film bouge pendant un quart du temps." },
+      { h: "Le disque, pour Le Noir" },
+      { p: "Dans Le Noir, un demi-disque laqué tourne au-dessus du rouage. Son bord donne les secondes. Il cache et il montre, et c’est toute la montre." },
+      { h: "Les bobines, pour La Séance" },
+      { p: "Dans La Séance, le ressort passe d’une bobine à l’autre. On voit ce qui reste et ce qui est passé. C’est la plus difficile à fabriquer des trois, et nous le savons." },
+      { h: "Où nous en sommes" },
+      { p: "Les trois montres sont dessinées et modélisées, pièce par pièce. Celles que vous faites tourner sur ce site sont ces modèles. Il reste à les confier à des gens dont c’est le métier, à fabriquer un prototype, et à découvrir ce que l’écran nous a caché." },
     ],
   },
   {
@@ -241,7 +246,7 @@ const articles: Article[] = [
   },
   {
     slug: "arrete-toi-tu-es-si-beau",
-    date: "2027-01-18",
+    date: "2026-12-25",
     rubrique: "Cinéma",
     titre: "« Arrête-toi, tu es si beau »",
     resume: "Faust parie sur un instant. Murnau y met un sablier.",
@@ -256,13 +261,13 @@ const articles: Article[] = [
       { p: "Le film est muet, en noir et blanc, et tout y passe par la lumière. Une grande ombre s’étend sur une ville. Un visage sort de la nuit parce qu’on a déplacé une lampe. Presque cent ans plus tard, on y apprend encore à éclairer." },
       { h: "Garder un instant" },
       { p: "Une caméra fait ce que Faust réclamait : elle garde un moment et le rend autant de fois qu’on veut. Une montre fait le contraire. Elle ne retient rien, elle dit seulement que cet instant-là est en train de passer." },
-      { p: "Nous portons un nom qui lui ressemble. Nous aimons bien les deux façons de faire." },
+      { p: "Notre nom vient de ce pari, et la phrase de Faust est gravée au dos de L’Instant. Sa croix de Malte fait ce qu’il demandait : elle arrête l’instant, quarante-cinq secondes, puis elle le laisse repartir." },
     ],
     source: { nom: "Faust (1926), Wikipédia (en anglais)", href: "https://en.wikipedia.org/wiki/Faust_(1926_film)" },
   },
   {
     slug: "la-victorine",
-    date: "2027-01-25",
+    date: "2027-01-18",
     rubrique: "Le Sud",
     titre: "La Victorine, un studio sous les palmiers",
     resume: "Le Paris des Enfants du paradis se trouvait à Nice.",
@@ -276,7 +281,7 @@ const articles: Article[] = [
       { h: "Paris, sur une colline de Nice" },
       { p: "Pendant la guerre, Marcel Carné y tourne Les Visiteurs du soir, puis Les Enfants du paradis. Le boulevard parisien plein de monde que l’on voit au début du film a été construit là, à deux pas de la mer." },
       { h: "La nuit en plein jour" },
-      { p: "Au début des années 1970, François Truffaut y tourne un film sur le tournage d’un film. Son titre, La Nuit américaine, désigne une vieille astuce : filmer en plein soleil avec un filtre, pour faire croire à la nuit. Le noir n’y est jamais tout à fait noir, et les bords des choses brillent un peu trop. C’est très exactement le cadran de l’Estérel." },
+      { p: "Au début des années 1970, François Truffaut y tourne un film sur le tournage d’un film. Son titre, La Nuit américaine, désigne une vieille astuce : filmer en plein soleil avec un filtre, pour faire croire à la nuit. Le noir n’y est jamais tout à fait noir, et les bords des choses brillent un peu trop. Nous y avons pensé en dessinant Le Noir." },
     ],
     source: { nom: "Studios de la Victorine, Encyclopædia Universalis", href: "https://www.universalis.fr/encyclopedie/studios-de-la-victorine/" },
   },
@@ -285,10 +290,15 @@ const articles: Article[] = [
 /** La date du jour à Paris, écrite année-mois-jour. */
 const aujourdhui = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-/** Les articles déjà parus, du plus récent au plus ancien. */
-export const journal = () => {
+/** Les articles déjà parus, du plus récent au plus ancien : ceux d'ici et ceux que le site a écrits (voir journal-auto). */
+export const journal = async () => {
   const jour = aujourdhui();
-  return articles.filter((a) => a.date <= jour).sort((a, b) => b.date.localeCompare(a.date));
+  return [...articles, ...(await articlesAuto())].filter((a) => a.date <= jour).sort((a, b) => b.date.localeCompare(a.date));
 };
 
-export const article = (slug: string) => journal().find((a) => a.slug === slug);
+export const article = async (slug: string) => (await journal()).find((a) => a.slug === slug);
+
+/** Un article écrit à la main est-il prévu autour de ce jour ? Le site n'en ajoute un que les semaines vides. */
+export const prevu = (jour: string, ecart = 3) => articles.some((a) => Math.abs(Date.parse(a.date) - Date.parse(jour)) <= ecart * 864e5);
+export const titres = () => articles.map((a) => a.titre);
+export { aujourdhui };

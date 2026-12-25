@@ -1,58 +1,59 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calibre, Edito } from "@/components/Blocs";
+import { Edito } from "@/components/Blocs";
 import Chapitres from "@/components/Chapitres";
-import Eclate from "@/components/Eclate";
 import Pan from "@/components/Pan";
+import Pieces from "@/components/Pieces";
 import Vue from "@/components/Vue";
+import { modeles } from "@/lib/catalogue";
 import { TOUR } from "@/lib/photos";
 
-export const metadata: Metadata = { title: "Savoir-faire", description: "Le mouvement, les finitions, l’acier, le verre et le cuir des montres Maison Faustian." };
+export const metadata: Metadata = { title: "Savoir-faire", description: "Le mécanisme, les finitions, l’acier, le verre et le cuir des montres Maison Faustian." };
 
 const V = ({ src, alt }: { src: string; alt: string }) => <Vue src={src} alt={alt} ratio="1" ratioMobile="1" sizes="(max-width: 760px) 100vw, 50vw" />;
 
 const chapitres = [
   {
-    id: "aiguilles",
-    image: <V src="/images/rade-main.webp" alt="Les aiguilles de la Rade au-dessus du petit compteur" />,
+    id: "croix",
+    image: <V src="/images/croix-angle.webp" alt="Une branche de la croix de Malte, son arête polie" />,
     texte: (
       <>
-        <h2 className="titre">Les aiguilles</h2>
-        <p>Leur forme s’appelle dauphine : un losange très étiré, plié dans la longueur. Un côté est poli, l’autre satiné.</p>
-        <p>Quand vous bougez, l’un s’éteint et l’autre s’allume. C’est ce qui permet de lire l’heure d’un coup d’œil, même dans une salle sombre.</p>
+        <h2 className="titre">La croix et le doigt</h2>
+        <p>La goupille du doigt fait 0,84 mm. La fente où elle entre, quelques centièmes de plus. Trop large, la minute tremble. Trop serrée, la montre s’arrête.</p>
+        <p>L’arête de la croix est coupée à 45 degrés, puis polie. Elle dessine un filet clair qui change de place quand la croix tourne.</p>
       </>
     ),
   },
   {
-    id: "cadran",
-    image: <V src="/images/index.webp" alt="Les index à facettes autour de midi" />,
+    id: "gradins",
+    image: <V src="/images/gradins.webp" alt="Les gradins noirs entre le verre et le mécanisme" />,
     texte: (
       <>
-        <h2 className="titre">Le cadran</h2>
-        <p>Les index ne sont pas imprimés. Ce sont douze petites barres de métal, taillées, polies et fixées une par une. Celle de midi est double, pour que l’on sache toujours où est le haut.</p>
-        <p>Le tour des minutes est imprimé, lui, en traits plus fins qu’un cheveu. L’aiguille s’arrête exactement à son bord.</p>
-      </>
-    ),
-  },
-  {
-    id: "boite",
-    image: <V src="/images/garoupe-carrure.webp" alt="La boîte vue de profil, et la corne qui descend" />,
-    texte: (
-      <>
-        <h2 className="titre">La boîte</h2>
-        <p>Elle est en acier 316L, un acier qui résiste à la mer et à la transpiration. Les cornes descendent vers le poignet. Vue de profil, la montre a la forme d’un galet.</p>
+        <h2 className="titre">Les gradins</h2>
+        <p>Sous le verre, six marches noires descendent vers le mécanisme. Les opticiens font la même chose à l’intérieur d’un objectif : chaque marche piège un peu de la lumière qui arrive de côté.</p>
         <p>Le verre est en saphir, bombé, traité contre les reflets. Une clé dans la poche ne le raye pas. Un choc franc sur un carrelage peut encore le casser.</p>
       </>
     ),
   },
   {
-    id: "bracelet",
-    image: <V src="/images/boucle.webp" alt="La boucle en acier et le signe de la maison" />,
+    id: "boite",
+    image: <V src="/images/flanc.webp" alt="Le flanc de la boîte et la fente où entre le bracelet" />,
     texte: (
       <>
-        <h2 className="titre">Le cuir et la boucle</h2>
-        <p>Du veau pleine fleur : la surface de la peau est gardée telle quelle, avec son grain. Il est aminci sur les bords et doublé d’un cuir naturel, plus doux contre la peau.</p>
-        <p>La couture est faite au point sellier, à deux aiguilles. La boucle est en acier poli, et notre signe y est gravé.</p>
+        <h2 className="titre">Une boîte sans cornes</h2>
+        <p>C’est un tambour en acier 316L. Deux fentes le traversent, à midi et à six heures, et le bracelet passe dedans comme un film dans sa machine.</p>
+        <p>La lunette porte vingt-quatre crans. Sous l’ongle, on sent une bague de mise au point.</p>
+      </>
+    ),
+  },
+  {
+    id: "bracelet",
+    image: <V src="/images/cuir-perfore.webp" alt="Le cuir noir perforé, une image marquée en creux" />,
+    texte: (
+      <>
+        <h2 className="titre">Les perforations</h2>
+        <p>Le film 35 mm est notre patron. La taille des trous, leur écart, leur distance au bord : tout est divisé par le même nombre pour tenir dans 20 mm.</p>
+        <p>En acier, elles sont percées de part en part. En cuir, elles sont découpées à l’emporte-pièce, et les images sont marquées à chaud.</p>
         <Link className="lien" href="/bracelets">Voir les bracelets</Link>
       </>
     ),
@@ -60,12 +61,12 @@ const chapitres = [
 ];
 
 const finitions: [string, string, string][] = [
-  ["Côtes de Genève", "Des bandes parallèles, un peu creuses, brossées sur les ponts et sur la masse.", "fin-cotes"],
-  ["Perlage", "Des cercles qui se chevauchent, faits un par un sur la platine.", "fin-perlage"],
-  ["Anglage", "L’arête du pont est coupée à 45 degrés, puis polie. Elle dessine un filet clair.", "fin-anglage"],
-  ["Soleillage", "Un brossage en rayons, du centre du cadran vers le bord.", "fin-soleillage"],
-  ["Azurage", "Des sillons en cercles, au fond du compteur des secondes.", "fin-azurage"],
-  ["Poli et satiné", "Les grains brillent, les maillons du bord restent mats.", "fin-satin"],
+  ["Côtes de Genève", "Des bandes parallèles, un peu creuses, brossées sur les ponts du mouvement.", "finition-cotes"],
+  ["Perlage", "Des cercles qui se chevauchent, faits un par un au fond de la platine.", "finition-perlage"],
+  ["Anglage", "L’arête est coupée à 45 degrés, puis polie jusqu’à devenir un miroir.", "finition-anglage"],
+  ["Soleillage", "Un brossage en rayons, du centre de la masse vers le bord.", "finition-soleillage"],
+  ["Poli noir", "Une surface si plane qu’elle paraît noire ou blanche, selon l’endroit d’où on la regarde.", "finition-poli"],
+  ["Satinage", "Des traits très fins, toujours dans le même sens. Le flanc de la boîte les porte.", "finition-satin"],
 ];
 
 export default function SavoirFaire() {
@@ -77,16 +78,19 @@ export default function SavoirFaire() {
             Une montre mécanique est une petite machine que l’on porte sur la peau. Elle doit être exacte, supporter vos gestes, et
             rester agréable à regarder pendant vingt ans.
           </p>
-          <p>Voici comment la nôtre est faite, de l’intérieur vers l’extérieur.</p>
+          <p>Nous ne sommes pas horlogers. Nous dessinons, nous modélisons, et nous cherchons les bonnes mains pour fabriquer. Voici ce que nous leur demanderons.</p>
         </Edito>
       </Pan>
 
-      <Pan ton="sombre" className="nuit"><Calibre lien={false} /></Pan>
+      <Pan className="pan-pieces">
+        <div className="tete"><h2 className="titre">Le Noir, ouvert</h2><p>Chacune de nos montres s’ouvre ainsi, sur sa page. Touchez une pièce.</p></div>
+        <Pieces modele={modeles[1]} />
+      </Pan>
 
       <Pan className="aere finitions-pan">
         <div className="tete">
           <h2 className="titre">Les finitions</h2>
-          <p>Elles servent d’abord à enlever les traces d’outil et à retenir la poussière. Elles sont aussi là pour le plaisir : la plupart ne se voient qu’en retournant la montre.</p>
+          <p>Elles servent d’abord à enlever les traces d’outil et à retenir la poussière. Elles sont aussi là pour le plaisir.</p>
         </div>
         <ul className="finitions">
           {finitions.map(([nom, texte, image]) => (
@@ -98,17 +102,12 @@ export default function SavoirFaire() {
         </ul>
       </Pan>
 
-      <Pan className="pan-eclate">
-        <div className="tete"><h2 className="titre">De haut en bas</h2><p>Faites défiler : la montre s’ouvre.</p></div>
-        <Eclate />
-      </Pan>
-
       <Pan className="aere"><Chapitres chapitres={chapitres} /></Pan>
 
       <Pan ton="sombre" className="aere renvois">
         <ul>
           <li><Link href="/ateliers"><h2 className="titre">Les ateliers</h2><p>Les cinq étapes d’une montre, et les contrôles avant l’envoi.</p></Link></li>
-          <li><Link href="/lexique"><h2 className="titre">Le lexique</h2><p>Quarante mots pour parler montres, d’aiguille à trotteuse.</p></Link></li>
+          <li><Link href="/lexique"><h2 className="titre">Le lexique</h2><p>Les mots pour parler montres, d’aiguille à trotteuse.</p></Link></li>
         </ul>
       </Pan>
     </>

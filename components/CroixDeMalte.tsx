@@ -14,9 +14,6 @@ const FENTE = 0.115;
 const FOND = E - R - 0.1;
 const TAU = Math.PI * 2;
 
-/** la trotteuse avance de 3 degrés à chaque image */
-const PAS = 3;
-
 function tracerCroix() {
   const p = new Path2D();
   for (let k = 0; k < 4; k++) {
@@ -81,7 +78,7 @@ export default function CroixDeMalte() {
     const croix = tracerCroix();
     const arret = tracerArret();
     const montre = new window.Image();
-    montre.src = "/images/c/corps-acier-blanc-0.webp";
+    montre.src = "/images/minute.webp";
     let anime = 0;
     let visible = false;
     let avant = 0;
@@ -108,33 +105,16 @@ export default function CroixDeMalte() {
       x.save();
       x.translate(cx, cy);
       if (montre.complete && montre.naturalWidth) {
-        const d = r * 2.62;
-        x.drawImage(montre, -d / 2, -d / 2, d, d);
+        const d = r * 2.5;
+        const k = ((image % 24) + 24) % 24;
+        const c6 = montre.naturalWidth / 6;
+        x.drawImage(montre, (k % 6) * c6, Math.floor(k / 6) * c6, c6, c6, -d / 2, -d / 2, d, d);
       } else {
         x.fillStyle = "#f4f4f4";
         x.beginPath();
         x.arc(0, 0, r, 0, TAU);
         x.fill();
       }
-      const aiguille = (a: number, long: number, large: number, talon: number) => {
-        x.save();
-        x.rotate((a * Math.PI) / 180);
-        x.beginPath();
-        x.moveTo(0, -r * long);
-        x.lineTo(r * large, -r * 0.06);
-        x.lineTo(0, r * talon);
-        x.lineTo(-r * large, -r * 0.06);
-        x.closePath();
-        x.fill();
-        x.restore();
-      };
-      x.fillStyle = "#0c0c0c";
-      aiguille(304, 0.48, 0.05, 0.14);
-      aiguille(48.6, 0.72, 0.045, 0.14);
-      aiguille(216 + image * PAS, 0.8, 0.012, 0.2);
-      x.beginPath();
-      x.arc(0, 0, r * 0.035, 0, TAU);
-      x.fill();
       x.restore();
     };
 
@@ -293,7 +273,7 @@ export default function CroixDeMalte() {
       avant = t;
       v += (cible.current - v) * Math.min(1, dt * 4);
       tours += v * dt;
-      if (tours > 1200) tours -= 1200; // 1200 images de 3 degrés font dix tours pile
+      if (tours > 1200) tours -= 1200; // le film se répète toutes les 24 images
       dessiner();
     };
     const vue = new IntersectionObserver(([e]) => {

@@ -9,7 +9,8 @@ import { ROUAGE } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Entretien et garantie", description: "Remonter, régler, nettoyer et faire réviser votre montre Maison Faustian. Ce que couvre la garantie de deux ans." };
 
-export default function Services() {
+export default async function Services() {
+  const suite = await article("garder-une-montre-vingt-ans");
   return (
     <>
       <Pan className="ouverture">
@@ -82,7 +83,7 @@ export default function Services() {
         <p className="suite">La garantie légale de conformité s’applique pendant deux ans à compter de la livraison. <Link className="lien-texte" href="/conditions-de-vente">Conditions de vente</Link></p>
       </Pan>
 
-      <Pan className="aere serre"><Vignette a={article("garder-une-montre-vingt-ans")!} forme="une" /></Pan>
+      <Pan className="aere serre">{suite && <Vignette a={suite} forme="une" />}</Pan>
     </>
   );
 }

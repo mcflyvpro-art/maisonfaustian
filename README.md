@@ -13,20 +13,32 @@ npm run dev
 | --- | --- |
 | Modèles, prix, bracelets, tailles, caractéristiques | `lib/catalogue.ts` |
 | E-mail, téléphone, adresse, ateliers, avis provisoire | `lib/maison.ts` |
-| Accueil | `app/page.tsx` et `components/Accueil.tsx` |
+| Pièces des montres, textes et vues | `lib/atelier/pieces.ts` |
+| Accueil | `app/page.tsx` |
 | Histoire, valeurs et signe | `app/maison/page.tsx` |
 | Cinéma, Sud, horlogerie classique | `app/inspirations/page.tsx` |
-| Articles du journal | `lib/journal.ts` |
+| Articles écrits à la main | `lib/journal.ts` |
+| Sujets des articles automatiques | `lib/journal-auto.ts` |
 | Lexique | `lib/lexique.ts` |
 | Photos provisoires (Unsplash) | `lib/photos.ts` |
 | Autres pages | un dossier par page dans `app/` |
-| Images | `public/images/` : garder le même nom de fichier |
+| Images | `public/images/` |
 | Couleurs, tailles, en-tête, configurateur, panier | `app/globals.css` |
+| Montre en 3D, mécanisme, pièces | `app/atelier.css` |
 | Mise en page des parties | `app/mise-en-page.css` |
 
 ## Le journal
 
 Chaque article a une `date`. Il paraît tout seul ce jour-là, à l’heure de Paris : les pages sont refaites toutes les heures (`revalidate`). On peut donc écrire plusieurs articles d’avance. Les anciennes adresses en `/carnet` renvoient vers `/journal`.
+
+Quand aucun article écrit à la main n’est prévu dans la semaine, le site en écrit un, le lundi matin :
+
+1. Vercel appelle `app/api/journal/route.ts` (horaire dans `vercel.json`).
+2. `lib/journal-auto.ts` prend le prochain sujet de sa liste, lit les pages Wikipédia indiquées, puis demande l’article à un modèle par l’AI Gateway de Vercel.
+3. Une seconde lecture compare chaque phrase aux sources. Au moindre doute, rien n’est publié.
+4. L’article est rangé dans un espace Vercel Blob (`lib/journal-magasin.ts`) et signé comme écrit par le site.
+
+Il faut un espace de rangement : dans Vercel, projet `maisonfaustian`, onglet Storage, créer un Blob privé et le relier au projet. Sans lui, le journal ne montre que les articles écrits à la main. Pour retirer un article automatique, supprimer son fichier dans cet espace. Pour essayer sans publier : `/api/journal?essai` sur une version de prévisualisation.
 
 ## À faire avant d'ouvrir la boutique
 
@@ -38,22 +50,19 @@ Chaque article a une `date`. Il paraît tout seul ce jour-là, à l’heure de P
 
 ## Comment c'est fait
 
-- `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote le mouvement et la couleur de l'en-tête.
-- `components/Blocs.tsx` : les mises en scène partagées (texte et image, tuiles, calibre, écrin, étapes). `components/Vue.tsx` : une image encadrée.
-- `components/Lumiere.tsx` : l'Estérel dans le noir, 21 éclairages fondus selon la position de la lampe.
-- `components/Balancier.tsx` : le balancier, vingt-cinq images rejouées dans les deux sens. Les images doivent toutes avoir le même éclairage : le vérifier après chaque rendu (moyenne des gris).
-- `components/Sequence.tsx` : un plan filmé en boucle. La vidéo paraît en fondu sur son image fixe. Les fichiers doivent porter les étiquettes bt709 et des niveaux 16 à 235 (voir `outils/montre-3d/export4.py`).
+- `lib/atelier/` : la montre en 3D (three.js). `index.ts` pose la lumière, la caméra et les commandes ; `temps.ts` fait marcher le mécanisme à la bonne vitesse, avec le tracé exact de la croix de Malte ; `matieres.ts` fait l’acier, le laiton et le cuir ; `bracelet.ts` articule les maillons ; `ruban.ts` déroule le ressort de La Séance ; `pieces.ts` contient les textes et l’angle de chaque pièce.
+- `public/3d/` : les pièces des montres. `commun` et `dos` servent aux trois.
+- `components/Plateau.tsx` : la scène. Une image est là tout de suite, la 3D paraît dessus quand elle est prête, et la mémoire est rendue quand on s’éloigne. Sans 3D sur l’appareil, l’image reste.
+- `components/Ouverture.tsx` : la caméra qui recule sur l’accueil. `Mecanisme.tsx` : la commande de chaque montre. `Pieces.tsx` : la montre qui s’ouvre, pièce par pièce.
+- `components/Montre.tsx` : la montre de face en image, pour les listes et le panier.
+- `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote ce mouvement.
+- L’en-tête ne bouge jamais. Il a deux états : transparent tout en haut de la page, blanc ensuite. Sur l’accueil il est toujours blanc.
+- `components/Blocs.tsx` : les mises en scène partagées. `components/Vue.tsx` : une image encadrée.
 - `components/CroixDeMalte.tsx` : l’entraînement d’un projecteur, au tracé exact, avec sa vitesse réglable.
 - `components/Signe.tsx` et `SigneTrace.tsx` : le signe de la maison, fixe ou dessiné d’une ligne. `fort` pour les petites tailles.
-- `components/Dessin.tsx` et `outils/dessin/crayon.py` : les dessins au crayon, calculés à partir d’un rendu ou d’une photo.
-- `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
-- `components/Film.tsx` : l'ouverture, pilotée par le défilement. À la fin, la montre et son nom se placent selon la hauteur réellement visible.
-- `lib/pellicule.ts` et `public/decodeur.js` : les images des films, décodées en avance hors de la page.
-- `lib/camera.ts` : la trajectoire exacte de la caméra du film. Elle doit rester identique à celle de `outils/montre-3d/film.py`.
-- `lib/projecteur.ts` : recompose l'image exacte entre deux prises, pour que le mouvement soit continu même en défilant très doucement.
+- `components/Dessin.tsx` : les dessins au crayon. `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
+- `components/Configurateur.tsx` et `lib/panier.tsx` : la personnalisation et le panier, gardé dans le navigateur.
 - Pour rester fluide : pendant le défilement on ne change que `opacity` et `transform`, jamais une ombre, un arrondi ou un flou.
 - Sur iPhone, la barre du navigateur change la hauteur de l'écran : `svh` (barre visible) et `lvh` (barre repliée) diffèrent d'environ 100 px. Ne pas mélanger les deux dans un même calcul de position.
-- `components/Montre.tsx` : la montre de face. Bracelet, boîte et cadran sont trois images superposées, sous trois lumières.
-- `lib/aiguilles-gl.ts` : les aiguilles, calculées en direct avec la même lumière que les images.
-- `components/Configurateur.tsx` et `lib/panier.tsx` : la personnalisation et le panier, gardé dans le navigateur.
-- `outils/montre-3d/` : les scripts Blender qui fabriquent les images.
+- Quand on remplace une image, lui donner un nouveau nom : l’ancienne reste sinon plusieurs heures dans les navigateurs.
+- `outils/` : les scripts qui fabriquent les montres, les images et les dessins. Voir `outils/LISEZMOI.md`.

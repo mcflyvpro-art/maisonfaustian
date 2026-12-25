@@ -38,7 +38,8 @@ def acier(dr):
     for s in (1,-1):
         p,L=chemin_cote(s,dr)
         for k in range(14 if s<0 else 0):
-            q,t=au(p,L,P_*(k+.5)+.06); w=1-.2*min(1,(k+.5)/10); o=lien(bpy.data.objects.new('maillon',me),racine); nr=Vector((-t.y,t.x))
+            q,t=au(p,L,P_*(k+.5)+.06); t=Vector((cos(radians(-33)),sin(radians(-33)))) if (s<0 and k==0) else t     # le premier maillon adoucit l'angle, à toutes les tailles
+            w=1-.2*min(1,(k+.5)/10); o=lien(bpy.data.objects.new('maillon',me),racine); nr=Vector((-t.y,t.x))
             o.matrix_local=Matrix(((w*s,0,0,0),(0,s*t.x,s*nr.x,s*q.x),(0,t.y,nr.y,q.y+2.0*nr.y),(0,0,0,1))); o.location.y+=s*nr.x*2.0
     return racine
 def peau_retournee(ton,dr):

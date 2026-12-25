@@ -10,6 +10,7 @@ def poser(f,W=1600,expo=.94,grade=True,vue=None):
     bg,k=fond(W); r=np.load(f).astype(np.float32); a=np.clip(r[...,3],0,1); c=(r[...,2]*.0722+r[...,1]*.7152+r[...,0]*.2126)*expo
     l,h,rr_,b=FEN; w=round((rr_-l)*MM*k); hh=round((h-b)*MM*k)
     if (w,hh)!=c.shape[::-1]: a=cv2.resize(a,(w,hh),interpolation=cv2.INTER_LINEAR); c=cv2.resize(c,(w,hh),interpolation=cv2.INTER_LINEAR)
+    n=round(60*k/1.143); q=np.minimum(np.minimum.outer(np.arange(hh),np.full(w,1e9)),np.minimum.outer(np.full(hh,1e9),np.arange(w))); q=np.minimum(q,q[::-1,::-1]); q=np.clip(q/n,0,1).astype(np.float32); q=q*q*(3-2*q); a*=q; c*=q     # l'ombre s'éteint avant le bord de la fenêtre
     s=.62*k/1.143; c=cv2.GaussianBlur(c,(0,0),s); a=cv2.GaussianBlur(a,(0,0),s)
     # quelques poils de la peau passent par-dessus le bord du bracelet
     c0=a.copy()

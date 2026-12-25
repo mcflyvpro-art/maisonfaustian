@@ -7,9 +7,7 @@ import { boites, bracelets, modeles, nommer, tailles, TAILLES, type Boite, type 
 import { useChoix } from "@/lib/choix";
 
 type Portee = Pick<Choix, "modele" | "boite" | "bracelet" | "taille">;
-// tailles déjà calculées ; les autres montrent la 39 en attendant
-const CALCULEES: Taille[] = [39];
-const image = (c: Portee) => `/images/porte/${c.modele}-${c.boite}-${c.bracelet}-${CALCULEES.includes(c.taille) ? c.taille : 39}.webp`;
+const image = (c: Portee) => `/images/porte/${c.modele}-${c.boite}-${c.bracelet}-${c.taille}.webp`;
 
 /**
  * La montre au poignet. Une seule photo pour toutes : le poignet ne bouge pas, seule la montre est remplacée, sur la
@@ -21,7 +19,7 @@ export function Porte({ choix: c, sizes, className = "" }: { choix: Portee; size
   const [pret, setPret] = useState("");
   useEffect(() => setPile((p) => (p.at(-1) === src ? p : [...p.filter((s) => s !== src).slice(-1), src])), [src]);
   return (
-    <div className={`porte ${className}`} data-prete={pret !== "" || undefined} role="img" aria-label={`${nommer(c)} de ${CALCULEES.includes(c.taille) ? c.taille : 39} mm au poignet, boîte ${boites[c.boite].nom.toLowerCase()}, bracelet ${bracelets[c.bracelet].court.toLowerCase()}`}>
+    <div className={`porte ${className}`} data-prete={pret !== "" || undefined} role="img" aria-label={`${nommer(c)} de ${c.taille} mm au poignet, boîte ${boites[c.boite].nom.toLowerCase()}, bracelet ${bracelets[c.bracelet].court.toLowerCase()}`}>
       <div className="porte-cadre">
         <div className="porte-image">
           <Image src="/images/porte/poignet.webp" alt="" fill sizes={sizes} quality={82} />

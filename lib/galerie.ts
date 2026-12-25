@@ -18,7 +18,7 @@ const POIGNET: Record<Poignet, string> = {
 };
 
 /** La photo de l’homme existe dans ces tailles ; les autres sont en 39 mm. */
-const TAILLES_HOMME: Choix["taille"][] = [39];
+const TAILLES_HOMME: Choix["taille"][] = [37, 39, 41];
 export const portee = (p: Poignet, c: Portee) => `${D}porte/${p}-${c.modele}-${c.boite}-${c.bracelet}${p === "homme" && c.taille && c.taille !== 39 && TAILLES_HOMME.includes(c.taille) ? `-${c.taille}` : ""}.webp`;
 export const studio = (vue: "trois-quarts" | "couche", c: Portee) => `${D}studio/${vue}-${c.modele}-${c.boite}-${c.bracelet}.webp`;
 export const detail = (c: Pick<Choix, "boite" | "bracelet">) => `${D}studio/detail-${c.boite}-${c.bracelet}.webp`;

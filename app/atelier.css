@@ -36,7 +36,7 @@
 .vitrine { position: sticky; top: 0; height: 100svh; }
 .vitrine-plateau { position: absolute; inset: 72px 0 84px; }
 .vitrine-plateau .plateau-affiche img { object-fit: contain; }
-.vitrine-plateau .plateau-toile { -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+.vitrine-plateau .plateau-toile { --bords: linear-gradient(transparent, #000 5%, #000 95%, transparent), linear-gradient(90deg, #000 93%, transparent); -webkit-mask-image: var(--bords); -webkit-mask-composite: source-in; mask-image: var(--bords); mask-composite: intersect; }
 .vitrine-vues { position: absolute; left: 50%; bottom: 24px; display: flex; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 0 #fff; transform: translateX(-50%); }
 .vitrine-vues button { min-width: 76px; height: 44px; padding: 0 14px; border-radius: 999px; transition: background-color 0.3s, box-shadow 0.3s; }
 .vitrine-vues [aria-pressed="true"], .segments input:checked + span { background: linear-gradient(#fff, #eee); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 6px 14px -4px rgba(0, 0, 0, 0.28), inset 0 1px 0 #fff; }
@@ -51,6 +51,31 @@
 .film[data-ton="gris"] { --film: #7e8082; }
 .film[data-ton="blanc"] { --film: #ecebea; }
 .ligne-film { position: absolute; inset: 12% 28%; border-radius: 6px; background-size: 100% 33.4%, auto; }
+
+/* ---------- La montre au poignet ---------- */
+/* La photo remplit son cadre et garde la montre au milieu, sans jamais montrer un bord. */
+.porte { position: relative; overflow: hidden; background: #b9babb; }
+.porte-cadre { position: absolute; inset: 0; container-type: size; }
+.porte-image { --l: calc(max(100cqw, 80cqh) * var(--zoom, 1)); position: absolute; width: var(--l); aspect-ratio: 4 / 5; left: clamp(100cqw - var(--l), 50cqw - 0.47 * var(--l), 0px); top: clamp(100cqh - 1.25 * var(--l), var(--axe, 50cqh) - 0.65 * var(--l), 0px); }
+.porte-image { opacity: 0; transition: opacity 0.45s linear; }
+.porte[data-prete] .porte-image { opacity: 1; }
+.porte-image img { object-fit: cover; }
+.porte-montre { position: absolute; left: 19.9375%; top: 16.3500%; width: 65.1250%; height: 56.9500%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent); mask-composite: intersect; }
+.porte-montre img { transition: opacity 0.45s linear; }
+.porte-montre [data-cachee] { opacity: 0; transition: none; }
+
+.vitrine[data-porte] .vitrine-vues { transition: background-color 0.4s; }
+.vitrine-porte { position: absolute; inset: var(--tete) clamp(28px, 3.4vw, 64px) 0 0; --zoom: 1.16; opacity: 0; visibility: hidden; transition: opacity 0.5s linear, visibility 0s 0.5s; }
+.vitrine[data-porte] .vitrine-porte { opacity: 1; visibility: visible; transition: opacity 0.5s linear; }
+.vitrine[data-porte] .vitrine-heure { opacity: 0; visibility: hidden; }
+.vitrine[data-porte] .vitrine-vues { background: rgba(255, 255, 255, 0.82); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
+
+.pan-porte > .pan-corps { background: #f1f1f1; }
+.aupoignet { display: grid; grid-template-columns: minmax(0, 7fr) minmax(340px, 5fr); align-items: stretch; }
+.aupoignet-photo { min-height: min(100svh, 62vw); --zoom: 1; }
+.aupoignet-choix { display: grid; align-content: center; gap: 28px; padding: clamp(60px, 6vw, 110px) var(--bord) clamp(60px, 6vw, 110px) clamp(30px, 5vw, 96px); }
+.aupoignet-choix > p { max-width: 27em; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.6; text-wrap: pretty; }
+.aupoignet-choix > .aide { margin: 0; font-size: 15px; line-height: 1.5; }
 
 /* ---------- Le mécanisme ---------- */
 .pan-mecanisme > .pan-corps { background: radial-gradient(90% 80% at 64% 40%, #4a4b4d 0%, #1c1c1d 48%, #050505 100%); }
@@ -114,6 +139,12 @@
   .vitrine-plateau { inset: 58px 0 76px; }
   .vitrine-vues { bottom: 26px; }
   .vitrine-vues button { min-width: 0; padding: 0 15px; font-size: 16px; }
+  .vitrine-porte { inset: 58px 0 0; border-radius: 0 0 50% 50% / 0 0 7vw 7vw; --zoom: 1.25; --axe: 55cqh; }
+  .aupoignet { grid-template-columns: minmax(0, 1fr); }
+  .aupoignet-choix .segments { display: flex; }
+  .aupoignet-choix .segments label { flex: 1; }
+  .aupoignet-photo { min-height: 0; aspect-ratio: 4 / 5; --zoom: 1.22; }
+  .aupoignet-choix { padding: 40px var(--bord) 70px; gap: 26px; }
   .vitrine-heure { top: 60px; left: var(--bord); font-size: 14px; }
 
   .mecanisme { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 84px var(--bord) 64px; }

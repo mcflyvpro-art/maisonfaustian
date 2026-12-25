@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { LARGEUR_BRACELET, parId, tailles, TAILLES, type Modele, type Taille } from "@/lib/catalogue";
+import { useChoix } from "@/lib/choix";
 
 const mm = (n: number) => `${String(n).replace(".", ",")} mm`;
 
 /** Le plan de la montre : de face et de profil, avec ses cotes. Les deux vues sont à la même échelle. */
 export default function Cotes({ depart = 39, montre = "instant" }: { depart?: Taille; montre?: Modele["id"] }) {
-  const [t, setT] = useState<Taille>(depart);
+  const [{ taille: t }, regler] = useChoix({ ...parId(montre).choix, taille: depart });
   const nom = useId();
   const c = tailles[t];
   return (
@@ -29,7 +30,7 @@ export default function Cotes({ depart = 39, montre = "instant" }: { depart?: Ta
         <div className="segments" role="radiogroup" aria-label="Taille affichée">
           {TAILLES.map((x) => (
             <label key={x}>
-              <input type="radio" name={nom} checked={x === t} onChange={() => setT(x)} />
+              <input type="radio" name={nom} checked={x === t} onChange={() => regler({ taille: x })} />
               <span>{x}&nbsp;mm</span>
             </label>
           ))}

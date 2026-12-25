@@ -12,6 +12,7 @@ cd outils/montres && npm install          # gltfpack et esbuild
 | `montres/geo.py`, `montres.py`, `matieres.py`, `scene.py` | La géométrie des trois montres, au millimètre, et leurs matières |
 | `montres/export_glb.py` | Les fichiers de `public/3d/`, avec les ombres de contact cuites dedans |
 | `montres/photos.py 1 220 nom…` | Les photos en lancer de rayons, puis `montres/export.py` vers `public/images/` |
+| `porte/porte.py tout`, puis `porte/export.py` | La montre au poignet, en 72 versions. `porte/base/net.png` est la photo sans montre, préparée par `porte/fond.py`. `porte.py essai seance acier cuir-noir 24 .6` fait un petit essai |
 | `banc/images.py [filtre]` | Les images fixes faites avec le moteur du site : affiches de chargement, montres du panier, plans, finitions |
 | `banc/bande.py` | La pellicule du téléphone, une vignette par pièce |
 | `banc/film.py` | Les vingt-quatre images de la pellicule de la page Inspirations |

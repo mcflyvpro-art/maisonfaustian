@@ -65,4 +65,5 @@ Il faut deux réglages dans Vercel. D’abord une carte bancaire dans l’onglet
 - Pour rester fluide : pendant le défilement on ne change que `opacity` et `transform`, jamais une ombre, un arrondi ou un flou.
 - Sur iPhone, la barre du navigateur change la hauteur de l'écran : `svh` (barre visible) et `lvh` (barre repliée) diffèrent d'environ 100 px. Ne pas mélanger les deux dans un même calcul de position.
 - Quand on remplace une image, lui donner un nouveau nom : l’ancienne reste sinon plusieurs heures dans les navigateurs.
+- `components/Porte.tsx` : la montre au poignet. `public/images/porte/poignet.webp` est la photo du poignet nu ; chaque version (montre, boîte, bracelet, taille) est une image de la seule partie qui change, posée dessus. `lib/choix.tsx` partage les choix entre la 3D, cette photo et les cotes.
 - `outils/` : les scripts qui fabriquent les montres, les images et les dessins. Voir `outils/LISEZMOI.md`.

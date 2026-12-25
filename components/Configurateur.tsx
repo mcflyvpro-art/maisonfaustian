@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { image } from "./Montre";
+import { Pastilles, Segments } from "./Options";
 import Plateau from "./Plateau";
+import { Porte } from "./Porte";
 import type { Atelier, Vue } from "@/lib/atelier";
 import {
-  boites, bracelets, BRACELETS, euros, GRAVURE_MAX, modeles, nettoyerGravure, nommer, parId, PRIX_GRAVURE, prixMontre, tailles, TAILLES,
-  type Boite, type Bracelet, type Choix, type Taille,
+  boites, bracelets, euros, GRAVURE_MAX, modeles, nettoyerGravure, nommer, parId, PRIX_GRAVURE, prixMontre, tailles, TAILLES,
+  type Boite, type Choix, type Taille,
 } from "@/lib/catalogue";
+import { useChoix } from "@/lib/choix";
 import { usePanier } from "@/lib/panier";
 
 const VUES: Record<"face" | "biais" | "profil" | "dos", { nom: string; vue: Vue }> = {
@@ -17,41 +20,27 @@ const VUES: Record<"face" | "biais" | "profil" | "dos", { nom: string; vue: Vue 
   profil: { nom: "Profil", vue: { yaw: -82, pitch: 6, taille: 66, cible: [0, 0, -20] } },
   dos: { nom: "Dos", vue: { yaw: 180, pitch: 0, taille: 54, cible: [0, 0, -4] } },
 };
-type NomVue = keyof typeof VUES;
-
-function Segments<V extends string | number>({ titre, note, valeur, options, change }: { titre: string; note?: string; valeur: V; options: { id: V; nom: string }[]; change: (v: V) => void }) {
-  const nom = useId();
-  return (
-    <fieldset className="choix">
-      <legend>{titre} {note && <span>{note}</span>}</legend>
-      <div className="segments">
-        {options.map((o) => (
-          <label key={o.id}>
-            <input type="radio" name={nom} checked={o.id === valeur} onChange={() => change(o.id)} />
-            <span>{o.nom}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+type NomVue = keyof typeof VUES | "poignet";
+const NOMS = [...(Object.keys(VUES) as (keyof typeof VUES)[]).map((id) => ({ id: id as NomVue, nom: VUES[id].nom })), { id: "poignet" as NomVue, nom: "Poignet" }];
 
 /** La montre en 3D et ses options. Avec `libre`, on choisit aussi le modèle. */
 export default function Configurateur({ depart, libre = false, texte }: { depart: Choix; libre?: boolean; texte?: ReactNode }) {
-  const [c, setC] = useState(depart);
+  const [c, regler] = useChoix(depart);
   const [vue, setVue] = useState<NomVue | null>("face");
+  const [porte, setPorte] = useState(false);
   const [alheure, setAlheure] = useState(false);
   const atelier = useRef<Atelier | null>(null);
   const { ajouter } = usePanier();
   const idGravure = useId();
-  const idBracelet = useId();
-  const regler = (n: Partial<Choix>) => setC((x) => ({ ...x, ...n }));
   const plusBracelet = bracelets[c.bracelet].prix;
 
   const aller = (n: NomVue) => {
     const a = atelier.current;
     setVue(n);
+    // la photo n'est chargée qu'à la première demande ; dessous, la 3D se repose
+    if (n === "poignet") { setPorte(true); a?.montrer(false); return; }
     if (!a) return;
+    a.montrer(true);
     a.raideur(13);
     a.derouler(n === "dos");
     a.viser(VUES[n].vue);
@@ -59,14 +48,15 @@ export default function Configurateur({ depart, libre = false, texte }: { depart
 
   return (
     <div className="configurateur">
-      <div className="vitrine">
+      <div className="vitrine" data-porte={vue === "poignet" || undefined}>
         <Plateau
           className="vitrine-plateau" habit={c} vue={VUES.face.vue} preload sizes="(max-width: 760px) 100vw, 60vw"
           affiche={{ pc: image(depart) }} alt={`${nommer(c)}, en trois dimensions`}
           onAtelier={(a) => { atelier.current = a; }}
         />
+        {porte && <Porte choix={c} sizes="(max-width: 760px) 160vw, 70vw" className="vitrine-porte" />}
         <div className="vitrine-vues" role="group" aria-label="Vues de la montre">
-          {(Object.keys(VUES) as NomVue[]).map((n) => <button key={n} type="button" aria-pressed={vue === n} onClick={() => aller(n)}>{VUES[n].nom}</button>)}
+          {NOMS.map((n) => <button key={n.id} type="button" aria-pressed={vue === n.id} onClick={() => aller(n.id)}>{n.nom}</button>)}
         </div>
         <button type="button" className="vitrine-heure" disabled={alheure} onClick={() => { atelier.current?.alheure(); setAlheure(true); if (vue === "dos") aller("face"); }}>
           {alheure ? "Elle est à votre heure" : "Mettre à l’heure"}
@@ -85,19 +75,10 @@ export default function Configurateur({ depart, libre = false, texte }: { depart
         <Segments<Boite> titre="Boîte" note={c.boite !== parId(c.modele).choix.boite && boites[c.boite].prix ? `+ ${euros(boites[c.boite].prix)}` : undefined}
           valeur={c.boite} options={(["acier", "noir"] as Boite[]).map((id) => ({ id, nom: boites[id].nom }))} change={(boite) => regler({ boite })} />
 
-        <fieldset className="choix">
-          <legend>Bracelet <span>{bracelets[c.bracelet].nom}{plusBracelet ? `, + ${euros(plusBracelet)}` : ""}</span></legend>
-          <div className="pastilles">
-            {BRACELETS.map((b: Bracelet) => (
-              <label key={b} title={bracelets[b].nom}>
-                <input type="radio" name={idBracelet} checked={b === c.bracelet} onChange={() => { regler({ bracelet: b }); if (vue !== "biais") aller("biais"); }} aria-label={bracelets[b].nom} />
-                <span className="pastille film" data-ton={b === "pellicule" ? c.boite : b.slice(5)} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Pastilles valeur={c.bracelet} boite={c.boite} note={plusBracelet ? `, + ${euros(plusBracelet)}` : ""}
+          change={(bracelet) => { regler({ bracelet }); if (vue !== "biais" && vue !== "poignet") aller("biais"); }} />
 
-        <Segments<Taille> titre="Taille" note={tailles[c.taille].texte} valeur={c.taille} options={TAILLES.map((t) => ({ id: t, nom: `${t}\u00a0mm` }))} change={(taille) => regler({ taille })} />
+        <Segments<Taille> titre="Taille" note={tailles[c.taille].texte} valeur={c.taille} options={TAILLES.map((t) => ({ id: t, nom: `${t}\u00a0mm` }))} change={(taille) => { regler({ taille }); if (vue !== "poignet") aller("poignet"); }} />
 
         <div className="choix">
           <label className="legende" htmlFor={idGravure}>Gravure au dos <span>+ {euros(PRIX_GRAVURE)}, facultative</span></label>

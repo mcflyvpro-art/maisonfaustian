@@ -17,6 +17,7 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - La croix de Malte est la pièce de cinéma, jamais le logo : c’est l’emblème déposé de Vacheron Constantin.
 - Le signe se prend dans `components/Signe.tsx`, jamais redessiné. Sur le cadran, le nom seul.
 - Une image sert à un seul endroit. Trois sortes d’images : les rendus de studio, les photos du Sud, du cinéma et de l’atelier en noir et blanc, les dessins au crayon.
+- La montre au poignet (`components/Porte.tsx`) : une photo de poignet, une image par version. Ne changer ni le cadrage ni la lumière d’une version sans refaire les autres (`outils/porte/`).
 - Sur téléphone, une image est toujours centrée : soit d’un bord à l’autre, soit dans les marges du texte.
 - Les articles du journal ne citent que des faits vérifiés, y compris ceux que le site écrit seul (`lib/journal-auto.ts`). Rien d'inventé sur Charles et Samuel.
 - Ne jamais inventer d'avis client, de certification, de partenaire réel ou de « fabriqué en France ».

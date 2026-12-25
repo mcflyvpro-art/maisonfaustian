@@ -7,8 +7,10 @@ import Cotes from "@/components/Cotes";
 import Mecanisme from "@/components/Mecanisme";
 import Pan from "@/components/Pan";
 import Pieces from "@/components/Pieces";
+import AuPoignet from "@/components/Porte";
 import Vue from "@/components/Vue";
 import { fiche, modele, modeles } from "@/lib/catalogue";
+import { ChoixPartage } from "@/lib/choix";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -46,7 +48,7 @@ export default async function Page({ params }: Props) {
   );
 
   return (
-    <>
+    <ChoixPartage depart={m.choix}>
       <Pan className="pan-produit">
         <Configurateur depart={m.choix} texte={<div className="options-texte"><p>{m.phrase}</p></div>} />
       </Pan>
@@ -64,6 +66,8 @@ export default async function Page({ params }: Props) {
         </Mecanisme>
       </Pan>
 
+      <Pan className="pan-porte"><AuPoignet depart={m.choix} /></Pan>
+
       <Pan className="pan-pieces">
         <div className="tete">
           <h2 className="titre">Pièce par pièce</h2>
@@ -76,7 +80,7 @@ export default async function Page({ params }: Props) {
 
       <Pan className="aere cotes-pan">
         <div className="tete">
-          <h2 className="titre">Au poignet</h2>
+          <h2 className="titre">Ses dimensions</h2>
           <p>Sans cornes, une montre de 39&nbsp;mm se porte comme une plus petite. <Link className="lien-texte" href="/guide-des-tailles">Trouver sa taille</Link></p>
         </div>
         <Cotes depart={m.choix.taille} montre={m.id} />
@@ -102,6 +106,6 @@ export default async function Page({ params }: Props) {
         <div className="tete"><h2 className="titre">Les deux autres</h2></div>
         <Tuiles montres={modeles.filter((x) => x !== m)} />
       </Pan>
-    </>
+    </ChoixPartage>
   );
 }

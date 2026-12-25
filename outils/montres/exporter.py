@@ -2,7 +2,7 @@
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import cv2,numpy as np,os,sys,glob
 from PIL import Image
-G=LAB+'montres/out/g/'; E=LAB+'montres/out/e/'; W=LAB+'porte/out/'; D=LAB+'../public/images/3/'
+G=LAB+'montres/out/g/'; E=LAB+'montres/out/e/'; W=LAB+'porte-gris/out/'; D=LAB+'../public/images/3/'
 def tirage(a,sat=.86,noir=.05,blanc=.83,gam=.92,k=.16):
     x=a.astype(np.float32)/255; y=np.clip((x-noir)/(blanc-noir),0,1)**gam; y=y+k*(y*y*(3-2*y)-y); h,w=y.shape[:2]; yy,xx=np.ogrid[0:h,0:w]
     y=y*(1-.14*np.clip(((xx/w-.5)**2+(yy/h-.5)**2)*2-.25,0,1)).astype(np.float32)[...,None]
@@ -28,7 +28,7 @@ for t,s,(x,y,c) in (('acier','detail-acier-pellicule',(.60,.55,.34)),('noir','de
     if os.path.exists(f) and neuf(f,d):
         a=np.asarray(Image.open(f).convert('RGB'))[...,::-1]; h,w=a.shape[:2]; r=int(c*w/2); X,Y=int(x*w),int(y*h); ecrire(d,cv2.resize(a[Y-r:Y+r,X-r:X+r],(180,180),interpolation=cv2.INTER_AREA),86); n+=1
 if glob.glob(W+'*.npy'):
-    sys.path.insert(0,LAB+'porte'); import compose2
+    sys.path.insert(0,LAB+'porte-gris'); import compose2
     for f in sorted(glob.glob(W+'*.npy')):
         b=os.path.basename(f)[:-4]; b=b[:-3] if b.endswith('-39') else b; d=D+'porte/'+b+'.webp'
         if neuf(f,d):

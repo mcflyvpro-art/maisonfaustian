@@ -11,7 +11,7 @@ import type { Modele } from "@/lib/catalogue";
  * À l'ordinateur on touche la pièce, ou son nom. Au téléphone on fait glisser une pellicule sous le pouce : l'image
  * qui passe devant la fenêtre est celle que l'on voit en grand.
  */
-const FERMEE = { large: { yaw: -30, pitch: 30, taille: 76, cible: [0, 0, -7] } as Vue, haut: { yaw: -22, pitch: 40, taille: 66, cible: [0, 0, -6] } as Vue };
+const FERMEE = { large: { yaw: -30, pitch: 30, taille: 76, cible: [0, 0, -7] } as Vue, haut: { yaw: -24, pitch: 34, taille: 82, cible: [0, -2, -16] } as Vue };
 const OUVERTE = { large: { yaw: -58, pitch: 15, taille: 92, cible: [0, 0, 1] } as Vue, haut: { yaw: -50, pitch: 38, taille: 138, cible: [0, 0, 1] } as Vue };
 const TEL = "(max-width: 760px), (max-aspect-ratio: 10/11)";
 
@@ -24,6 +24,8 @@ export default function Pieces({ modele }: { modele: Modele }) {
   const [i, setI] = useState<number | null>(null);
   const [prete, setPrete] = useState(false);
   const film = useRef<HTMLDivElement>(null);
+  /** le visiteur a pris la main : la montre ne s'ouvre plus toute seule */
+  const pris = useRef(false);
   const [cran, setCran] = useState(0);
   const cuir = modele.choix.bracelet !== "pellicule";
   const dit = (p: (typeof pieces)[number]) => (cuir && p.cuir ? p.cuir : p);
@@ -57,7 +59,7 @@ export default function Pieces({ modele }: { modele: Modele }) {
       clearTimeout(attente);
       if (e.intersectionRatio > 0.45) attente = setTimeout(() => {
         vu.disconnect();
-        if (tel()) { if (film.current && film.current.scrollLeft < 10) aller(1); }
+        if (tel()) { if (!pris.current && film.current && film.current.scrollLeft < 10) aller(1); }
         else setOuverte(true);
       }, 600);
     }, { threshold: [0, 0.2, 0.46, 0.8] });
@@ -67,8 +69,8 @@ export default function Pieces({ modele }: { modele: Modele }) {
 
   /** amène une image de la pellicule devant la fenêtre */
   const aller = (n: number) => {
-    const f = film.current, l = f?.querySelector("li")?.offsetWidth ?? 0;
-    f?.scrollTo({ left: n * l, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const f = film.current, li = f?.querySelectorAll("li")[n];
+    if (f && li) f.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - f.clientWidth / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   // la pellicule commande : première image, la montre ; deuxième, la montre ouverte ; ensuite une pièce par image
   useEffect(() => {
@@ -76,7 +78,10 @@ export default function Pieces({ modele }: { modele: Modele }) {
     if (!f) return;
     const lire = () => {
       if (!tel()) return;
-      const l = f.querySelector("li")?.offsetWidth ?? 1, n = Math.max(0, Math.min(pieces.length + 1, Math.round(f.scrollLeft / l)));
+      // l'image la plus proche du milieu de l'écran, mesurée pour de vrai
+      const milieu = f.scrollLeft + f.clientWidth / 2;
+      let n = 0, ecart = Infinity;
+      f.querySelectorAll("li").forEach((li, k) => { const e = Math.abs(li.offsetLeft + li.offsetWidth / 2 - milieu); if (e < ecart) { ecart = e; n = k; } });
       setCran(n);
       setOuverte(n > 0);
       setI(n > 1 ? n - 2 : null);
@@ -143,7 +148,7 @@ export default function Pieces({ modele }: { modele: Modele }) {
           </ul>
         </Plateau>
       </div>
-      <div className="bande">
+      <div className="bande" onPointerDownCapture={() => { pris.current = true; }} onClickCapture={() => { pris.current = true; }}>
         <div className="bande-film" ref={film}>
           <ol style={{ "--n": pieces.length + 2, "--vues": `url(/images/3/bande-${modele.id}.webp)` } as React.CSSProperties}>
             {["La montre", "La montre ouverte", ...pieces.map((p) => p.nom)].map((nom, k) => (

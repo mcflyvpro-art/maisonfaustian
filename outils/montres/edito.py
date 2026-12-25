@@ -75,11 +75,13 @@ def _couronne(m):
     if m=='titane': matieres.base('couronne_ti',.30,1,.34)
     matieres.regler('noir' if m=='noir' else 'acier'); c=geo.couronne_remontoir()
     if m=='titane':
-        for k in range(len(c.data.materials)): c.data.materials[k]=mat('couronne_ti')
+        for k,m_ in enumerate(c.data.materials):
+            if m_.name.startswith('boite'): c.data.materials[k]=mat('couronne_ti')
+    c.data.transform(Matrix.Rotation(radians(90),4,'X'))      # seule, on la tourne pour que le signe soit droit
     vs=[c.matrix_world@Vector(v.co) for v in c.data.vertices]; x=[v.x for v in vs]; cx=(min(x)+max(x))/2; zc=(min(v.z for v in vs)+max(v.z for v in vs))/2; R=max(v.y for v in vs)
     # deux exemplaires : l'un debout sur sa tranche, l'autre posé, le signe vers le haut
     r=vide('debout'); c.parent=r; c.location=(-max(x),0,-zc); r.location=(-3.2,1.2,R+.02); r.rotation_euler=(0,0,radians(-62))
-    d=lien(bpy.data.objects.new('couchee',c.data)); r2=vide('couche'); d.parent=r2; d.location=(-min(x),0,-zc); r2.rotation_euler=(0,radians(-90),radians(18)); r2.location=(5.4,-2.6,.02)
+    d=lien(bpy.data.objects.new('couchee',c.data)); r2=vide('couche'); d.parent=r2; d.location=(-min(x),0,-zc); r2.rotation_euler=(0,radians(-90),radians(-72)); r2.location=(5.4,-2.6,.02)
     studio(.38); lampe([(196,38,9,34,4,2.2),(222,36,7,34,4,1.8),(-50,28,8,46,7,1.7),(70,30,14,40,14,.6)],.09); W.sun((.5,.4,-.68),2.2,1.2)
     cam((-8,-74,40),(.9,.2,1.6),142,.7,(1,-3,3))
 for m in ('acier','noir','titane'): E['couronne-'+m]=((lambda m:(lambda:_couronne(m)))(m),1500,1200)
@@ -113,7 +115,7 @@ def trois_montres_tel():
     cam((14,-466,172),(1.5,0,54.5),106,ouv=2.2,net=(0,-40,30))
 @ed(1600,1200)
 def couronne():
-    o=montre('noir','noir',h=10,m=9,s=33); groupe(o); nuit(-60,.04); lampe([(8,26,16,30,12,3.4),(110,46,24,30,16,3.0),(-50,34,12,50,10,3.2)],.08); W.sun((-.5,-.2,-.8),2.0,1.2)
+    o=montre('noir','noir',h=10,m=9,s=33); o['couronne'].data.transform(Matrix.Rotation(radians(90),4,'X')); groupe(o); nuit(-60,.04); lampe([(8,26,16,30,12,3.4),(110,46,24,30,16,3.0),(-50,34,12,50,10,3.2)],.08); W.sun((-.5,-.2,-.8),2.0,1.2)
     cam((74,-34,18),(19.4,-.4,-2.4),118,1.8,(23,0,-2.6))
 OUT_E=LAB+'montres/out/e/'; os.makedirs(OUT_E,exist_ok=True)
 if __name__=='__main__':

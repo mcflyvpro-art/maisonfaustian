@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Coffret, Edito, Tuiles } from "@/components/Blocs";
+import { Coffret, Tuiles } from "@/components/Blocs";
 import Configurateur from "@/components/Configurateur";
 import Cotes from "@/components/Cotes";
+import { Envol, Portrait } from "@/components/Histoire";
 import Mecanisme from "@/components/Mecanisme";
 import Pan from "@/components/Pan";
 import Pieces from "@/components/Pieces";
 import Vue from "@/components/Vue";
 import { fiche, modele, modeles } from "@/lib/catalogue";
 import { ChoixPartage } from "@/lib/choix";
+import { SCENES } from "@/lib/galerie";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,23 +28,12 @@ export default async function Page({ params }: Props) {
   if (!m) notFound();
   const rang = modeles.indexOf(m);
 
-  const panorama = (
-    <Pan key="panorama" className="panorama">
-      <Vue src={m.panorama.src} mobile={m.panorama.mobile} alt={m.panorama.alt} ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" glisse position={m.id === "seance" ? "50% 40%" : undefined} />
-      <p className="panorama-texte">{m.panorama.texte}</p>
-    </Pan>
-  );
-  const details = (
-    <Pan key="details" className="aere">
-      <ul className="details" data-rang={rang} data-nombre={m.details.length}>
-        {m.details.map((d, i) => (
-          <li key={d.titre}>
-            <Vue src={d.src} alt={d.alt} ratio={i === 0 ? "1" : "4 / 3"} ratioMobile={d.tel} sizes={i === 0 ? "(max-width: 760px) 100vw, 55vw" : "(max-width: 760px) 100vw, 40vw"} />
-            <h3>{d.titre}</h3>
-            <p>{d.texte}</p>
-          </li>
-        ))}
-      </ul>
+  const sombre = m.id === "noir", scene = SCENES[m.id];
+  const [debut, ...suite] = m.recit;
+
+  const envol = (
+    <Pan key="envol" ton={sombre ? "sombre" : "clair"} className={`pan-envol ${sombre ? "faisceau" : ""}`}>
+      <Envol modele={m} />
     </Pan>
   );
 
@@ -52,11 +43,18 @@ export default async function Page({ params }: Props) {
         <Configurateur depart={m.choix} texte={<div className="options-texte"><p>{m.phrase}</p></div>} />
       </Pan>
 
-      <Pan className="aere">
-        <Edito titre={m.piece} sens={rang === 1 ? "droite" : "gauche"} image={<Vue src={m.portrait.src} alt={m.portrait.alt} ratio="4 / 5" forme="voute" glisse={m.id !== "seance"} />}>
-          {m.recit.map((p) => <p key={p}>{p}</p>)}
-        </Edito>
+      <Pan ton={sombre ? "sombre" : "clair"} className={`pan-portrait portrait-${scene.texte}`}>
+        <Portrait depart={m.choix}>
+          <h2 className="titre">{m.piece}</h2>
+          <p>{debut}</p>
+        </Portrait>
+        <div className="recit-suite">
+          <Vue src={m.portrait.src} alt={m.portrait.alt} ratio="4 / 5" forme="voute" sizes="(max-width: 760px) 80vw, 42vw" />
+          <div>{suite.map((p) => <p key={p}>{p}</p>)}</div>
+        </div>
       </Pan>
+
+      {envol}
 
       <Pan ton="sombre" className="pan-mecanisme">
         <Mecanisme modele={m}>
@@ -73,7 +71,24 @@ export default async function Page({ params }: Props) {
         <Pieces modele={m} />
       </Pan>
 
-      {rang === 1 ? [panorama, details] : [details, panorama]}
+      <Pan className="pan-mosaique">
+        <ul className="mosaique" data-rang={rang} data-nombre={m.details.length}>
+          {m.details.map((d, i) => (
+            <li key={d.titre}>
+              <Vue src={d.src} alt={d.alt} ratio={i === 0 ? "7 / 6" : i === 1 ? "4 / 5" : "1"} ratioMobile={d.tel ?? (i === 1 ? "4 / 5" : "1")} sizes={i === 0 ? "(max-width: 760px) 100vw, 58vw" : "(max-width: 760px) 100vw, 40vw"} />
+              <div>
+                <h3>{d.titre}</h3>
+                <p>{d.texte}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Pan>
+
+      <Pan className="panorama fondue">
+        <Vue src={m.panorama.src} mobile={m.panorama.mobile} alt={m.panorama.alt} ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" position={m.id === "seance" ? "50% 40%" : undefined} />
+        <p className="panorama-texte">{m.panorama.texte}</p>
+      </Pan>
 
       <Pan className="aere cotes-pan">
         <div className="tete">

@@ -32,7 +32,7 @@ def detail(n,b,br):
     cam((-46,y-112,76),(-1.5,y+(2 if br!='pellicule' else 0),5),106,1.3,(0,y-4,8.6))
 A_={'trois-quarts':trois_quarts,'couche':couche,'dos':dos,'macro':macro,'detail':detail}
 def faire(a,n,b,br,f,k,spp):
-    geo.reset(); A_[a](n,b,br); soleil(); W.SEUIL=.06; W.render(f,int(1200*k),int(1500*k),spp)
+    geo.reset(); A_[a](n,b,br); soleil(); W.SEUIL=.075; W.render(f,int(1200*k),int(1500*k),spp)
 def liste():
     BR=('pellicule','cuir-noir','cuir-marron','cuir-blanc'); L=[]
     for n in ('instant','noir','seance'):
@@ -45,7 +45,7 @@ def liste():
                 for br in BR: L.append((a,n,b,br,f'{a}-{n}-{b}-{br}'))
     return L
 if __name__=='__main__':
-    if ARG[0]=='essai': faire(*ARG[1:5],LAB+f'montres/out/ge-{"-".join(ARG[1:5])}.png',.36,24)
+    if ARG[0]=='essai': faire(*ARG[1:5],LAB+f'montres/out/ge-{"-".join(ARG[1:5])}.png',float(ARG[5]) if len(ARG)>5 else .36,16)
     else:
         for a,n,b,br,f in liste():
-            if not os.path.exists(OUT_+f+'.png'): faire(a,n,b,br,OUT_+f+'.png',.9,15)
+            if not os.path.exists(OUT_+f+'.png'): faire(a,n,b,br,OUT_+f+'.png',.9,11)

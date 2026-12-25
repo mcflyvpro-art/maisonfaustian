@@ -50,7 +50,7 @@ export default function Montres() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/3/porte/panorama.webp" mobile="/images/3/porte/homme-seance-noir-cuir-marron.webp" alt="La Séance en acier noir sur cuir marron, sous une manche de chemise blanche" ratio="21 / 11" ratioMobile="4 / 5" sizes="100vw" />
+        <Vue src="/images/3/porte/costume-plan-instant-acier-pellicule.webp" mobile="/images/3/porte/costume-large-instant-acier-pellicule.webp" alt="L’Instant en acier, sous la manchette d’une chemise blanche, avec un costume bleu" ratio="21 / 11" position="50% 18%" ratioMobile="4 / 5" sizes="100vw" />
         <p className="panorama-texte">Toutes partagent la même boîte : un tambour sans cornes, que le bracelet traverse comme un film traverse sa machine.</p>
       </Pan>
 

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LARGEURS } from "./lib/largeurs.mjs";
 
 const config: NextConfig = {
   redirects: async () => [
@@ -10,11 +11,15 @@ const config: NextConfig = {
     { source: "/montres/esterel", destination: "/montres/le-noir", permanent: false },
     { source: "/montres/rade", destination: "/montres/la-seance", permanent: false },
   ],
+  // une image plus petite que la largeur demandée est servie telle quelle
+  rewrites: async () => ({ beforeFiles: [], afterFiles: [], fallback: [{ source: "/i/:largeur/:chemin*", destination: "/images/:chemin*" }] }),
+  // les images se gardent un moment dans le navigateur : changer de couleur est immédiat
+  headers: async () => ["/i/:chemin*", "/images/:chemin*", "/3d/:chemin*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: source.startsWith("/3d") ? "public, max-age=3600, stale-while-revalidate=604800" : "public, max-age=300" }] })),
   images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [75, 82],
-    deviceSizes: [640, 828, 1080, 1440, 1920, 2400],
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    loader: "custom",
+    loaderFile: "./lib/chargeur.ts",
+    deviceSizes: LARGEURS.filter((l) => l >= 640),
+    imageSizes: LARGEURS.filter((l) => l < 640),
   },
 };
 

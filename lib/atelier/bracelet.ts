@@ -93,9 +93,9 @@ function poser(m: T.Matrix4, q: { y: number; z: number; ty: number; tz: number }
 type Ton = [number, number, number];
 /** cuir, fil de couture, tranche peinte, doublure : couleurs linéaires */
 const CUIR: Record<"noir" | "marron" | "blanc", { cuir: Ton; fil: Ton; tranche: Ton; doublure: Ton; grain: number }> = {
-  noir: { cuir: [0.0155, 0.0142, 0.0135], fil: [0.085, 0.08, 0.075], tranche: [0.007, 0.0065, 0.006], doublure: [0.05, 0.047, 0.045], grain: 1 },
-  marron: { cuir: [0.165, 0.06, 0.0215], fil: [0.56, 0.39, 0.23], tranche: [0.03, 0.012, 0.0055], doublure: [0.16, 0.1, 0.06], grain: 1 },
-  blanc: { cuir: [0.78, 0.745, 0.68], fil: [0.86, 0.83, 0.77], tranche: [0.46, 0.43, 0.385], doublure: [0.6, 0.56, 0.49], grain: 0.45 },
+  noir: { cuir: [0.0155, 0.0142, 0.0135], fil: [0.085, 0.08, 0.075], tranche: [0.007, 0.0065, 0.006], doublure: [0.088, 0.064, 0.05], grain: 1 },
+  marron: { cuir: [0.165, 0.06, 0.0215], fil: [0.56, 0.39, 0.23], tranche: [0.03, 0.012, 0.0055], doublure: [0.285, 0.158, 0.082], grain: 1 },
+  blanc: { cuir: [0.78, 0.745, 0.68], fil: [0.86, 0.83, 0.77], tranche: [0.46, 0.43, 0.385], doublure: [0.56, 0.44, 0.32], grain: 0.45 },
 };
 export type Cuir = keyof typeof CUIR;
 /** un point de couture par perforation du film 35 mm */
@@ -138,15 +138,19 @@ export class Veau {
           float c1 = mix(0.8, cellules(tordu * 2.05), net1), c2 = mix(0.8, cellules(tordu * 5.2), net2), onde = g2(pc * 0.32);
           // la couture, à deux millimètres du bord
           float sens = sign(pc.x); vec2 q = vec2(rive - 2.05, mod(pc.y - 1.2, ${POINT.toFixed(4)}) - ${(POINT / 2).toFixed(4)});
-          q = mat2(0.988, 0.156 * sens, -0.156 * sens, 0.988) * q; float cousu = dessus * step(1.2, pc.y);
+          q = mat2(0.988, 0.156 * sens, -0.156 * sens, 0.988) * q; float cousu = max(dessus, dessousC) * step(1.2, pc.y);
           float capsule = length(vec2(q.x, max(abs(q.y) - 0.74, 0.0))); float fil = (1.0 - smoothstep(0.32 - px * 0.5, 0.32 + px * 0.6, capsule)) * cousu;
           float trou = (1.0 - smoothstep(0.1, 0.34, length(vec2(q.x, abs(q.y) - 1.12)))) * cousu; float ombreFil = (1.0 - smoothstep(0.3, 0.72, capsule)) * cousu;
           float sillon = exp(-pow((rive - 2.05) / 0.5, 2.0)) * dessus;
           vec3 peau = diffuseColor.rgb * mix(1.0, 0.72 + 0.28 * c1, uGrain) * mix(1.0, 0.8 + 0.4 * onde, uGrain) * mix(1.1, 0.72, smoothstep(4.0, 10.0, abs(pc.x)) * uGrain);
           peau *= 1.0 - 0.42 * ombreFil; peau *= 1.0 - 0.7 * trou;
           vec3 torsade = uFil * (0.78 + 0.32 * sin((q.y * 1.0 + q.x * 1.3) * 11.0) * (1.0 - smoothstep(0.08, 0.2, px)));
-          diffuseColor.rgb = mix(mix(mix(peau, torsade, fil), uTranche, (1.0 - dessus) * (1.0 - dessousC)), uDoublure * (0.9 + 0.2 * g2(pc * 3.0)), dessousC);
-          float relief = dessus * ((c1 * 0.05 * net1 + c2 * 0.018 * net2) * uGrain * (1.0 - fil) + onde * 0.16 - sillon * 0.16 + fil * sqrt(max(0.0, 0.1 - capsule * capsule)) * 1.1 - trou * 0.12);`)
+          // l'intérieur : un veau naturel, ses nuages, ses pores, plus sombre au bord et sous le fil
+          float d1 = mix(0.85, cellules(tordu * 1.7 + 40.0), net1), pores = mix(1.0, smoothstep(0.02, 0.2, length(fract(tordu * 1.25) - 0.5 - 0.3 * (h22(floor(tordu * 1.25)) - 0.5))), net1);
+          vec3 dedans = uDoublure * (0.66 + 0.6 * g2(pc * vec2(0.13, 0.1) + 7.0)) * (0.84 + 0.32 * g2(pc * vec2(0.34, 0.7) + 3.0)) * (0.8 + 0.2 * d1) * (0.82 + 0.18 * pores) * mix(1.06, 0.6, smoothstep(5.6, 10.2, abs(pc.x))) * (1.0 - 0.4 * ombreFil) * (1.0 - 0.6 * trou);
+          diffuseColor.rgb = mix(mix(mix(peau, torsade, fil), uTranche, (1.0 - dessus) * (1.0 - dessousC)), mix(dedans, torsade * 0.92, fil), dessousC);
+          float relief = dessus * ((c1 * 0.05 * net1 + c2 * 0.018 * net2) * uGrain * (1.0 - fil) + onde * 0.16 - sillon * 0.16 + fil * sqrt(max(0.0, 0.1 - capsule * capsule)) * 1.1 - trou * 0.12)
+            + dessousC * (d1 * 0.045 * net1 + pores * 0.03 * net1 + g2(pc * vec2(0.4, 1.0)) * 0.2 * (1.0 - fil) + fil * sqrt(max(0.0, 0.1 - capsule * capsule)) * 1.1 - trou * 0.12);`)
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness; roughnessFactor = mix(roughnessFactor + 0.16 * (1.0 - c1) * net1, 0.72, fil);")
         .replace("#include <normal_fragment_maps>", /* glsl */ `
           { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1);

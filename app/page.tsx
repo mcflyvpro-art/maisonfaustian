@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Edito, Journal, Portees, Promesses, Tuiles } from "@/components/Blocs";
+import { Envol } from "@/components/Histoire";
 import Mecanisme from "@/components/Mecanisme";
 import Ouverture from "@/components/Ouverture";
 import Pan from "@/components/Pan";
@@ -38,6 +39,10 @@ export default function Page() {
           <p>La boîte n’a pas de cornes. Elle se pose à plat, le bracelet tourne tout de suite, et la manche passe par-dessus.</p>
         </div>
         <Portees />
+      </Pan>
+
+      <Pan className="pan-envol">
+        <Envol modele={{ id: "instant", envol: { src: "/images/3/envol-noir-clair.webp", alt: "Le Noir suspendu, son bracelet en acier noir ouvert", texte: "Un tambour, et un bracelet qui le traverse de part en part." } }} />
       </Pan>
 
       <Pan ton="sombre" className="pan-mecanisme">

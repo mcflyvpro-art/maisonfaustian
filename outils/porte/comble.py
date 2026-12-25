@@ -1,6 +1,6 @@
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import ctypes,numpy as np,cv2
-_l=ctypes.CDLL(LAB+'porte/libcomble.so'); P=4
+_l=ctypes.CDLL(LAB+'porte-gris/libcomble.so'); P=4
 def comble(img,trou,zone=None,interdit=None,niveaux=5,iters=(14,10,8,5,3),pm=4):
     """img uint8 HxWx3 ; trou bool ; zone uint8 (0..7) : on ne copie que de la même zone ; interdit bool : jamais copié"""
     zone=np.zeros(trou.shape,np.uint8) if zone is None else zone; interdit=trou if interdit is None else (interdit|trou)

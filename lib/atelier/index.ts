@@ -279,7 +279,7 @@ export class Atelier {
     L.forEach((p, i) => {
       const r = this.places.get(p.id)!;
       let z = this.ouvert.but ? p.z : 0;
-      if (this.ouvert.but && p.id === "bracelet" && this.enHauteur) z = -180;
+      if (this.ouvert.but && p.id === "bracelet" && this.enHauteur && this.choisie !== "bracelet") z = -230;
       if (k >= 0 && L[k].avec?.includes(p.id)) z = L[k].z;
       else if (k >= 0 && i !== k) z = p.z + (p.z > L[k].z || (p.z === L[k].z && i < k) ? 170 : -170);
       if (net) r.poser(z); else r.but = z;

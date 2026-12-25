@@ -6,7 +6,7 @@ import banc; from banc import *
 D=LAB+'../public/images/3/'; os.makedirs(D+'m',exist_ok=True)
 V=dict(face={'yaw':0,'pitch':0,'taille':60},ouv={'yaw':-28,'pitch':50,'taille':23,'cible':[-1.2,-4.6,.6]},
  mec={'instant':{'yaw':-16,'pitch':40,'taille':45},'noir':{'yaw':18,'pitch':38,'taille':45},'seance':{'yaw':-18,'pitch':40,'taille':45}},
- pl={'yaw':-30,'pitch':30,'taille':76,'cible':[0,0,-7]},ph={'yaw':-22,'pitch':40,'taille':66,'cible':[0,0,-6]})
+ pl={'yaw':-30,'pitch':30,'taille':76,'cible':[0,0,-7]},ph={'yaw':-24,'pitch':34,'taille':82,'cible':[0,-2,-16]})
 J=[]
 for m in('instant','noir','seance'):
     for b in('acier','noir'):

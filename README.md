@@ -26,6 +26,7 @@ npm run dev
 | Images | `public/images/` |
 | Couleurs, tailles, en-tête, options, panier | `app/globals.css` |
 | Galerie de la fiche, montre en 3D, mécanisme, pièces | `app/atelier.css` |
+| Fiche d’une montre, du portrait aux détails | `app/fiche.css` |
 | Mise en page des parties | `app/mise-en-page.css` |
 
 ## Le journal
@@ -63,9 +64,12 @@ Il faut deux réglages dans Vercel. D’abord une carte bancaire dans l’onglet
 - `components/Signe.tsx` et `SigneTrace.tsx` : le signe de la maison, fixe ou dessiné d’une ligne. `fort` pour les petites tailles.
 - `components/Dessin.tsx` : les dessins au crayon. `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
 - `components/Configurateur.tsx` et `lib/panier.tsx` : la personnalisation et le panier, gardé dans le navigateur. Une montre peut partir avec d’autres bracelets (`plus` dans `Choix`), moins chers que vendus seuls (`avec` et `seul` dans le catalogue). `components/Seuls.tsx` vend les bracelets, les couronnes et les boucles à l’unité.
-- `components/Galerie.tsx` : la 3D, puis les photos, sur un même ruban. Toutes les photos existent pour chaque boîte et chaque bracelet, et changent avec les choix. Leur nom suit une règle : `studio/{vue}-{modèle}-{boîte}-{bracelet}.webp`, `porte/{poignet}-{modèle}-{boîte}-{bracelet}.webp`.
+- `components/Galerie.tsx` : la 3D, puis les photos, sur un même ruban. Toutes les photos existent pour chaque boîte et chaque bracelet, et changent avec les choix. Leur nom suit une règle : `studio/{vue}-{modèle}-{boîte}-{bracelet}.webp`, `porte/{poignet}-{cadrage}-{modèle}-{boîte}-{bracelet}.webp`. Le bracelet en acier ajoute la photo `studio/ouvert-…`.
+- `components/Histoire.tsx` : sur la fiche, la montre portée en grand (`Portrait`, qui suit les choix du visiteur) et la montre en l’air (`Envol`), qui fait passer la page du jour à la nuit.
+- `lib/fondu.ts` : changer d’image sans jamais montrer la mauvaise. Les images déjà vues restent prêtes, l’ancienne reste en place tant que la nouvelle n’est pas chargée.
+- `outils/tailles.mjs` prépare chaque image en six largeurs au moment de la construction (`npm run build`), dans `public/i/`. `lib/chargeur.ts` donne la bonne adresse à `next/image`. Rien n’est calculé à la demande.
 - Pour rester fluide : pendant le défilement on ne change que `opacity` et `transform`, jamais une ombre, un arrondi ou un flou.
 - Sur iPhone, la barre du navigateur change la hauteur de l'écran : `svh` (barre visible) et `lvh` (barre repliée) diffèrent d'environ 100 px. Ne pas mélanger les deux dans un même calcul de position.
-- Quand on remplace une image, lui donner un nouveau nom : l’ancienne reste sinon plusieurs heures dans les navigateurs. Le dossier `images/3/` est la troisième série.
-- `public/images/3/porte/` : la montre sur quatre poignets photographiés. La montre est calculée avec la même lumière, puis posée sous la manche. La photo de l’homme existe dans les trois tailles. `lib/choix.tsx` partage les choix entre la galerie, la 3D et les cotes.
+- Quand on remplace une image, lui donner un nouveau nom : les navigateurs gardent l’ancienne un moment. Le dossier `images/3/` est la troisième série.
+- `public/images/3/porte/` : la montre sur trois poignets photographiés : chemise d’été, costume bleu, chemisier en soie. La montre est calculée avec la lumière de chaque photo, puis posée sous la manche. Trois cadrages : `large` (on voit la personne), `pres` (chemise seulement, dans les trois tailles) et `plan` (en largeur, pour la fiche). `lib/choix.tsx` partage les choix entre la galerie, la 3D et les cotes.
 - `outils/` : les scripts qui fabriquent les montres, les images et les dessins. Voir `outils/LISEZMOI.md`.

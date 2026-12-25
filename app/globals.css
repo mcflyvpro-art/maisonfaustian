@@ -208,9 +208,8 @@ dialog[data-sort]::backdrop { opacity: 0; transition: opacity 0.3s; }
 
 /* ---------- La montre ---------- */
 .montre { position: relative; aspect-ratio: 1; }
-.montre img { transition: opacity 0.45s; }
-.montre img { object-fit: contain; }
-.montre [data-cachee] { opacity: 0 !important; }
+.montre img { object-fit: contain; opacity: 0; transition: opacity 0.22s linear 0.12s; }
+.montre [data-vue] { opacity: 1; transition: opacity 0.26s linear; }
 
 
 /* ---------- Plein écran ---------- */
@@ -282,10 +281,10 @@ table { width: 100%; border-collapse: collapse; min-width: 560px; }
 th, td { text-align: left; font-weight: 400; padding: 16px 14px 16px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.13); }
 thead th { color: var(--graphite); }
 
-.regle { display: grid; justify-items: center; gap: 34px; }
-.regle-scene { display: grid; place-items: center; width: 100%; min-height: 380px; }
+.regle { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 34px; }
+.regle-scene { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; width: 100%; min-height: 380px; overflow: hidden; }
 .regle-piece { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-family: var(--titre); background: radial-gradient(circle at 34% 26%, #fff, #cfcac4 60%, #a39a95); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 26px 40px -14px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 0 0 0.9em #e6e4df, inset 0 0 0 0.94em rgba(0, 0, 0, 0.25); }
-.regle-montre { flex: none; }
+.regle-montre { justify-self: center; }
 .regle-commandes { display: grid; justify-items: center; gap: 20px; width: min(100%, 420px); text-align: center; }
 .regle-commandes .segments { display: flex; width: 100%; }
 .regle-commandes .segments label { flex: 1; }

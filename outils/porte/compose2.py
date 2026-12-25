@@ -1,7 +1,7 @@
 """pose le rendu sur la photo, en couleur douce ; la manchette repasse devant"""
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import cv2,numpy as np,sys
-B=LAB+'porte/base/'
+B=LAB+'porte-gris/base/'
 lin=lambda v: np.where(v<=.04045,v/12.92,((np.maximum(v,0)+.055)/1.055)**2.4).astype(np.float32); srgb=lambda v: np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-9)**(1/2.4)-.055).astype(np.float32)
 G={'homme':dict(c=(893,851),mm=12.25,fen=(-46,34,42,-42),cadre=(130,60,1840,2300),expo=1.0,flou=.55,grain=.004),
    'femme':dict(c=(836,926),mm=10.75,fen=(-32,44,36,-34),cadre=(240,90,1500,1875),expo=.92,flou=.75,grain=.005),

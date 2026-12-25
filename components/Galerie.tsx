@@ -17,7 +17,7 @@ export type Commande = { montrer: (quoi: "bracelet" | "taille") => void };
 
 /**
  * La montre en 3D, puis en photos, sur un même ruban. On le fait glisser au doigt, ou l'on touche une vignette.
- * Les photos suivent les choix : boîte, bracelet, et taille pour la première photo au poignet.
+ * Les photos suivent les choix : boîte, bracelet, et taille pour la photo de près.
  */
 export default function Galerie({ choix: c, depart, ref }: { choix: Choix; depart: Choix; ref?: Ref<Commande> }) {
   const photos = cliches(c), total = photos.length + 1;
@@ -61,9 +61,9 @@ export default function Galerie({ choix: c, depart, ref }: { choix: Choix; depar
 
   useImperativeHandle(ref, () => ({
     montrer(quoi) {
-      if (quoi === "taille") aller(photos.findIndex((p) => p.id === "homme") + 1);
+      if (quoi === "taille") aller(photos.findIndex((p) => p.id === "pres") + 1);
       else if (ici.current === 0) { atelier.current?.raideur(13); atelier.current?.viser(BIAIS); }
-      else if (photos[ici.current - 1].id === "macro") aller(1);
+      else if (photos[ici.current - 1].id === "macro") aller(photos.findIndex((p) => p.id === "trois-quarts") + 1);
     },
   }));
 

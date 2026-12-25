@@ -1,0 +1,120 @@
+/* La fiche d'une montre : les photos et les textes se tiennent. Une image s'efface là où le texte commence,
+   une carte de texte mord sur sa photo, et la montre suspendue fait passer la page du jour à la nuit. */
+
+/* ---------- Au poignet, en grand ---------- */
+.pan-portrait > .pan-corps { background: linear-gradient(#d6d0c9, #ebe7e2 26%, var(--papier) 60%); }
+.pan-portrait[data-ton="sombre"] > .pan-corps { background: linear-gradient(#17120f, #0b0807 40%, #080504); }
+.portrait { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: min(104svh, 66vw); }
+.portrait-photo { position: absolute; top: 0; bottom: 0; width: 76%; }
+.portrait-tel { display: none; }
+.portrait .fondu { background: none; }
+.portrait[data-texte="gauche"] .portrait-photo { right: 0; }
+.portrait[data-texte="droite"] .portrait-photo { left: 0; }
+.portrait[data-texte="gauche"] .portrait-photo { --cote: linear-gradient(to right, transparent 2%, rgba(0, 0, 0, 0.5) 20%, #000 42%); }
+.portrait[data-texte="droite"] .portrait-photo { --cote: linear-gradient(to left, transparent 2%, rgba(0, 0, 0, 0.5) 20%, #000 42%); }
+.portrait[data-poignet="soie"] .portrait-photo { --cote: linear-gradient(to left, transparent 12%, rgba(0, 0, 0, 0.28) 26%, rgba(0, 0, 0, 0.72) 36%, #000 46%); }
+.portrait-photo { --bas: linear-gradient(transparent, #000 13%, #000 76%, transparent); -webkit-mask-image: var(--cote), var(--bas); -webkit-mask-composite: source-in; mask-image: var(--cote), var(--bas); mask-composite: intersect; }
+.portrait-texte { position: relative; z-index: 1; align-self: center; padding: 12svh 0; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.6; text-wrap: pretty; }
+.portrait[data-texte="gauche"] .portrait-texte { grid-column: 1 / 6; padding-left: var(--bord); }
+.portrait[data-texte="droite"] .portrait-texte { grid-column: 8 / 13; padding-right: var(--bord); }
+.portrait-texte .titre { margin-bottom: 0.5em; font-size: clamp(46px, 6vw, 104px); line-height: 0.98; }
+.portrait-texte p { max-width: 25em; }
+[data-ton="sombre"] .portrait-texte p { color: #dcd8d3; }
+
+/* la suite du récit : une image qui remonte sur la photo, le texte à côté */
+.recit-suite { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; margin-top: clamp(-150px, -9vw, -60px); padding: 0 var(--bord) clamp(60px, 7vw, 120px); }
+.recit-suite .vue { grid-column: 2 / 7; }
+.recit-suite > div:last-child { grid-column: 8 / 12; padding-bottom: 4vw; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.6; text-wrap: pretty; }
+.recit-suite p + p { margin-top: 1.1em; }
+[data-ton="sombre"] .recit-suite p { color: #dcd8d3; }
+.portrait-droite .recit-suite .vue { grid-column: 7 / 12; grid-row: 1; }
+.portrait-droite .recit-suite > div:last-child { grid-column: 2 / 6; grid-row: 1; }
+
+/* ---------- La montre en l'air ---------- */
+.pan-envol > .pan-corps { background: linear-gradient(var(--papier), #e9e4de 16%, #cdc3b8 34%, #94867a 52%, #54463c 68%, #251c17 84%, #120d0a); }
+.envol { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; min-height: 124svh; padding: 0 var(--bord); }
+.envol-montre { grid-area: 1 / 5 / 2 / 13; justify-self: center; width: min(100%, 92svh); filter: drop-shadow(0 60px 46px rgba(10, 6, 4, 0.34)); }
+.envol-montre img { width: 100%; height: auto; }
+.envol p { grid-area: 1 / 1 / 2 / 6; align-self: end; padding-bottom: 17svh; max-width: 13em; font-family: var(--titre); font-size: clamp(27px, 3.1vw, 54px); line-height: 1.16; letter-spacing: -0.008em; color: #f4f0ea; text-wrap: balance; }
+.envol[data-montre="seance"] .envol-montre { grid-area: 1 / 1 / 2 / 9; }
+.envol[data-montre="seance"] p { grid-area: 1 / 9 / 2 / 13; }
+@media (prefers-reduced-motion: no-preference) {
+  .envol-montre img { animation: planer 11s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes planer { from { transform: translate3d(0, -10px, 0) rotate(-0.9deg); } to { transform: translate3d(0, 14px, 0) rotate(1.1deg); } }
+}
+
+/* le faisceau du projecteur, pour Le Noir */
+.faisceau > .pan-corps { background: #080504; }
+.pan.faisceau[data-ton] > .pan-corps { background: #080504; }
+.envol-lumiere { object-fit: cover; object-position: 100% 0; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent); }
+.envol-lumiere.devant { mix-blend-mode: screen; pointer-events: none; }
+.faisceau .envol { min-height: 118svh; }
+.faisceau .envol p { z-index: 1; }
+
+/* le mécanisme commence et finit dans le noir de ses voisins : aucune ligne entre les deux */
+.pan-envol + .pan.pan-mecanisme[data-ton] > .pan-corps { background: linear-gradient(#120d0a, rgba(18, 13, 10, 0) 34%), linear-gradient(rgba(8, 5, 4, 0) 70%, #080504 99%), radial-gradient(90% 70% at 64% 46%, #64503f 0%, #251c17 52%, #0d0907 100%); }
+.pan-envol.faisceau + .pan.pan-mecanisme[data-ton] > .pan-corps { background: linear-gradient(#080504, rgba(8, 5, 4, 0) 34%), linear-gradient(rgba(8, 5, 4, 0) 70%, #080504 99%), radial-gradient(90% 70% at 64% 46%, #64503f 0%, #251c17 52%, #0d0907 100%); }
+.pan-envol + .pan-mecanisme .plateau-toile, .pan-envol + .pan-mecanisme .plateau-affiche { -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 78%, transparent 97%); mask-image: linear-gradient(transparent, #000 10%, #000 78%, transparent 97%); }
+
+/* le jour revient avant les pièces */
+.pan-mecanisme + .pan-pieces > .pan-corps { background: linear-gradient(#080504, #17110d 40px, #2c221c 100px, #54463c 175px, #94867a 250px, #cdc3b8 325px, #f1efec 420px, #e1ddd9 60%, #c9c3bf); }
+.pan-mecanisme + .pan-pieces .tete { padding-top: 390px; }
+
+.panorama.fondue + .cotes-pan > .pan-corps { background: linear-gradient(var(--papier), #fff 300px); }
+
+/* ---------- Les détails : le texte mord sur l'image ---------- */
+.mosaique { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: clamp(30px, 4vw, 70px); padding: var(--respire) 0 calc(var(--respire) * 0.5); }
+.pan-mosaique > .pan-corps { background: linear-gradient(#c9c3bf, #dfdad4 22%, var(--papier) 60%); }
+.mosaique li { position: relative; display: grid; }
+.mosaique .vue { grid-area: 1 / 1; }
+.mosaique li > div:last-child { z-index: 1; grid-area: 1 / 1; align-self: end; width: min(78%, 400px); margin-bottom: -46px; padding: 26px 30px 28px; background: var(--papier); }
+.mosaique h3 { font-family: var(--titre); font-size: clamp(27px, 2.3vw, 40px); line-height: 1.08; }
+.mosaique li p { margin-top: 10px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.mosaique li:nth-child(1) { grid-column: 1 / 8; }
+.mosaique li:nth-child(1) > div:last-child { justify-self: end; margin-right: -4%; }
+.mosaique li:nth-child(2) { grid-column: 9 / 13; margin-top: clamp(90px, 15vw, 260px); padding-right: var(--bord); }
+.mosaique li:nth-child(2) > div:last-child { justify-self: start; margin-left: -9%; }
+.mosaique li:nth-child(3) { grid-column: 3 / 8; margin-top: clamp(20px, 2vw, 40px); }
+.mosaique li:nth-child(3) > div:last-child { justify-self: end; margin-right: -22%; }
+.mosaique li:nth-child(3) .vue { border-radius: 50%; }
+.mosaique[data-rang="1"] li:nth-child(1) { grid-column: 6 / 13; }
+.mosaique[data-rang="1"] li:nth-child(1) > div:last-child { justify-self: start; margin: 0 0 -46px -3%; }
+.mosaique[data-rang="1"] li:nth-child(2) { grid-column: 1 / 5; grid-row: 1; padding: 0 0 0 var(--bord); margin-top: clamp(20px, 4vw, 70px); align-self: start; }
+.mosaique[data-rang="1"] li:nth-child(2) > div:last-child { justify-self: end; margin: 0 -8% -46px 0; }
+
+/* le grand plan, bords fondus dans la page */
+.panorama.fondue { background: none; }
+.panorama.fondue > .pan-corps { background: var(--papier); }
+.panorama.fondue .vue { background: none; -webkit-mask-image: linear-gradient(transparent, #000 15%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 15%, #000 80%, transparent); }
+.panorama.fondue .panorama-texte { position: relative; z-index: 1; padding-top: 0; margin-top: 6px; }
+
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .portrait { display: block; min-height: 0; }
+  .portrait-pc { display: none; }
+  .portrait-tel { display: block; position: relative; width: 100%; aspect-ratio: 4 / 5; }
+  .portrait[data-texte] .portrait-photo { -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 72%, transparent); -webkit-mask-composite: source-over; mask-composite: add; }
+  .portrait[data-texte] .portrait-texte { margin-top: -15vw; padding: 0 var(--bord); font-size: 18px; }
+  .portrait-texte .titre { font-size: clamp(46px, 14vw, 64px); }
+  .portrait-texte p { max-width: none; }
+  .recit-suite { display: block; margin-top: 44px; padding: 0 0 56px; }
+  .recit-suite .vue { width: 72%; margin-left: auto; }
+  .portrait-droite .recit-suite .vue { margin: 0 auto 0 0; }
+  .recit-suite > div:last-child { width: auto; margin: -58px 13% 0 0; padding: 26px var(--bord) 0; position: relative; z-index: 1; font-size: 18px; background: var(--papier); }
+  .portrait-droite .recit-suite > div:last-child { margin: -58px 0 0 13%; }
+  [data-ton="sombre"] .recit-suite > div:last-child { background: #080504; }
+
+  .envol { display: grid; min-height: 0; padding: 40px 0 0; }
+  .envol .envol-montre, .envol[data-montre="seance"] .envol-montre { grid-area: 1 / 1 / 2 / 13; width: 100%; }
+  .envol p, .envol[data-montre="seance"] p { grid-area: 2 / 1 / 3 / 13; max-width: none; margin-top: 3vw; padding: 0 var(--bord) 70px; font-size: 29px; }
+  .faisceau .envol { min-height: 0; }
+  .pan-mecanisme + .pan-pieces .tete { padding-top: 290px; }
+  .pan-mecanisme + .pan-pieces > .pan-corps { background: linear-gradient(#080504, #17110d 24px, #2c221c 66px, #54463c 122px, #94867a 178px, #cdc3b8 232px, #f1efec 300px, #e1ddd9 60%, #c9c3bf); }
+
+  .mosaique { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 78px; padding: 76px 0 80px; }
+  .mosaique li:nth-child(n), .mosaique[data-rang="1"] li:nth-child(n) { grid-column: 1; grid-row: auto; margin: 0; padding: 0; }
+  .mosaique li:nth-child(n) > div:last-child { width: 80%; margin: 0 0 -40px; padding: 22px 22px 0 var(--bord); justify-self: start; }
+  .mosaique li:nth-child(even) .vue { width: 86%; margin-left: auto; }
+  .mosaique li:nth-child(even) > div:last-child, .mosaique[data-rang="1"] li:nth-child(even) > div:last-child { justify-self: end; margin: 0 0 -40px; padding: 22px var(--bord) 0 24px; }
+  .mosaique li:nth-child(3) .vue { width: 92%; margin: 0 auto; }
+  .panorama.fondue .panorama-texte { margin-top: 0; }
+}

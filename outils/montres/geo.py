@@ -286,10 +286,11 @@ def couronne_remontoir():
     def fl(r, x, a): return r-.24*(.5+.5*cos(N*a))**3 if .55 < x < 3.0 and r > 3 else r
     prof = [(1.9, 0), (1.9, .3), (2.9, .3), (3.12, .42), (3.24, .62), (3.3, .9), (3.3, 2.5), (3.24, 2.85), (3.1, 3.06), (2.85, 3.2)]
     o = [tour('c', prof, 'boite_poli', seg=N*14, axe='x', mod=fl, lisse=38), tour('bout', [(2.85, 3.2), (2.62, 3.2), (2.5, 3.08), (0, 3.08)], 'noir_satin', seg=96, axe='x')]
+    # le signe, en acier poli sur un fond noir quelle que soit la couronne, à égale distance du bord, midi vers le haut
     sys.path.insert(0, LAB+'signe'); import signe as SG
-    for pts in SG.contours(5.2, 15):
-        p = Polygon([(x*1.72/50+.15, -y*1.72/50) for x, y in pts]).buffer(0); q = plaque('signe', p, 3.06, 3.22, 'boite_poli', None, .03)
-        q.matrix_world = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))); o.append(q)
+    for pts in SG.contours(6.4, 16):
+        p = Polygon([((x-2.0)*.030, -(y+2.5)*.030) for x, y in pts]).buffer(0); q = plaque('signe', p, 3.06, 3.24, 'acier_poli', None, .035)
+        q.matrix_world = Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 0, 1))); o.append(q)
     j = joindre('couronne', o); j.data.transform(Matrix.Diagonal((.92, .88, .88, 1))); j.location = (19.7, 0, Z_TIGE); return j
 
 def fond(phrase=None):

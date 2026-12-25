@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Montre from "./Montre";
-import { boites, bracelets, euros, matieres, nommer, pieces, plus } from "@/lib/catalogue";
+import { boites, boucles, bracelets, euros, matieres, nommer, pieces, plus } from "@/lib/catalogue";
 import { detail } from "@/lib/galerie";
 import { prix, type Article } from "@/lib/panier";
 
@@ -26,7 +26,7 @@ export default function Ligne({ article: a, children }: { article: Article; chil
             {enPlus.length > 0 && <><br />En plus&nbsp;: {enPlus.map((b) => bas(bracelets[b].nom)).join(", ")}</>}
           </p>
         )}
-        {a.type === "bracelet" && <p>{a.bracelet === "pellicule" ? boites[a.boite].nom : `Boucle en ${bas(boites[a.boite].nom)}`}</p>}
+        {a.type === "bracelet" && <p>{a.bracelet === "pellicule" ? boites[a.boite].nom : `Boucle ${bas(boucles[a.boite])}`}</p>}
         {a.type === "piece" && <p>{matieres[a.matiere]}{a.piece === "couronne" && ", pose comprise"}</p>}
         {children}
       </div>

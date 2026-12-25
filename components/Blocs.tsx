@@ -6,7 +6,7 @@ import Vignette from "./Vignette";
 import Vue from "./Vue";
 import { journal } from "@/lib/journal";
 import { euros, modeles, nommer, parId, prixMontre, type Choix, type Modele } from "@/lib/catalogue";
-import { habit, portee, type Poignet } from "@/lib/galerie";
+import { habit, large, type Poignet } from "@/lib/galerie";
 
 /** Un texte et une image côte à côte. `sens` choisit le côté de l'image sur grand écran. */
 export function Edito({ titre, niveau = 2, image, sens = "gauche", children }: {
@@ -49,9 +49,9 @@ export function Tuiles({ montres = modeles }: { montres?: Modele[] }) {
 }
 
 const portees: [Poignet, Choix][] = [
-  ["homme", { modele: "instant", boite: "acier", bracelet: "cuir-marron", taille: 39, plus: [] }],
-  ["femme", { modele: "seance", boite: "acier", bracelet: "pellicule", taille: 39, plus: [] }],
-  ["nuit", { modele: "noir", boite: "noir", bracelet: "cuir-noir", taille: 39, plus: [] }],
+  ["chemise", { modele: "instant", boite: "acier", bracelet: "cuir-marron", taille: 39, plus: [] }],
+  ["costume", { modele: "noir", boite: "noir", bracelet: "pellicule", taille: 39, plus: [] }],
+  ["soie", { modele: "seance", boite: "acier", bracelet: "cuir-blanc", taille: 39, plus: [] }],
 ];
 
 /** Les trois montres portées, en couleurs. */
@@ -61,7 +61,7 @@ export function Portees() {
       {portees.map(([poignet, c], i) => (
         <li key={poignet}>
           <Link href={`/montres/${parId(c.modele).slug}`}>
-            <span className="cadre"><Image src={portee(poignet, c)} alt={`${nommer(c)} au poignet, ${habit(c)}`} fill sizes={i ? "(max-width: 760px) 100vw, 32vw" : "(max-width: 760px) 100vw, 40vw"} quality={82} /></span>
+            <span className="cadre"><Image src={large(poignet, c)} alt={`${nommer(c)} au poignet, ${habit(c)}`} fill sizes={i ? "(max-width: 760px) 100vw, 32vw" : "(max-width: 760px) 100vw, 40vw"} /></span>
             <p><strong>{nommer(c)}</strong><span>{habit(c).replace("boîte", "Boîte")}, {euros(prixMontre(c))}</span></p>
           </Link>
         </li>

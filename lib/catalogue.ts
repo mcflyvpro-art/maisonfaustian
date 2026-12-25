@@ -12,6 +12,9 @@ export const boites: Record<Boite, { nom: string; prix: number }> = {
   noir: { nom: "Acier noir", prix: 80 },
 };
 
+/** La boucle des bracelets en cuir, dans la couleur de la boîte. */
+export const boucles: Record<Boite, string> = { acier: "Argentée", noir: "Noire" };
+
 /** `prix` : en plus du prix de la montre ; `avec` : un de plus, pris avec une montre ; `seul` : acheté à part. */
 export const bracelets: Record<Bracelet, { nom: string; prix: number; avec: number; seul: number; texte: string; matiere: string }> = {
   pellicule: {
@@ -28,7 +31,7 @@ export const bracelets: Record<Bracelet, { nom: string; prix: number; avec: numb
     avec: 70,
     seul: 110,
     texte: "Un veau à grain fin, bombé au milieu, mince au bord. Il va avec tout, et il se patine peu.",
-    matiere: "Veau pleine fleur, doublure en veau, boucle en acier 316L",
+    matiere: "Cuir de veau pleine fleur, doublé de veau naturel",
   },
   "cuir-marron": {
     nom: "Cuir marron",
@@ -36,7 +39,7 @@ export const bracelets: Record<Bracelet, { nom: string; prix: number; avec: numb
     avec: 70,
     seul: 110,
     texte: "Le plus chaud des trois. La couleur fonce aux plis et aux bords avec les années, et le fil clair se voit davantage.",
-    matiere: "Veau pleine fleur, doublure en veau, boucle en acier 316L",
+    matiere: "Cuir de veau pleine fleur, doublé de veau naturel",
   },
   "cuir-blanc": {
     nom: "Cuir blanc",
@@ -44,7 +47,7 @@ export const bracelets: Record<Bracelet, { nom: string; prix: number; avec: numb
     avec: 70,
     seul: 110,
     texte: "Pour l’été, sur une peau bronzée. Le grain est plus lisse, il se nettoie avec un chiffon humide.",
-    matiere: "Veau pleine fleur, doublure en veau, boucle en acier 316L",
+    matiere: "Cuir de veau pleine fleur, doublé de veau naturel",
   },
 };
 export const BRACELETS = Object.keys(bracelets) as Bracelet[];
@@ -67,7 +70,7 @@ export const pieces: Record<Piece, { nom: string; de: string; prix: Partial<Reco
     nom: "Couronne",
     de: "La couronne",
     prix: { acier: 60, noir: 60, titane: 90 },
-    texte: "Vingt-quatre cannelures et notre signe en relief. En titane, elle est plus grise et plus mate que l’acier. En acier noir, elle se détache sur une boîte claire.",
+    texte: "Vingt-quatre cannelures, et notre signe en acier poli sur un fond noir. En titane, elle est plus grise et plus mate que l’acier. En acier noir, elle se détache sur une boîte claire.",
     detail: "Pour L’Instant, Le Noir et La Séance. Elle est vissée sur la tige du mouvement : nous la posons à l’atelier et nous contrôlons l’étanchéité. La pose est comprise.",
   },
   boucle: {
@@ -103,6 +106,8 @@ export type Modele = {
   /** l'idée, en paragraphes courts */
   recit: string[];
   portrait: { src: string; alt: string };
+  /** la montre en l'air, sur fond transparent */
+  envol: { src: string; alt: string; texte: string };
   /** ce que l'on fait avec le mécanisme, sous les yeux du visiteur */
   jeu: { titre: string; textes: string[] };
   panorama: { src: string; mobile?: string; alt: string; texte: string };
@@ -128,6 +133,7 @@ export const modeles: Modele[] = [
       "Faust promet son âme au diable le jour où il dira à l’instant qui passe : « Arrête-toi, tu es si beau. » Dans cette montre, l’instant s’arrête pour de bon, quarante-cinq secondes par minute.",
     ],
     portrait: { src: "/images/3/instant-croix.webp", alt: "La croix de Malte de L’Instant, son doigt et le petit écran blanc, vus de près" },
+    envol: { src: "/images/3/envol-instant.webp", alt: "L’Instant suspendue, son bracelet en cuir marron ouvert", texte: "Dehors, un veau marron. Dedans, un veau clair, et la même couture qui traverse les deux." },
     jeu: {
       titre: "Passez de la montre au film",
       textes: [
@@ -158,6 +164,7 @@ export const modeles: Modele[] = [
       "Le bord blanc du disque donne les secondes. Les heures sont autour, sur un anneau, et les deux aiguilles passent au-dessus de tout.",
     ],
     portrait: { src: "/images/3/noir-macro.webp", alt: "Le Noir de près, le rouage d’un côté, l’obturateur de l’autre" },
+    envol: { src: "/images/3/envol-noir.webp", alt: "Le Noir suspendu dans le faisceau d’un projecteur", texte: "Le faisceau d’un projecteur, et rien d’autre autour." },
     jeu: {
       titre: "Faites tourner la nuit",
       textes: [
@@ -165,10 +172,10 @@ export const modeles: Modele[] = [
         "À quelques tours par seconde, le noir et le clair se mélangent, et l’on se met à voir à travers.",
       ],
     },
-    panorama: { src: "/images/3/noir-ecran.webp", mobile: "/images/3/noir-ecran-tel.webp", alt: "Le Noir devant un écran de cinéma allumé", texte: "La salle est vide, l’écran est allumé. La séance n’a pas commencé." },
+    panorama: { src: "/images/3/noir-ouvert.webp", mobile: "/images/3/noir-ouvert-tel.webp", alt: "Le Noir couché sur le flanc, le bracelet en acier noir grand ouvert", texte: "La boucle est un papillon. Deux lames se déplient, et la main passe sans que le bracelet se sépare." },
     details: [
       { titre: "Le bord blanc", texte: "Un trait fin sur l’arête du disque. C’est la trotteuse de la montre, et on la lit d’un bout à l’autre du poignet.", src: "/images/3/noir-rouage.webp", alt: "L’arête de l’obturateur et l’aiguille des heures du Noir" },
-      { titre: "La couronne", texte: "Vingt-quatre cannelures et notre signe en relief. Elle est noircie comme le reste, et elle existe aussi en acier clair et en titane.", src: "/images/3/couronne.webp", alt: "La couronne noire et le signe de la maison en relief" },
+      { titre: "La couronne", texte: "Vingt-quatre cannelures, et notre signe en acier poli au milieu. Elle est noircie comme le reste, et elle existe aussi en acier clair et en titane.", src: "/images/3/couronne.webp", alt: "La couronne noire et le signe de la maison en relief" },
     ],
     fiche: { cadran: "Rouage ouvert, obturateur laqué, tour d’heures noir", aiguilles: "Heures et minutes au centre, secondes à l’obturateur", mouvement: "Automatique, ponts ajourés en faisceau", reserve: "42 heures", etat: "Dessin et modèle 3D terminés, prototype à venir" },
   },
@@ -187,6 +194,7 @@ export const modeles: Modele[] = [
       "En cabine, on appelle ces bobines la débitrice et la réceptrice. L’une donne, l’autre reçoit. Quand celle du bas est pleine, il faut remonter la montre, ou changer de film.",
     ],
     portrait: { src: "/images/3/seance-cuir.webp", alt: "La Séance debout, sur son bracelet en cuir noir" },
+    envol: { src: "/images/3/envol-seance.webp", alt: "La Séance suspendue, son bracelet en acier ouvert", texte: "Un maillon par image. Vingt-quatre maillons, une seconde de film." },
     jeu: {
       titre: "Déroulez la séance",
       textes: [
@@ -197,6 +205,7 @@ export const modeles: Modele[] = [
     panorama: { src: "/images/3/seance-macro.webp", mobile: "/images/3/seance-macro.webp", alt: "Les deux bobines de La Séance, vues de près", texte: "En haut, ce qui reste. En bas, ce qui est passé." },
     details: [
       { titre: "La fenêtre", texte: "Le ruban y passe droit, tenu par deux galets. Dans un projecteur, cet endroit s’appelle le couloir.", src: "/images/3/seance-ruban.webp", alt: "La petite fenêtre où passe le ruban, entre deux galets" },
+      { titre: "La boucle", texte: "En acier, le bracelet s’ouvre comme un papillon. Deux lames se déplient, la main passe, et tout se referme d’une pression.", src: "/images/3/acier-ouvert.webp", tel: "4 / 5", alt: "La Séance couchée sur le flanc, le bracelet en acier ouvert sur sa boucle papillon" },
       { titre: "La couture", texte: "Un point par perforation du film, tous les 2,7 millimètres. Le cuir est bombé au milieu, et sa tranche est peinte puis lissée.", src: "/images/3/cuirs.webp", alt: "Les trois bracelets en cuir, noir, marron et blanc" },
     ],
     fiche: { cadran: "Deux bobines ajourées, tour d’heures opalin", aiguilles: "Heures, minutes et trotteuse au centre", mouvement: "Automatique, ressort en ruban entre deux bobines", reserve: "48 heures", etat: "Dessin et modèle 3D terminés, étude du ressort en cours" },

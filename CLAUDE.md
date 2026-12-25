@@ -5,10 +5,13 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - Site en français. Monochrome, mais jamais froid : blanc cassé, gris pierre, noir chaud. Les couleurs viennent seulement des matières : le rubis et le spiral bleui du mécanisme, le cuir marron, la peau sur les photos portées, qui restent en couleurs.
 - Une seule couleur d’interface, le rubis (`--rubis`) : ce qui s’achète et ce qui est choisi. Rien d’autre.
 - Trois montres, trois noms. Une couleur ou un bracelet ne reçoit jamais de nom à lui : on dit « Le Noir, acier noir, cuir marron ».
-- Bracelets : acier, cuir noir, cuir marron, cuir blanc. Le cuir est un veau bombé et cousu, un point par perforation du film. Pas de cuir gris, pas de cuir percé.
+- Bracelets : acier, cuir noir, cuir marron, cuir blanc. Le cuir est un veau bombé et cousu, un point par perforation du film. Pas de cuir gris, pas de cuir percé. L’intérieur est un veau naturel, jamais un aplat : grain, pores, teinte qui varie, couture visible.
+- Sur la couronne, le signe est au milieu, en acier poli sur un fond noir, que la couronne soit en acier, en acier noir ou en titane.
+- Un bracelet en cuir ne s’appelle jamais « acier » : sa boucle est « argentée » ou « noire ».
 - Au dos, une seule gravure : le nom de la maison. Pas de citation, pas de gravure personnelle.
 - Textes courts et concrets. Pas de tiret long, pas de surtitre, pas de sous-titre décoratif, pas de slogan.
 - Varier les mises en scène. Le pan qui monte par-dessus le précédent (`forme="colle"` puis `forme="vague"`) est réservé à deux endroits : l'ouverture de l'accueil et celle de « La maison ». Partout ailleurs, `<Pan>` défile normalement. Deux parties voisines ne doivent pas avoir la même composition.
+- Fiche produit : pas de suite « photo, texte, photo ». Les images s’effacent dans la page là où le texte commence (`app/fiche.css`), les textes mordent sur les photos, et aucune ligne ne sépare deux parties.
 - Pas de page vide : chaque page a de vrais textes utiles, au moins une image à elle, et une suite logique vers une autre page.
 - Lumière de studio en haut à gauche. Arrondi de la maison en haut des images (`forme="voute"`), cercles pour les finitions et les duos.
 - Les effets restent continus au pixel près : on ne pose que des `transform` et des `opacity` pendant le défilement.
@@ -22,7 +25,7 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - La croix de Malte est la pièce de cinéma, jamais le logo : c’est l’emblème déposé de Vacheron Constantin.
 - Le signe se prend dans `components/Signe.tsx`, jamais redessiné. Sur le cadran, le nom seul.
 - Une image sert à un seul endroit, sauf les photos de produit. Quatre sortes d’images : les rendus de studio sur pierre claire ou sur nuit brune, les photos portées en couleurs, les photos du Sud, du cinéma et de l’atelier en noir et blanc réchauffé, les dessins au crayon.
-- La montre au poignet (`outils/porte/`) : quatre photos de poignets, une image par version. Ne changer ni le cadrage ni la lumière d’une version sans refaire les autres.
+- La montre au poignet (`outils/porte/`) : trois photos de poignets, dans leurs vraies couleurs, assez larges pour voir la personne. Une image par version. Ne changer ni le cadrage ni la lumière d’une version sans refaire les autres.
 - Sur téléphone, une image est toujours centrée : soit d’un bord à l’autre, soit dans les marges du texte.
 - Les articles du journal ne citent que des faits vérifiés, y compris ceux que le site écrit seul (`lib/journal-auto.ts`). Rien d'inventé sur Charles et Samuel.
 - Ne jamais inventer d'avis client, de certification, de partenaire réel ou de « fabriqué en France ».

@@ -3,7 +3,7 @@ import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys, os; ARG=sys.argv[1:]; sys.argv=['photos','1','32']; sys.path.insert(0,LAB+'montres')
 from photos import *; import cuirs, numpy as np, time
 from scipy.ndimage import gaussian_filter1d as gf
-ICI=LAB+'porte/'; DIST=900
+ICI=LAB+'porte-gris/'; DIST=900
 def pose(h3,h12,z):
     """axes de la montre vus de l'appareil : 3 h, 12 h (dans l'image, y vers le bas) et l'inclinaison du verre"""
     z=np.array([*z,1.]); z/=np.linalg.norm(z); b=np.array([h12[0],-h12[1],0.]); b-=b@z*z; b/=np.linalg.norm(b); a=np.cross(b,z)
@@ -62,7 +62,7 @@ def appareil(w,ech,spp):
     s=bpy.context.scene; l,h,r,b=w['fen']; mm=w['mm']; W_,H_=round((r-l)*mm*ech),round((h-b)*mm*ech); c=bpy.data.cameras.new('c'); oc=lien(bpy.data.objects.new('c',c)); oc.location=(0,0,DIST)
     c.sensor_width=360; c.sensor_fit='HORIZONTAL'; c.lens=360*DIST/(r-l); c.shift_x=(l+r)/2/(r-l); c.shift_y=(h+b)/2/(r-l); c.clip_start=10; c.clip_end=5000; s.camera=oc
     c.dof.use_dof=True; c.dof.focus_distance=DIST-2; c.dof.aperture_fstop=c.lens*1e-3/(2*3.4)
-    s.render.engine='CYCLES'; y=s.cycles; y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=.04; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=8; y.glossy_bounces=6; y.transparent_max_bounces=12; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6
+    s.render.engine='CYCLES'; y=s.cycles; y.samples=spp; y.use_adaptive_sampling=True; y.adaptive_threshold=.055; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=8; y.glossy_bounces=6; y.transparent_max_bounces=12; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=6
     s.render.resolution_x=W_; s.render.resolution_y=H_; s.render.resolution_percentage=100; s.render.film_transparent=True; s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_mode='RGBA'; s.render.image_settings.color_depth='16'; s.view_settings.view_transform='Raw'; return oc,W_,H_
 def prendre(f,W_,H_):
     s=bpy.context.scene; os.makedirs(os.path.dirname(f),exist_ok=True); s.render.filepath=f+'.exr'; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(f+'.exr'); a=np.empty(W_*H_*4,np.float32); im.pixels.foreach_get(a); np.save(f+'.npy',a.reshape(H_,W_,4)[::-1].astype(np.float16)); bpy.data.images.remove(im); os.remove(f+'.exr')

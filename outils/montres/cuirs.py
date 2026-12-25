@@ -1,7 +1,7 @@
 """Le bracelet en cuir : veau pleine fleur bombé, couture sellier, tranche peinte. Un point de couture par perforation du film."""
 from geo import *; import matieres, scene
 TONS={'noir':((.0125,.0115,.0110),(.075,.071,.067),(.006,.0055,.005)),
-      'marron':((.135,.050,.0185),(.55,.38,.23),(.026,.0105,.0050)),
+      'marron':((.150,.052,.0165),(.55,.38,.23),(.026,.0105,.0050)),
       'blanc':((.80,.765,.70),(.86,.83,.77),(.46,.43,.385))}     # cuir, fil, tranche
 def matiere(ton):
     c,f,t=TONS[ton]; m=mat('cuir'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes.new; L=nt.links.new
@@ -29,7 +29,27 @@ def matiere(ton):
     def uni(nom,c,r): m,nt,b=matieres.base(nom,.5,0,r); b.inputs['Base Color'].default_value=(*c,1); return b
     # les passants : le même cuir, plus fin, le grain pris sur la pièce elle-même
     q=uni('cuir_passant',[x*(.86 if ton!='blanc' else .96) for x in c],.52); q.inputs['Coat Weight'].default_value=.12; n2=mat('cuir_passant').node_tree; tc=n2.nodes.new('ShaderNodeTexCoord'); vo=n2.nodes.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=2.6; n2.links.new(tc.outputs['Object'],vo.inputs['Vector']); mr2=n2.nodes.new('ShaderNodeMapRange'); mr2.inputs['From Max'].default_value=.3; n2.links.new(vo.outputs[0],mr2.inputs[0]); bu=n2.nodes.new('ShaderNodeBump'); bu.inputs['Distance'].default_value=.05 if ton!='blanc' else .025; n2.links.new(mr2.outputs[0],bu.inputs['Height']); n2.links.new(bu.outputs[0],q.inputs['Normal'])
-    uni('cuir_tranche',t,.38).inputs['Coat Weight'].default_value=.3; uni('cuir_fil',f,.62); uni('cuir_trou',[x*.25 for x in t],.8); uni('cuir_doublure',(.16,.10,.06) if ton=='marron' else ((.05,.047,.045) if ton=='noir' else (.60,.56,.49)),.7)
+    uni('cuir_tranche',t,.38).inputs['Coat Weight'].default_value=.3; uni('cuir_fil',f,.62); uni('cuir_trou',[x*.25 for x in t],.8)
+    doublure(ton)
+DOUBLURES={'marron':(.285,.158,.082),'noir':(.088,.064,.050),'blanc':(.560,.440,.320)}      # l'intérieur : un veau naturel, plus clair que le dessus
+def doublure(ton):
+    """l'intérieur du bracelet : pores, grain fin, plis en travers, teinte qui varie comme une vraie peau"""
+    c=np.array(DOUBLURES[ton]); m=mat('cuir_doublure'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes.new; L=nt.links.new
+    o=N('ShaderNodeOutputMaterial'); b=N('ShaderNodeBsdfPrincipled'); L(b.outputs[0],o.inputs[0]); uv=N('ShaderNodeUVMap'); uv.uv_map='mm'
+    def etire(x,y): p=N('ShaderNodeMapping'); p.inputs['Scale'].default_value=(x,y,1); L(uv.outputs[0],p.inputs[0]); return p
+    def bruit(src,ech,det,rug=.55,dist=0.): n=N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=ech; n.inputs['Detail'].default_value=det; n.inputs['Roughness'].default_value=rug; n.inputs['Distortion'].default_value=dist; L(src.outputs[0],n.inputs['Vector']); return n
+    def borne(h,a,z,x=0.,y=1.): r=N('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; r.inputs['From Min'].default_value=a; r.inputs['From Max'].default_value=z; r.inputs['To Min'].default_value=x; r.inputs['To Max'].default_value=y; L(h,r.inputs[0]); return r
+    e=etire(1,1); nuage=bruit(e,.11,5,.6,.8); tache=bruit(e,.55,4,.6); fin=bruit(e,9,5,.7); plis=bruit(etire(.42,1.0),.42,3,.5,.5)
+    v=N('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=1.75; L(e.outputs[0],v.inputs['Vector']); grain=borne(v.outputs[0],0,.22)
+    p=N('ShaderNodeTexVoronoi'); p.inputs['Scale'].default_value=1.25; L(e.outputs[0],p.inputs['Vector']); pores=borne(p.outputs['Distance'],.05,.17)
+    pli=borne(plis.outputs[0],.36,.50)
+    def bosse(h,d,am=None): q=N('ShaderNodeBump'); q.inputs['Distance'].default_value=d; L(h,q.inputs['Height']); (L(am.outputs[0],q.inputs['Normal']) if am else None); return q
+    n=bosse(plis.outputs[0],.34); n=bosse(pli.outputs[0],.012,n); n=bosse(grain.outputs[0],.060,n); n=bosse(pores.outputs[0],.060,n); n=bosse(fin.outputs[0],.030,n); L(n.outputs[0],b.inputs['Normal'])
+    def mel(t,a,z,f): q=N('ShaderNodeMix'); q.data_type='RGBA'; q.blend_type=t; [ (setattr(q.inputs[k],'default_value',(*w,1)) if isinstance(w,(tuple,list,np.ndarray)) else L(w,q.inputs[k])) for k,w in (('A',a),('B',z))]; (L(f,q.inputs['Factor']) if hasattr(f,'node') else setattr(q.inputs['Factor'],'default_value',f)); return q.outputs['Result']
+    w_=.45 if ton=='blanc' else 1.; k=mel('MIX',c*(1-w_*np.array([.40,.46,.52])),c*(1+w_*np.array([.30,.26,.20])),borne(nuage.outputs[0],.30,.70).outputs[0]); k=mel('OVERLAY',k,tache.outputs[0],.30); k=mel('MULTIPLY',k,pli.outputs[0],.05); k=mel('MULTIPLY',k,grain.outputs[0],.26*w_); k=mel('MULTIPLY',k,pores.outputs[0],.22*w_)
+    # le bord, plus sombre et lustré par la tranche
+    s_=N('ShaderNodeSeparateXYZ'); L(uv.outputs[0],s_.inputs[0]); ab=N('ShaderNodeMath'); ab.operation='ABSOLUTE'; L(s_.outputs[0],ab.inputs[0]); k=mel('MIX',k,c*.42,borne(ab.outputs[0],6.2,10.4,0,.75).outputs[0]); L(k,b.inputs['Base Color'])
+    ro=borne(nuage.outputs[0],.3,.7,.46,.68); L(ro.outputs[0],b.inputs['Roughness']); b.inputs['Specular IOR Level'].default_value=.42; b.inputs['Coat Weight'].default_value=.06; b.inputs['Coat Roughness'].default_value=.35
 def largeur(d,lg): return 20.-(4.0*min(1,max(0,d)/62))
 def epaisseur(d): e=lambda a,b,t:a+(b-a)*(3*t*t-2*t**3); return e(2.7,3.75,min(1,max(0,d)/9)) if d<9 else e(3.75,2.35,min(1,(d-9)/44))
 def brin(p,LL,s,lg,dr=0,pointe=False,pas=.45,leve=None,fil=True,pos=None):
@@ -80,6 +100,8 @@ def brin(p,LL,s,lg,dr=0,pointe=False,pas=.45,leve=None,fil=True,pos=None):
                 x=c*(w-2.05); u=abs(x)/w; e=epaisseur(d); h=1.72+(e-1.72)*(1-u**2.3)-.24+(leve(d) if leve else 0); q=(a.x+nr.x*h,a.y+nr.y*h)
                 M=Matrix(((s,0,0,x*s),(0,s*t.x,s*nr.x,s*q[0]),(0,t.y,nr.y,q[1]),(0,0,0,1)))@Matrix.Rotation(radians(9)*c*(-1),4,'Z')
                 o=lien(bpy.data.objects.new('point',pt)); o.matrix_world=M; out.append(o)
+                q0=(a.x-nr.x*.02,a.y-nr.y*.02); M2=Matrix(((s,0,0,x*s),(0,s*t.x,s*nr.x,s*q0[0]),(0,t.y,nr.y,q0[1]),(0,0,0,1)))@Matrix.Rotation(pi,4,'Y')@Matrix.Rotation(radians(9)*c,4,'Z')
+                if not leve or leve(d)<.01: o=lien(bpy.data.objects.new('point',pt)); o.matrix_world=M2; out.append(o)
                 for z in (1,-1): o=lien(bpy.data.objects.new('trou',tr)); o.matrix_world=M@Matrix.Translation((0,z*1.12,-.005)); out.append(o)
     return out
 def boucle(p,LL,d,parent,s=1,pos=None):

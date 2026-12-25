@@ -123,9 +123,9 @@ def bobine(nom, c, plein):
     r0 = 1.75; R = RB-.45; r = sqrt(r0*r0+plein*(R*R-r0*r0)); tours = (r-r0)/.135
     b = [plaque('bas', cercle(RB, q=60).difference(cercle(.5)), .0, .2, 'acier_satin', None, .06, 'acier_poli', 1, pas=1.2), tour('noyau', [(r0, 1.5), (r0, .2)], 'acier_poli', seg=60)]
     rub = spirale(r0+.04, r, tours, .3, 1.4, .07, 'ruban', 72, phase=pi/2-2*pi*tours)
-    h = [plaque('flasque', flasque(), 1.55, 1.8, 'acier_satin', None, .09, 'acier_poli', 2, pas=1.0), plaque('coeur', couronne(1.55, .45), 1.78, 2.0, 'acier_poli', None, .1)]
+    h = [plaque('flasque', flasque(), 1.55, 1.8, 'acier_satin', None, .09, 'acier_poli', 2, pas=1.0)]
     # le moyeu et ses vis ne tournent pas : la bobine tourne autour
-    h.pop(); m = [plaque('coeur', couronne(1.5, .45), 1.82, 2.04, 'acier_poli', None, .1)] + rubis(0, 0, 2.06, .42)
+    m = [plaque('coeur', couronne(1.5, .45), 1.82, 2.04, 'acier_poli', None, .1)] + rubis(0, 0, 2.06, .42)
     for k in range(3): m += vis(*pol(1.02, 2*pi*k/3+.5), 2.04, .24, fente=25+50*k)
     ax = joindre(nom+'_axe', m); ax.location = (*c, 0); AXES[nom+'_axe'] = ax
     j = joindre(nom, b+h); j.location = (*c, 0); q = joindre(nom+'_ruban', [rub]); q.location = (*c, 0); return j, q, r

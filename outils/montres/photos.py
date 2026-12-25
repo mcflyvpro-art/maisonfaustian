@@ -70,6 +70,16 @@ def noir_ecran():
     emission('ecran',.95); e=plaque('ecran',rr(300,300/1.37,16),0,1,'ecran',None,.1); e.rotation_euler=(pi/2,0,0); e.location=(46,330,112)
     cam((-60,-360,64),(6,0,44),70,4.5,(-24,-14,36)); P('noir-ecran',2200,1050)
 @scene_
+def instant_fenetre_tel():
+    o=montre('instant',brac='plat',h=10,m=9,s=33); groupe(o,(0,0,8.4),(0,0,-24)); sol(.42,.75,0,0,.35,.35); lampe([(150,46,26,30,20,1.3),(-20,30,16,40,16,.8)],.10)
+    g=contre_jour(); d=Vector((.62,-.34,-.70)).normalized(); g.location=Vector((8,2,5))-d*420; g.rotation_euler=((-d).to_track_quat('Z','Y') @ Matrix.Rotation(radians(28),3,'Z').to_quaternion()).to_euler(); W.sun(d,5.2,.35)
+    cam((-52,-150,186),(0,1,4),58,2.0,(0,-10,10)); P('instant-fenetre-tel',1200,1700)
+@scene_
+def noir_ecran_tel():
+    o=montre('noir','noir',h=10,m=9,s=38); groupe(o,(-4,0,ZD),(90,0,16)); sol(.02,.16,0); lampe([(-70,30,7,50,8,1.9),(150,40,8,40,10,1.1)],.012)
+    emission('ecran',.95); e=plaque('ecran',rr(188,188/1.37,11),0,1,'ecran',None,.1); e.rotation_euler=(pi/2,0,0); e.location=(38,330,126)
+    cam((-40,-330,66),(-2,0,55),76,4.0,(0,-14,36)); P('noir-ecran-tel',1200,1700)
+@scene_
 def noir_macro():
     o=montre('noir','noir',h=10,m=9,s=33); groupe(o); sol(.01,.3,-60); lampe([(140,44,16,44,14,2.7),(-36,30,7,50,9,2.3),(60,16,46,6,8,.6)],.03); W.sun((.55,-.35,-.8),2.4,1.0)
     cam((-44,-58,44),(-3.6,-.6,1),88,1.5,(-3,-1,2)); P('noir-macro',1600,2000)
@@ -104,6 +114,24 @@ def trio():
         MAT.clear()
     sol(.16,.32,0); lampe([(200,36,24,34,16,2.3),(-70,26,8,52,10,2.0),(20,26,10,46,12,1.6)],.10); W.sun((.45,.6,-.62),1.8,1.6)
     cam((0,-520,84),(1,6,29),106,4.0,(0,-10,36)); P('trio',2200,1100)
+@scene_
+def trio_tel():
+    geo.reset(); tout=[]
+    for n,b,x,y,h,r in (('instant','acier',2,-34,0,4),('noir','noir',-25,30,44,10),('seance','acier',29,44,56,-10)):
+        for m in list(MAT.values()): m.name=m.name+'_'+n if '_' not in m.name[-8:] else m.name
+        MAT.clear(); o=FACES[n](); o['boite']=geo.boite(); o['lunette']=lunette(); o['couronne']=couronne_remontoir(); o['verre']=geo.verre(); o['fond']=fond(); o['bracelet']=bracelet('porte')
+        o['heure'].rotation_euler.z=-2*pi*(10+9/60)/12; o['minute'].rotation_euler.z=-2*pi*9/60
+        if 'seconde' in o: o['seconde'].rotation_euler.z=-2*pi*33/60
+        if 'obturateur' in o: o['obturateur'].rotation_euler.z=-2*pi*33/60
+        if 'doigt' in o: o['doigt'].rotation_euler.z=-(radians(135)+2*pi*33/60)
+        matieres.regler(b); groupe(o,(x,y,ZD+h),(90,0,r)); MAT.update({k:v for k,v in MAT.items()})
+        for k,v in list(MAT.items()): v.name=k+'·'+n
+        MAT.clear()
+    for x,y,h in ((-25,30,44),(29,44,56)):
+        q=tour('socle',[(0,h),(27.0,h),(27.6,h-.25),(27.85,h-.85),(27.85,0)],'socle',seg=200,lisse=30); q.location=(x,y,0)
+    matieres.base('socle',.20,0,.42)
+    sol(.16,.32,0); lampe([(205,38,24,34,16,2.4),(-70,26,8,52,10,2.0),(20,26,10,46,12,1.6)],.11); W.sun((.45,.6,-.62),1.8,1.6)
+    cam((14,-466,172),(1.5,0,54.5),106,ouv=2.2,net=(0,-40,30)); P('trio-tel',1200,1500)
 @scene_
 def masse():
     o=montre('instant',brac=None); r=groupe(o,(0,0,0),(180,0,0)); sol(.01,.3,-60); o['rotor'].rotation_euler.z=radians(40); lampe([(140,46,20,40,16,2.4),(-30,34,8,50,10,2.3),(75,18,46,7,8,.8)],.05); W.sun((.55,-.35,-.8),2.0,1.2)
@@ -194,7 +222,7 @@ def bobine_mobile(): bobine_(True)
 def affiche_instant():
     o=montre('instant',brac=None,h=10,m=9,s=57.2,avec_verre=False); o['croix'].rotation_euler.z=radians(14)
     for k in list(o):
-        if k not in('croix','doigt','renvoi'): bpy.data.objects.remove(o.pop(k))
+        if k not in('croix','doigt','renvoi','croix_axe','doigt_axe'): bpy.data.objects.remove(o.pop(k))
     groupe(o); lampe([(120,34,12,46,12,3.0),(-40,30,8,52,8,2.6),(70,12,50,6,6,1.0),(250,30,6,40,8,1.2)],.004); W.world; W.sun((.5,-.5,-.7),1.2,1.0); emission('noirfond',0.0); maille('f',[(-900,-900,-90),(900,-900,-90),(900,900,-90),(-900,900,-90)],[(0,1,2,3)],'noirfond',None,None)
     cam((-7,-46,86),(-.6,-9.6,0),158); P('affiche-instant',1200,1800)
 @scene_
@@ -205,7 +233,7 @@ def affiche_noir():
 def affiche_seance():
     o=montre('seance',brac=None,avec_verre=False)
     for k in list(o):
-        if k not in('bobine1','bobine2','ruban','ruban1','ruban2','fenetre'): bpy.data.objects.remove(o.pop(k))
+        if k not in('bobine1','bobine2','bobine1_axe','bobine2_axe','ruban','ruban1','ruban2','fenetre'): bpy.data.objects.remove(o.pop(k))
     groupe(o); sol(.80,.8,-.4); lampe([(150,46,26,34,18,1.6),(-30,34,12,50,12,1.4)],.45); W.sun((.6,-.35,-.62),3.0,1.0)
     c=cam((1.2,3,300),(1.2,3.001,0),312); c.rotation_euler=(0,0,0); c.location=(1.2,-3.0,300); P('affiche-seance',1200,1800)
 if __name__=='__main__':

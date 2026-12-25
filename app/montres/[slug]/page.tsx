@@ -27,7 +27,7 @@ export default async function Page({ params }: Props) {
 
   const panorama = (
     <Pan key="panorama" className="panorama">
-      <Vue src={m.panorama.src} mobile={m.panorama.mobile} alt={m.panorama.alt} ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" glisse position={m.id === "instant" ? "56% 50%" : m.id === "noir" ? "32% 50%" : "50% 40%"} />
+      <Vue src={m.panorama.src} mobile={m.panorama.mobile} alt={m.panorama.alt} ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" glisse position={m.id === "seance" ? "50% 40%" : undefined} />
       <p className="panorama-texte">{m.panorama.texte}</p>
     </Pan>
   );
@@ -36,7 +36,7 @@ export default async function Page({ params }: Props) {
       <ul className="details" data-rang={rang} data-nombre={m.details.length}>
         {m.details.map((d, i) => (
           <li key={d.titre}>
-            <Vue src={d.src} alt={d.alt} ratio={i === 0 ? "1" : "4 / 3"} sizes={i === 0 ? "(max-width: 760px) 100vw, 55vw" : "(max-width: 760px) 100vw, 40vw"} />
+            <Vue src={d.src} alt={d.alt} ratio={i === 0 ? "1" : "4 / 3"} ratioMobile={d.tel} sizes={i === 0 ? "(max-width: 760px) 100vw, 55vw" : "(max-width: 760px) 100vw, 40vw"} />
             <h3>{d.titre}</h3>
             <p>{d.texte}</p>
           </li>
@@ -67,7 +67,7 @@ export default async function Page({ params }: Props) {
       <Pan className="pan-pieces">
         <div className="tete">
           <h2 className="titre">Pièce par pièce</h2>
-          <p>La montre s’ouvre devant vous. Touchez ce qui vous intrigue.</p>
+          <p>La montre s’ouvre devant vous, du verre jusqu’au fond.</p>
         </div>
         <Pieces modele={m} />
       </Pan>

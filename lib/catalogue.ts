@@ -17,7 +17,7 @@ export const bracelets: Record<Bracelet, { nom: string; court: string; prix: num
     court: "Pellicule",
     prix: 180,
     seul: 290,
-    texte: "Un maillon par image, deux perforations de chaque côté. C’est le dessin exact du film 35 mm, ramené à 20 mm de large.",
+    texte: "Un maillon par image, deux perforations de chaque côté. C’est le dessin exact du film 35 mm, ramené à 20 mm de large.",
     matiere: "Acier 316L satiné, cadres polis, fermoir papillon",
   },
   "cuir-noir": {
@@ -49,9 +49,9 @@ export const BRACELETS = Object.keys(bracelets) as Bracelet[];
 
 /** Cotes en millimètres. `longueur` : d'un bout à l'autre de la partie rigide, à plat sur le poignet. */
 export const tailles: Record<Taille, { longueur: number; epaisseur: number; texte: string }> = {
-  37: { longueur: 41, epaisseur: 10.3, texte: "Poignets jusqu’à 16 cm" },
-  39: { longueur: 43.2, epaisseur: 10.8, texte: "Poignets de 15 à 18 cm" },
-  41: { longueur: 45.4, epaisseur: 11.3, texte: "Poignets de plus de 17 cm" },
+  37: { longueur: 41, epaisseur: 10.3, texte: "Poignets jusqu’à 16 cm" },
+  39: { longueur: 43.2, epaisseur: 10.8, texte: "Poignets de 15 à 18 cm" },
+  41: { longueur: 45.4, epaisseur: 11.3, texte: "Poignets de plus de 17 cm" },
 };
 export const TAILLES: Taille[] = [37, 39, 41];
 export const LARGEUR_BRACELET = 20;
@@ -76,7 +76,7 @@ export type Modele = {
   /** ce que l'on fait avec le mécanisme, sous les yeux du visiteur */
   jeu: { titre: string; textes: string[] };
   panorama: { src: string; mobile?: string; alt: string; texte: string };
-  details: { titre: string; texte: string; src: string; alt: string }[];
+  details: { titre: string; texte: string; src: string; /** proportions au téléphone, quand le cadre commun couperait l’image */ tel?: string; alt: string }[];
   fiche: { cadran: string; aiguilles: string; mouvement: string; reserve: string; etat: string };
 };
 
@@ -105,13 +105,13 @@ export const modeles: Modele[] = [
         "Regardez l’aiguille des minutes. Au début, elle saute. À la fin, elle glisse. Rien n’a changé dans le mécanisme, c’est votre œil qui fait le reste.",
       ],
     },
-    panorama: { src: "/images/instant-fenetre.webp", alt: "L’Instant posée au soleil, dans l’ombre d’une pellicule", texte: "Fin de matinée. Le soleil passe à travers une bande de film et dessine les images sur la table." },
+    panorama: { src: "/images/instant-fenetre.webp", mobile: "/images/instant-fenetre-tel.webp", alt: "L’Instant posée au soleil, dans l’ombre d’une pellicule", texte: "Fin de matinée. Le soleil passe à travers une bande de film et dessine les images sur la table." },
     details: [
-      { titre: "Le doigt", texte: "Il porte une goupille en rubis. Elle entre dans une fente de la croix, la pousse d’un quart de tour, et ressort sans bruit.", src: "/images/instant-doigt.webp", alt: "Le doigt de L’Instant au moment où il entre dans la croix" },
-      { titre: "La pellicule", texte: "Le bracelet reprend les proportions du film 35 mm. Deux perforations par image : le format dans lequel Sergio Leone a tourné ses westerns.", src: "/images/pellicule.webp", alt: "Le bracelet pellicule en acier, vu en enfilade" },
-      { titre: "La bobine", texte: "Au dos, la masse qui remonte la montre est une bobine. Trois ouvertures sur six sont pleines, et c’est leur poids qui la fait tourner.", src: "/images/masse.webp", alt: "Le dos de la montre et sa masse en forme de bobine" },
+      { titre: "Le doigt", texte: "Il porte une goupille en rubis. Elle entre dans une fente de la croix, la pousse d’un quart de tour, et ressort sans bruit.", src: "/images/instant-doigt.webp", tel: "4 / 3", alt: "Le doigt de L’Instant au moment où il entre dans la croix" },
+      { titre: "La pellicule", texte: "Le bracelet reprend les proportions du film 35 mm. Deux perforations par image : le format dans lequel Sergio Leone a tourné ses westerns.", src: "/images/pellicule.webp", tel: "4 / 5", alt: "Le bracelet pellicule en acier, vu en enfilade" },
+      { titre: "La bobine", texte: "Au dos, la masse qui remonte la montre est une bobine. Trois ouvertures sur six sont pleines, et c’est leur poids qui la fait tourner.", src: "/images/masse.webp", tel: "1", alt: "Le dos de la montre et sa masse en forme de bobine" },
     ],
-    fiche: { cadran: "Écran opalin de 14 mm, au-dessus du mécanisme", aiguilles: "Heures et minutes sautantes, secondes au doigt", mouvement: "Automatique, module à croix de Malte", reserve: "42 heures", etat: "Dessin et modèle 3D terminés, prototype à venir" },
+    fiche: { cadran: "Écran opalin de 14 mm, au-dessus du mécanisme", aiguilles: "Heures et minutes sautantes, secondes au doigt", mouvement: "Automatique, module à croix de Malte", reserve: "42 heures", etat: "Dessin et modèle 3D terminés, prototype à venir" },
   },
   {
     id: "noir",
@@ -135,12 +135,12 @@ export const modeles: Modele[] = [
         "À quelques tours par seconde, le noir et le clair se mélangent, et l’on se met à voir à travers.",
       ],
     },
-    panorama: { src: "/images/noir-ecran.webp", alt: "Le Noir devant un écran de cinéma allumé", texte: "La salle est vide, l’écran est allumé. La séance n’a pas commencé." },
+    panorama: { src: "/images/noir-ecran.webp", mobile: "/images/noir-ecran-tel.webp", alt: "Le Noir devant un écran de cinéma allumé", texte: "La salle est vide, l’écran est allumé. La séance n’a pas commencé." },
     details: [
       { titre: "Le bord blanc", texte: "Un trait fin sur l’arête du disque. C’est la trotteuse de la montre, et on la lit d’un bout à l’autre du poignet.", src: "/images/noir-rouage.webp", alt: "L’arête de l’obturateur et l’aiguille des heures du Noir" },
       { titre: "La couronne", texte: "Vingt-quatre cannelures et notre signe en relief. Elle est noircie comme le reste, dans la masse de la couche.", src: "/images/couronne.webp", alt: "La couronne noire et le signe de la maison en relief" },
     ],
-    fiche: { cadran: "Rouage ouvert, obturateur laqué, tour d’heures noir", aiguilles: "Heures et minutes au centre, secondes à l’obturateur", mouvement: "Automatique, ponts ajourés en faisceau", reserve: "42 heures", etat: "Dessin et modèle 3D terminés, prototype à venir" },
+    fiche: { cadran: "Rouage ouvert, obturateur laqué, tour d’heures noir", aiguilles: "Heures et minutes au centre, secondes à l’obturateur", mouvement: "Automatique, ponts ajourés en faisceau", reserve: "42 heures", etat: "Dessin et modèle 3D terminés, prototype à venir" },
   },
   {
     id: "seance",
@@ -169,7 +169,7 @@ export const modeles: Modele[] = [
       { titre: "La fenêtre", texte: "Le ruban y passe droit, tenu par deux galets. Dans un projecteur, cet endroit s’appelle le couloir.", src: "/images/seance-ruban.webp", alt: "La petite fenêtre où passe le ruban, entre deux galets" },
       { titre: "Le cuir perforé", texte: "Trois couleurs, percées aux dimensions du film. Les images y sont marquées en creux.", src: "/images/cuirs.webp", alt: "Les trois bracelets en cuir perforé, noir, gris et blanc" },
     ],
-    fiche: { cadran: "Deux bobines ajourées, tour d’heures opalin", aiguilles: "Heures, minutes et trotteuse au centre", mouvement: "Automatique, ressort en ruban entre deux bobines", reserve: "48 heures", etat: "Dessin et modèle 3D terminés, étude du ressort en cours" },
+    fiche: { cadran: "Deux bobines ajourées, tour d’heures opalin", aiguilles: "Heures, minutes et trotteuse au centre", mouvement: "Automatique, ressort en ruban entre deux bobines", reserve: "48 heures", etat: "Dessin et modèle 3D terminés, étude du ressort en cours" },
   },
 ];
 

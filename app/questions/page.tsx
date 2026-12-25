@@ -12,7 +12,7 @@ const groupes: [string, [string, string][]][] = [
     ["Peut-on les essayer ?", "Un salon d’essayage est prévu. En attendant, vous avez quatorze jours pour essayer la montre chez vous et la renvoyer."],
   ]],
   ["Porter", [
-    ["Faut-il remonter la montre ?", "Non, si vous la portez. Le mouvement se remonte avec vos gestes et garde au moins 42 heures d’avance."],
+    ["Faut-il remonter la montre ?", "Non, si vous la portez. Le mouvement se remonte avec vos gestes et garde au moins 42 heures d’avance."],
     ["Est-elle précise ?", "Un mouvement mécanique prend ou perd quelques secondes par jour. C’est normal, et cela se règle."],
     ["Peut-on nager avec ?", "Elle est prévue pour 50 mètres : la pluie, la vaisselle, une baignade calme. Pas la plongée. Sur un bracelet en cuir, évitez l’eau."],
     ["Pourquoi n’y a-t-il pas la date ?", "Il n’y avait plus de place, et nous avions mieux à montrer."],

@@ -34,8 +34,8 @@ def instant():
     o['renvoi'] = joindre('renvoi', [w, tour('ax', [(0, .1), (.3, .08), (.38, 0), (.38, -.6)], 'acier_poli', seg=24)]); o['renvoi'].location = (0, .3, 0)
     # la croix
     cx = croix_forme(); c = [plaque('croix', cx, .02, .72, 'acier_satin', None, .2, 'acier_poli', 2, pas=.8)]
-    c.append(plaque('coeur', couronne(1.75, .5), .7, .92, 'acier_poli', None, .1)); c += rubis(0, 0, .95, .46)
-    o['croix'] = joindre('croix', c); o['croix'].location = (*X, 0)
+    c.append(plaque('coeur', couronne(1.75, .5), .7, .92, 'acier_poli', None, .1))
+    o['croix'] = joindre('croix', c); o['croix'].location = (*X, 0); o['croix_axe'] = joindre('croix_axe', rubis(0, 0, .95, .46)); o['croix_axe'].location = (*X, 0)
     # le doigt : disque d'arrêt échancré, aiguille de seconde et goupille
     dis = cercle(SR, q=60).difference(cercle(A+.14, 0, C, q=60)); aj = Polygon()
     for k in range(3): aj = aj.union(secteur(1.95, SR-.8, radians(112+52*k-22), radians(112+52*k+22)).buffer(-.18).buffer(.18))
@@ -43,7 +43,7 @@ def instant():
     bras = Polygon([(-.95, 0), (-.34, A-.3), (.34, A-.3), (.95, 0)]).union(cercle(1.45)).union(cercle(.72, 0, A)).union(Polygon([(-.75, 0), (-1.05, -3.1), (1.05, -3.1), (.75, 0)])).union(cercle(1.05, 0, -3.1))
     bras = bras.buffer(-.25).buffer(.5).buffer(-.25)
     d.append(plaque('doigt', bras.difference(cercle(.42, 0, -3.1)).difference(cercle(.42)), .98, 1.42, 'acier_poli', None, .16, 'acier_poli', 2))
-    d += rubis(0, 0, 1.42, .44); g = tour('goupille', [(0, 1.7), (.2, 1.68), (P*.92, 1.55), (P*.92, .1), (0, .06)], 'rubis', seg=28); g.location = (0, A, 0); d.append(g)
+    o['doigt_axe'] = joindre('doigt_axe', rubis(0, 0, 1.42, .44)); o['doigt_axe'].location = (*D, 0); g = tour('goupille', [(0, 1.7), (.2, 1.68), (P*.92, 1.55), (P*.92, .1), (0, .06)], 'rubis', seg=28); g.location = (0, A, 0); d.append(g)
     d.append(tour('canon', [(.8, .7), (.8, 1.0)], 'acier_poli', seg=30))
     o['doigt'] = joindre('doigt', d); o['doigt'].location = (*D, 0); o['doigt'].rotation_euler.z = -zero
     o['balancier'] = balancier(5.35, .1, B); o['coq'] = coq(B, (13.05, 3.3), 0, 1.62, 1.0)
@@ -117,14 +117,17 @@ def flasque(pleine=False):
     d = cercle(RB, q=60).difference(cercle(.5))
     for k in range(5): d = d.difference(secteur(2.35, RB-.72, 2*pi*k/5+radians(8.5), 2*pi*(k+1)/5-radians(8.5)).buffer(-.42, quad_segs=8).buffer(.42, quad_segs=8))
     return d
+AXES = {}
 def bobine(nom, c, plein):
     """plein : part du ruban sur cette bobine, de 0 à 1"""
     r0 = 1.75; R = RB-.45; r = sqrt(r0*r0+plein*(R*R-r0*r0)); tours = (r-r0)/.135
     b = [plaque('bas', cercle(RB, q=60).difference(cercle(.5)), .0, .2, 'acier_satin', None, .06, 'acier_poli', 1, pas=1.2), tour('noyau', [(r0, 1.5), (r0, .2)], 'acier_poli', seg=60)]
     rub = spirale(r0+.04, r, tours, .3, 1.4, .07, 'ruban', 72, phase=pi/2-2*pi*tours)
     h = [plaque('flasque', flasque(), 1.55, 1.8, 'acier_satin', None, .09, 'acier_poli', 2, pas=1.0), plaque('coeur', couronne(1.55, .45), 1.78, 2.0, 'acier_poli', None, .1)]
-    h += rubis(0, 0, 2.02, .42)
-    for k in range(5): h += vis(*pol(1.05, 2*pi*k/5), 1.97, .2, fente=70*k)
+    # le moyeu et ses vis ne tournent pas : la bobine tourne autour
+    h.pop(); m = [plaque('coeur', couronne(1.5, .45), 1.82, 2.04, 'acier_poli', None, .1)] + rubis(0, 0, 2.06, .42)
+    for k in range(3): m += vis(*pol(1.02, 2*pi*k/3+.5), 2.04, .24, fente=25+50*k)
+    ax = joindre(nom+'_axe', m); ax.location = (*c, 0); AXES[nom+'_axe'] = ax
     j = joindre(nom, b+h); j.location = (*c, 0); q = joindre(nom+'_ruban', [rub]); q.location = (*c, 0); return j, q, r
 
 def seance(plein=.62):
@@ -150,7 +153,7 @@ def seance(plein=.62):
     for x, y in ((-10.4, 7.8), (11.4, 6.6), (-10.4, -7.8), (11.4, -6.6)): pl += vis(x, y, 1.26, .72, fente=x*9+y*3)
     for x, y in ((13.0, 0), (5.2, 0)): pl += rubis(x, y, 1.31, .42)
     o['platine'] = joindre('platine_haut', pl)
-    o['bobine1'], o['ruban1'], r1 = bobine('bobine1', H1, plein); o['bobine2'], o['ruban2'], r2 = bobine('bobine2', H2, 1-plein)
+    o['bobine1'], o['ruban1'], r1 = bobine('bobine1', H1, plein); o['bobine2'], o['ruban2'], r2 = bobine('bobine2', H2, 1-plein); o.update(AXES)
     v, f = [], []
     for x, y in pts: v += [(x, y, .3), (x, y, 1.4)]
     for i in range(len(pts)-1): f.append((2*i, 2*i+1, 2*i+3, 2*i+2))

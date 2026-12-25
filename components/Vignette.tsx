@@ -17,7 +17,7 @@ export default function Vignette({ a, forme = "ligne", preload = false }: { a: A
     <Link className={`vignette ${forme}`} href={`/journal/${a.slug}`}>
       {a.dessin
         ? <div className="vue croquis" style={{ "--ratio": ratio, "--ratio-m": ratio } as React.CSSProperties}><Image src={a.image} alt="" fill sizes={sizes} preload={preload} /></div>
-        : <Vue src={a.image} alt="" ratio={ratio} position={a.position} sizes={sizes} preload={preload} />}
+        : <Vue src={a.image} alt="" ratio={ratio} ratioMobile={forme === "ligne" ? ratio : "16 / 10"} position={a.position} sizes={sizes} preload={preload} />}
       <div>
         <h3>{a.titre}</h3>
         <p>{a.resume}</p>

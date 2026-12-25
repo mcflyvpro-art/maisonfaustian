@@ -50,10 +50,10 @@ Il faut deux réglages dans Vercel. D’abord une carte bancaire dans l’onglet
 
 ## Comment c'est fait
 
-- `lib/atelier/` : la montre en 3D (three.js). `index.ts` pose la lumière, la caméra et les commandes ; `temps.ts` fait marcher le mécanisme à la bonne vitesse, avec le tracé exact de la croix de Malte ; `matieres.ts` fait l’acier, le laiton et le cuir ; `bracelet.ts` articule les maillons ; `ruban.ts` déroule le ressort de La Séance ; `pieces.ts` contient les textes et l’angle de chaque pièce.
+- `lib/atelier/` : la montre en 3D (three.js). `index.ts` pose la lumière, la caméra et les commandes ; `temps.ts` fait marcher le mécanisme à la bonne vitesse, avec le tracé exact de la croix de Malte ; `matieres.ts` fait l’acier, le laiton et le cuir ; `bracelet.ts` articule les maillons ; `ruban.ts` déroule le ressort de La Séance ; `pieces.ts` contient les textes et l’angle de chaque pièce ; `course.ts` est le chemin de la caméra sur l’accueil ; `moteur.ts` est le seul moteur 3D de la page, partagé par toutes les scènes (un téléphone en coupe un quand il y en a plusieurs).
 - `public/3d/` : les pièces des montres. `commun` et `dos` servent aux trois.
-- `components/Plateau.tsx` : la scène. Une image est là tout de suite, la 3D paraît dessus quand elle est prête, et la mémoire est rendue quand on s’éloigne. Sans 3D sur l’appareil, l’image reste.
-- `components/Ouverture.tsx` : la caméra qui recule sur l’accueil. `Mecanisme.tsx` : la commande de chaque montre. `Pieces.tsx` : la montre qui s’ouvre, pièce par pièce.
+- `components/Plateau.tsx` : la scène. Une image est là tout de suite, la 3D paraît dessus quand elle est prête, et rien n’est dessiné quand on ne la voit pas. Si le téléphone coupe la 3D, l’image revient et la scène se rouvre seule. Sans 3D sur l’appareil, l’image reste.
+- `components/Ouverture.tsx` : la caméra qui recule sur l’accueil. Tant que la 3D n’est pas là, cinq images suivent le défilement (`public/images/ouverture/`). `Mecanisme.tsx` : la commande de chaque montre. `Pieces.tsx` : la montre qui s’ouvre, pièce par pièce. À l’ordinateur on touche la pièce ou son nom ; au téléphone on fait glisser une pellicule (`public/images/bande-*.webp`). La distance de la caméra se calcule sur la vraie taille de la pièce (`viserPiece`).
 - `components/Montre.tsx` : la montre de face en image, pour les listes et le panier.
 - `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote ce mouvement.
 - L’en-tête ne bouge jamais. Il a deux états : transparent tout en haut de la page, blanc ensuite. Sur l’accueil il est toujours blanc.

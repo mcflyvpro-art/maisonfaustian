@@ -42,7 +42,7 @@ export default function Page() {
       <Pan className="pan-pieces">
         <div className="tete">
           <h2 className="titre">Pièce par pièce</h2>
-          <p>La montre s’ouvre devant vous. Touchez ce qui vous intrigue.</p>
+          <p>La montre s’ouvre devant vous, du verre jusqu’au fond.</p>
         </div>
         <Pieces modele={instant} />
       </Pan>
@@ -60,7 +60,7 @@ export default function Page() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/trois-montres.webp" alt="Le Noir, L’Instant et La Séance, debout côte à côte" ratio="2 / 1" ratioMobile="4 / 3" sizes="100vw" glisse />
+        <Vue src="/images/trois-montres.webp" mobile="/images/trois-montres-tel.webp" alt="Le Noir, L’Instant et La Séance, debout côte à côte" ratio="2 / 1" ratioMobile="5 / 6" sizes="100vw" glisse />
         <p className="panorama-texte">
           La même boîte, le même bracelet en pellicule, trois mécanismes. <Link className="lien-texte" href="/composer">Composer la vôtre</Link>
         </p>

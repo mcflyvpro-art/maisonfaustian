@@ -9,13 +9,15 @@ import type { Atelier, Habit, Vue } from "@/lib/atelier";
  *
  * Une image faite avec la même lumière et le même cadrage est là dès le départ ; la montre en direct paraît dessus quand
  * elle est prête. Si l'appareil ne sait pas dessiner en 3D, l'image reste. Rien n'est chargé avant d'approcher de l'écran,
- * et tout est rendu quand on s'en éloigne.
+ * et rien n'est dessiné quand on ne la voit pas.
  */
-export default function Plateau({ habit, vue, affiche, alt, className = "", tourner = true, borne, onAtelier, sizes = "100vw", preload = false, children }: {
+export default function Plateau({ habit, vue, affiche, alt, className = "", tourner = true, borne, onAtelier, sizes = "100vw", preload = false, dessous, children }: {
   habit: Habit;
   /** vue de départ, avant toute commande */
   vue: Vue;
-  affiche: { pc: string; tel?: string };
+  affiche?: { pc: string; tel?: string };
+  /** à la place de l'affiche : ce que l'on voit tant que la 3D n'est pas prête */
+  dessous?: ReactNode;
   alt: string;
   className?: string;
   tourner?: boolean;
@@ -34,61 +36,67 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
   useEffect(() => {
     const el = cadre.current;
     if (!el) return;
-    let vivant = true;
-    let enRoute = false;
-    let loin: ReturnType<typeof setTimeout> | undefined;
+    let vivant = true, enRoute = false, pres = false, vu = false, essais = 0;
+    let attente: ReturnType<typeof setTimeout> | undefined;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const fermer = () => {
+      el.removeAttribute("data-pret");
+      cours.current.onAtelier?.(null);
+      atelier.current?.jeter();
+      atelier.current = null;
+    };
     const ouvrir = async () => {
-      clearTimeout(loin);
-      if (enRoute || atelier.current) return;
+      if (enRoute || atelier.current || !pres || !vivant) return;
+      // une page en arrière-plan n'a pas droit à la 3D : on attend son retour
+      if (document.hidden) return document.addEventListener("visibilitychange", ouvrir, { once: true });
       enRoute = true;
+      let a: Atelier | null = null;
       try {
         const { Atelier } = await import("@/lib/atelier");
         if (!vivant) return;
         const toile = document.createElement("canvas");
         toile.setAttribute("aria-hidden", "true");
-        const a = new Atelier(toile, cours.current.habit);
+        a = new Atelier(toile, cours.current.habit);
         a.calme = calme;
-        el.querySelector(".plateau-toile")!.replaceChildren(toile);
+        // le téléphone peut couper la 3D à tout moment : l'image revient, et on rouvre
+        a.moteur.adieu.add(() => { if (!vivant) return; if (atelier.current) fermer(); attente = setTimeout(ouvrir, 400); });
+        a.montrer(false);
         a.taillePlace(el.clientWidth, el.clientHeight);
         a.viser(cours.current.vue, true);
         await a.charger(cours.current.habit);
-        if (!vivant) return a.jeter();
+        if (!vivant || a.moteur.mort) throw new Error("trop tard");
+        el.querySelector(".plateau-toile")!.replaceChildren(toile);
         atelier.current = a;
+        a.taillePlace(el.clientWidth, el.clientHeight);
         a.animer(!calme);
         cours.current.onAtelier?.(a);
+        a.dessiner(0);
+        a.montrer(vu);
         el.toggleAttribute("data-pret", true);
+        essais = 0;
       } catch {
-        /* pas de 3D sur cet appareil : l'image reste */
+        a?.jeter();
+        // réseau coupé ou 3D refusée : deux autres essais, puis l'image reste
+        if (vivant && essais++ < 2) attente = setTimeout(ouvrir, 1500 * essais);
       } finally {
         enRoute = false;
       }
     };
-    const fermer = () => {
-      loin = setTimeout(() => {
-        el.removeAttribute("data-pret");
-        cours.current.onAtelier?.(null);
-        atelier.current?.jeter();
-        atelier.current = null;
-        el.querySelector(".plateau-toile")?.replaceChildren();
-      }, 2500);
-    };
-    const pres = new IntersectionObserver(([e]) => (e.isIntersecting ? ouvrir() : atelier.current && fermer()), { rootMargin: "110% 0px" });
-    const vu = new IntersectionObserver(([e]) => atelier.current?.montrer(e.isIntersecting));
+    const approche = new IntersectionObserver(([e]) => { pres = e.isIntersecting; if (pres) ouvrir(); }, { rootMargin: "120% 0px" });
+    const regard = new IntersectionObserver(([e]) => { vu = e.isIntersecting; atelier.current?.montrer(vu); });
     const taille = new ResizeObserver(() => atelier.current?.taillePlace(el.clientWidth, el.clientHeight));
-    pres.observe(el);
-    vu.observe(el);
+    approche.observe(el);
+    regard.observe(el);
     taille.observe(el);
     return () => {
       vivant = false;
-      clearTimeout(loin);
-      pres.disconnect();
-      vu.disconnect();
+      clearTimeout(attente);
+      document.removeEventListener("visibilitychange", ouvrir);
+      approche.disconnect();
+      regard.disconnect();
       taille.disconnect();
-      cours.current.onAtelier?.(null);
-      atelier.current?.jeter();
-      atelier.current = null;
+      fermer();
     };
   }, []);
 
@@ -145,8 +153,9 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
   return (
     <div className={`plateau ${className}`} ref={cadre} data-tourne={tourner || undefined} {...(main || {})}>
       <div className="plateau-affiche">
-        {affiche.tel && <Image className="vue-tel" src={affiche.tel} alt={alt} fill sizes={sizes} preload={preload} />}
-        <Image className={affiche.tel ? "vue-pc" : undefined} src={affiche.pc} alt={alt} fill sizes={sizes} preload={preload} />
+        {dessous}
+        {affiche?.tel && <Image className="vue-tel" src={affiche.tel} alt={alt} fill sizes={sizes} preload={preload} />}
+        {affiche && <Image className={affiche.tel ? "vue-pc" : undefined} src={affiche.pc} alt={alt} fill sizes={sizes} preload={preload} />}
       </div>
       <div className="plateau-toile" />
       {children}

@@ -15,13 +15,13 @@ export default function Cotes({ depart = 39, montre = "instant" }: { depart?: Ta
     <div className="cotes">
       <div className="cotes-vues" style={{ "--echelle": t / 41 } as React.CSSProperties}>
         <div className="cotes-face">
-          <Image src={`/images/plan-${montre}.webp`} alt={`La montre de ${t} mm vue de face`} fill sizes="(max-width: 760px) 90vw, 40vw" />
+          <Image src={`/images/2/plan-${montre}.webp`} alt={`La montre de ${t} mm vue de face`} fill sizes="(max-width: 760px) 90vw, 40vw" />
           <p className="cote cote-diametre"><span>{mm(t)}</span></p>
           <p className="cote cote-corne"><span>{mm(c.longueur)}</span></p>
           <p className="cote cote-entre"><span>{mm(LARGEUR_BRACELET)}</span></p>
         </div>
         <div className="cotes-profil">
-          <Image src={`/images/profil-${parId(montre).choix.boite}.webp`} alt={`La montre de ${t} mm vue de profil`} fill sizes="(max-width: 760px) 90vw, 40vw" />
+          <Image src={`/images/2/profil-${parId(montre).choix.boite}.webp`} alt={`La montre de ${t} mm vue de profil`} fill sizes="(max-width: 760px) 90vw, 40vw" />
           <p className="cote cote-epaisseur"><span>{mm(c.epaisseur)}</span></p>
         </div>
       </div>

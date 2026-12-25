@@ -11,7 +11,9 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - Titres en Antic Didone, textes en Jost. Pas d'autre police visible.
 - Positionnement : des montres de deux passionnés d’horlogerie et de cinéma, l’élégance française avant tout. Trois montres, trois pièces d’un même projecteur : L’Instant (la croix de Malte), Le Noir (l’obturateur), La Séance (les deux bobines). Toute nouvelle idée doit partir d’une vraie pièce de cinéma et tenir en une phrase.
 - La montre est en 3D en direct (`lib/atelier/`). L’image qui l’attend (`banc/images.py`) doit avoir exactement la même vue.
-- L’en-tête ne bouge jamais au défilement : une seule position, deux états.
+- L’en-tête ne bouge jamais au défilement : une seule position, deux états. Une scène collée en haut commence sous lui (`--tete`), rien ne passe derrière.
+- Sur une pièce qui tourne, les vis, les rubis et le moyeu ne tournent pas : ils sont dans une forme à part (`…_axe`).
+- Au téléphone, une image montre son sujet en entier. Si le cadrage large le coupe, faire une vraie image verticale (`mobile` dans `Vue`), pas un recadrage.
 - La croix de Malte est la pièce de cinéma, jamais le logo : c’est l’emblème déposé de Vacheron Constantin.
 - Le signe se prend dans `components/Signe.tsx`, jamais redessiné. Sur le cadran, le nom seul.
 - Une image sert à un seul endroit. Trois sortes d’images : les rendus de studio, les photos du Sud, du cinéma et de l’atelier en noir et blanc, les dessins au crayon.

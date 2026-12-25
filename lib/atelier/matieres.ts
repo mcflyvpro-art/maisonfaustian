@@ -11,17 +11,17 @@ const GENRE: Record<Grain, number> = { aucun: 0, droit: 1, rond: 2, rayon: 3, gr
 
 const REGLAGES: Record<string, Reglage> = {
   acier_poli: { c: 0.8, m: 1, r: 0.09 },
-  acier_satin: { c: 0.58, m: 1, r: 0.3, grain: "droit", force: 0.1, aniso: 0.6, ech: 21 },
+  acier_satin: { c: 0.58, m: 1, r: 0.3, grain: "droit", force: 0.1, aniso: 0.6, ech: 28 },
   acier_bleui: { c: 0.16, m: 1, r: 0.22 },
   noir_poli: { c: 0.022, m: 1, r: 0.14, vernis: 0.8 },
   noir_miroir: { c: 0.004, m: 0, r: 0.06, vernis: 1 },
   noir_satin: { c: 0.02, m: 0.5, r: 0.46 },
   noir_mat: { c: 0.006, m: 0, r: 0.9 },
-  platine: { c: 0.13, m: 1, r: 0.4, grain: "grene", force: 0.22, ech: 9 },
+  platine: { c: 0.13, m: 1, r: 0.4, grain: "grene", force: 0.2, ech: 15 },
   platine_perlee: { c: 0.12, m: 1, r: 0.36, grain: "perle", force: 0.22 },
-  platine_claire: { c: 0.36, m: 1, r: 0.36, grain: "droit", force: 0.11, aniso: 0.55, ech: 12 },
-  pont_cotes: { c: 0.5, m: 1, r: 0.3, grain: "cotes", force: 0.2, aniso: 0.5, ech: 13 },
-  pont_radial: { c: 0.52, m: 1, r: 0.3, grain: "rayon", force: 0.12, aniso: 0.6, ech: 60 },
+  platine_claire: { c: 0.36, m: 1, r: 0.36, grain: "droit", force: 0.09, aniso: 0.55, ech: 30 },
+  pont_cotes: { c: 0.5, m: 1, r: 0.3, grain: "cotes", force: 0.2, aniso: 0.5, ech: 26 },
+  pont_radial: { c: 0.52, m: 1, r: 0.3, grain: "rayon", force: 0.09, aniso: 0.6, ech: 130 },
   argent_clair: { c: 0.7, m: 0, r: 0.45, vernis: 0.1, clair: 2 },
   argent_mat: { c: 0.82, m: 0, r: 0.5 },
   opalin: { c: 0.74, m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
@@ -32,11 +32,11 @@ const REGLAGES: Record<string, Reglage> = {
 const HABIT: Record<"acier" | "noir", Record<string, Reglage>> = {
   acier: {
     poli: { c: 0.78, m: 1, r: 0.1 },
-    satin: { c: 0.56, m: 1, r: 0.32, grain: "rond", force: 0.1, aniso: 0.6, ech: 13 },
+    satin: { c: 0.56, m: 1, r: 0.32, grain: "rond", force: 0.09, aniso: 0.6, ech: 26 },
   },
   noir: {
     poli: { c: 0.034, m: 1, r: 0.17, vernis: 0.55 },
-    satin: { c: 0.026, m: 1, r: 0.4, grain: "rond", force: 0.1, aniso: 0.5, ech: 13, vernis: 0.12 },
+    satin: { c: 0.026, m: 1, r: 0.4, grain: "rond", force: 0.09, aniso: 0.5, ech: 26, vernis: 0.12 },
   },
 };
 
@@ -49,7 +49,7 @@ const BRUIT = /* glsl */ `
   float grain2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hasard2(i), hasard2(i + vec2(1, 0)), f.x), mix(hasard2(i + vec2(0, 1)), hasard2(i + vec2(1, 1)), f.x), f.y) - 0.5; }
   // chaque finesse de trait s'efface quand elle devient plus petite qu'un pixel : rien ne scintille
-  float brosse(float w, float large) { float s = 0.0, a = 1.0, f = uEch; for (int k = 0; k < 3; k++) { s += a * fil(w * f + float(k) * 17.0) * (1.0 - smoothstep(0.25, 0.8, large * f)); f *= 2.7; a *= 0.85; } return s; }
+  float brosse(float w, float large) { float s = 0.0, a = 0.9, f = uEch * 0.36; for (int k = 0; k < 4; k++) { s += a * fil(w * f + float(k) * 17.0) * (1.0 - smoothstep(0.25, 0.8, large * f)); f *= 2.7; a *= 0.85; } return s; }
 `;
 
 function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value: number } }) {
@@ -78,12 +78,18 @@ function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value:
         float large = uGenre > 2.5 && uGenre < 3.5 ? fwidth(ray) / max(ray, 0.4) + 0.0004 : fwidth(w);
         vec3 pli = vec3(0.0);
         if (uGenre > 0.5 && uGenre < 3.5) pli = trav * brosse(w, large);
-        else if (uGenre > 3.5 && uGenre < 4.5) { float e = 1.0 - smoothstep(0.2, 0.7, fwidth(vPlace.x) * uEch + fwidth(vPlace.y) * uEch); pli = vec3(grain2(vPlace.xy * uEch), grain2(vPlace.yx * uEch + 9.0), 0.0) * 1.6 * e; }
+        else if (uGenre > 3.5 && uGenre < 4.5) {
+          // un sablage fin : la pente du bruit, et non le bruit lui-même, sinon on voit des carreaux
+          vec2 q = vPlace.xy * uEch; float pas = (fwidth(vPlace.x) + fwidth(vPlace.y)) * uEch, a = 1.0;
+          for (int k = 0; k < 2; k++) { float g0 = grain2(q); pli.xy += a * (1.0 - smoothstep(0.35, 1.1, pas)) * vec2(grain2(q + vec2(0.4, 0.0)) - g0, grain2(q + vec2(0.0, 0.4)) - g0) * 3.0; q = mat2(0.8, 0.6, -0.6, 0.8) * q * 2.3 + 17.0; pas *= 2.3; a *= 0.8; }
+        }
         else if (uGenre > 4.5 && uGenre < 5.5) {
           vec2 q = mat2(0.883, 0.469, -0.469, 0.883) * vPlace.xy; float b = fract(q.x / 2.4) - 0.5; float dq = fwidth(q.x);
           sens = vec3(-0.469, 0.883, 0.0); trav = vec3(0.883, 0.469, 0.0);
           pli = trav * (b * 0.85 + brosse(q.x, dq) * 0.8);
         } else if (uGenre > 5.5) { vec2 c = fract(vPlace.xy / 1.05) - 0.5; float d = length(c); float e = 1.0 - smoothstep(0.015, 0.06, fwidth(vPlace.x) + fwidth(vPlace.y)); pli = vec3(c / max(d, 0.02), 0.0) * (sin(d * 58.0) * 0.55 * e + d * 1.1 - 0.35); }
+        // une lampe de studio est proche : un plat n'est jamais éclairé pareil d'un bord à l'autre
+        if (metalness > 0.5) normal = normalize(normal + repere * vec3(vPlace.xy, 0.0) * 0.0075 * clamp(abs(nObj.z), 0.0, 1.0));
         normal = normalize(normal + repere * pli * uForce * (gl_FrontFacing ? 1.0 : -1.0));
         #ifdef USE_ANISOTROPY
           vec3 tv = repere * sens; tv = normalize(tv - normal * dot(tv, normal) + vec3(1e-5)); tbn = mat3(tv, cross(normal, tv), normal);
@@ -121,7 +127,7 @@ export class Matieres {
       v.onBeforeCompile = (s) => {
         s.fragmentShader = s.fragmentShader.replace("#include <dithering_fragment>", /* glsl */ `#include <dithering_fragment>
           float rasant = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0); float eclat = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
-          gl_FragColor.a = clamp(eclat * 0.85 + rasant * 0.34 + 0.012, 0.0, 0.9);`);
+          gl_FragColor.a = clamp(smoothstep(0.16, 1.0, eclat) * 0.8 + rasant * 0.55 + 0.02, 0.0, 0.9);`);
       };
       m = v;
     } else {

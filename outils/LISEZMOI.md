@@ -13,6 +13,7 @@ cd outils/montres && npm install          # gltfpack et esbuild
 | `montres/export_glb.py` | Les fichiers de `public/3d/`, avec les ombres de contact cuites dedans |
 | `montres/photos.py 1 220 nom…` | Les photos en lancer de rayons, puis `montres/export.py` vers `public/images/` |
 | `banc/images.py [filtre]` | Les images fixes faites avec le moteur du site : affiches de chargement, montres du panier, plans, finitions |
+| `banc/bande.py` | La pellicule du téléphone, une vignette par pièce |
 | `banc/film.py` | Les vingt-quatre images de la pellicule de la page Inspirations |
 | `banc/banc.py sortie.jpg colonnes '{json}'…` | Voir une montre sous un angle donné sans lancer le site |
 | `dessin/lieux.py`, `pieces2d.py`, `passe.py`, `crayon.py` | Les dessins au crayon |

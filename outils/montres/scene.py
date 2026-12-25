@@ -38,7 +38,7 @@ def bracelet(mode='porte', boite='acier'):
 def montre(nom, boite='acier', brac='porte', h=10, m=9, s=33, avec_verre=True, arriere=True):
     geo.reset(); o = FACES[nom](); o['boite'] = geo.boite(); o['lunette'] = lunette(); o['couronne'] = couronne_remontoir()
     if avec_verre: o['verre'] = geo.verre()
-    if arriere: o['fond'] = fond(); o['mouvement'] = mouvement(); o['rotor'] = rotor()
+    if arriere: o['fond'] = fond(); o['mouvement'] = mouvement(); o['rotor'], o['rotor_axe'] = rotor()
     if brac: o['bracelet'] = bracelet(brac)
     o['heure'].rotation_euler.z = -2*pi*((h % 12)+m/60)/12; o['minute'].rotation_euler.z = -2*pi*m/60
     if 'seconde' in o: o['seconde'].rotation_euler.z = -2*pi*s/60

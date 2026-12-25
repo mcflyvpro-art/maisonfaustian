@@ -15,7 +15,7 @@ const comparer: [string, (m: Modele) => string][] = [
   ["Secondes", (m) => ({ instant: "Le doigt", noir: "Le bord du disque", seance: "Trotteuse au centre" })[m.id]],
   ["Mouvement", (m) => m.fiche.mouvement],
   ["Réserve", (m) => m.fiche.reserve],
-  ["Boîte", (m) => `${boites[m.choix.boite].nom}, 37, 39 ou 41 mm`],
+  ["Boîte", (m) => `${boites[m.choix.boite].nom}, 37, 39 ou 41 mm`],
   ["Bracelet", (m) => bracelets[m.choix.bracelet].nom],
   ["Prix", (m) => euros(prixMontre(m.choix))],
 ];

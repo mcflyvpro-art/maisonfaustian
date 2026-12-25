@@ -42,7 +42,7 @@ export default function Mecanisme({ modele, children }: { modele: Modele; childr
     <div className="mecanisme">
       <Plateau
         className="mecanisme-plateau" habit={modele.choix} vue={jeu.vue} borne={70}
-        affiche={{ pc: `/images/mecanisme-${modele.id}.webp`, tel: `/images/mecanisme-${modele.id}-tel.webp` }}
+        affiche={{ pc: `/images/2/mecanisme-${modele.id}.webp`, tel: `/images/2/mecanisme-${modele.id}-tel.webp` }}
         alt={`Le mécanisme de la montre ${modele.nom}`}
         onAtelier={(a) => { atelier.current = a; if (a) jeu.agir(a, valeur.current); }}
       />

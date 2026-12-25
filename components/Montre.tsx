@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { Choix } from "@/lib/catalogue";
 
-export const image = (c: Pick<Choix, "modele" | "boite" | "bracelet">) => `/images/m/${c.modele}-${c.boite}-${c.bracelet}.webp`;
+export const image = (c: Pick<Choix, "modele" | "boite" | "bracelet">) => `/images/2/m/${c.modele}-${c.boite}-${c.bracelet}.webp`;
 
 /** Une montre de face, sur fond transparent. Quand un choix change, la nouvelle paraît sur l'ancienne, une fois chargée. */
 export default function Montre({ choix, nom, sizes, preload = false }: { choix: Pick<Choix, "modele" | "boite" | "bracelet">; nom: string; sizes: string; preload?: boolean }) {

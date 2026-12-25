@@ -22,7 +22,7 @@ export default function Guide() {
           ["Un mètre de couturière", "Passez-le autour du poignet, juste derrière l’os, là où la montre se pose."],
           ["Ou une ficelle", "Faites le tour, marquez l’endroit où elle se rejoint, puis mesurez-la à plat."],
           ["Sans serrer", "Un doigt doit pouvoir passer dessous. Le poignet gonfle un peu en été."],
-          ["Lire la taille", "Jusqu’à 16 cm, la 37. De 15 à 18 cm, la 39. Au-delà de 17 cm, la 41."],
+          ["Lire la taille", "Jusqu’à 16 cm, la 37. De 15 à 18 cm, la 39. Au-delà de 17 cm, la 41."],
         ]} />
       </Pan>
 

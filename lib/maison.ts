@@ -31,7 +31,7 @@ export const ateliers = [
       "L’acier 316L est usiné dans la masse, puis poli à la main. Les deux fentes où passe le bracelet demandent autant de soin que tout le reste.",
       "Le satinage vient en dernier, toujours dans le même sens. L’arête entre le poli et le satiné doit rester nette : c’est elle que l’œil suit.",
     ],
-    image: "/images/boite-ouverte.webp",
+    image: "/images/2/boite-ouverte.webp",
     alt: "La boîte vide : un anneau d’acier sans cornes, percé d’une fente pour le bracelet",
   },
   {
@@ -41,7 +41,7 @@ export const ateliers = [
       "Ces pièces n’existent dans aucun catalogue. Elles sont découpées au fil, dans de l’acier, puis reprises à la main : on coupe l’arête à 45 degrés, on la polit, on recommence.",
       "L’obturateur du Noir est en aluminium, si mince qu’il pèse moins qu’une aiguille ordinaire. Il est laqué, puis équilibré pour ne pas freiner la montre.",
     ],
-    image: "/images/trois-pieces.webp",
+    image: "/images/2/trois-pieces.webp",
     alt: "La croix de Malte et son doigt, sortis de la montre",
   },
   {
@@ -69,7 +69,7 @@ export const ateliers = [
 /** Ce que l'on contrôle avant l'envoi. */
 export const controles: [string, string][] = [
   ["La marche", "Mesurée cadran en haut, cadran en bas, et dans trois positions verticales."],
-  ["La réserve", "La montre est remontée à fond, puis laissée jusqu’à l’arrêt. Elle doit dépasser 42 heures."],
+  ["La réserve", "La montre est remontée à fond, puis laissée jusqu’à l’arrêt. Elle doit dépasser 42 heures."],
   ["L’étanchéité", "Sous pression, à l’équivalent de 50 mètres."],
   ["L’aspect", "À la loupe, sous une lampe rasante : cadran, aiguilles, dessous du verre."],
 ];

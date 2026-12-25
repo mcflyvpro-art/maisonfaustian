@@ -2,7 +2,8 @@ import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Acier, Perfore, type Cuir } from "./bracelet";
-import { Matieres, studio, type Boite } from "./matieres";
+import { Matieres, type Boite } from "./matieres";
+import { moteur, type Moteur } from "./moteur";
 import { PIECES, type Piece, type Slug } from "./pieces";
 import { Ruban } from "./ruban";
 import { maintenant, pose } from "./temps";
@@ -40,11 +41,29 @@ class Ressort {
 const RAD = Math.PI / 180;
 /** 10 h 09 min 33 s : l'heure des photos */
 export const PHOTO = 10 * 3600 + 9 * 60 + 33;
+/** ce qui tourne : l'ombre de contact cuite dans le fichier n'y a pas de sens, elle tournerait avec la pièce */
+const TOURNE = /^(heure|minute|seconde|obturateur|doigt|croix|renvoi|balancier|rotor|roue\d|bobine\d)$/;
+const pretes = new WeakMap<T.Mesh, T.BufferGeometry>();
+/** Les cotes sont rangées en entiers dans le fichier ; on les remet en millimètres, une fois pour toutes les scènes. */
+function preparer(m: T.Mesh, inv: T.Matrix4, tourne: boolean) {
+  let geo = pretes.get(m);
+  if (geo) return geo;
+  geo = m.geometry.clone();
+  const p = geo.getAttribute("position"), f = new Float32Array(p.count * 3), v = new T.Vector3(), M = inv.clone().multiply(m.matrixWorld);
+  for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(M).toArray(f, i * 3);
+  geo.setAttribute("position", new T.BufferAttribute(f, 3));
+  // pas d'ombre cuite non plus sur les grandes surfaces claires
+  if (tourne || /opalin|argent|encre|miroir|noir_satin|rubis/.test((m.material as T.Material).name)) geo.setAttribute("color", new T.BufferAttribute(new Uint8Array(p.count * 3).fill(255), 3, true));
+  geo.computeBoundingSphere();
+  pretes.set(m, geo);
+  return geo;
+}
 const fichiers = new Map<string, Promise<T.Group>>();
 function lire(nom: string) {
   let p = fichiers.get(nom);
   if (!p) {
     const l = new GLTFLoader();
+    l.setCrossOrigin("anonymous");
     l.setMeshoptDecoder(MeshoptDecoder);
     p = l.loadAsync(`/3d/${nom}.glb`).then((g) => g.scene);
     p.catch(() => fichiers.delete(nom));
@@ -54,7 +73,11 @@ function lire(nom: string) {
 }
 
 export class Atelier {
-  readonly rendu: T.WebGLRenderer;
+  readonly moteur: Moteur = moteur();
+  private ecran: CanvasRenderingContext2D;
+  /** pixels dessinés pour un pixel de page */
+  private net: number;
+  private soleil: T.DirectionalLight;
   private scene = new T.Scene();
   private camera = new T.PerspectiveCamera(20, 1, 10, 4000);
   private montre = new T.Group();
@@ -78,25 +101,21 @@ export class Atelier {
   /** appelé à chaque image, pour placer les repères par-dessus */
   suivre: (() => void) | null = null;
 
-  constructor(readonly toile: HTMLCanvasElement, habit: Habit, options: { net?: number; garder?: boolean } = {}) {
+  get rendu() { return this.moteur.rendu; }
+
+  constructor(readonly toile: HTMLCanvasElement, habit: Habit, options: { net?: number } = {}) {
     this.habit = habit;
-    this.rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: !!options.garder });
-    this.rendu.setPixelRatio(options.net ?? Math.min(devicePixelRatio, 2));
-    this.rendu.toneMapping = T.ACESFilmicToneMapping;
-    this.rendu.toneMappingExposure = 0.86;
-    this.rendu.shadowMap.enabled = true;
-    this.rendu.shadowMap.type = T.PCFShadowMap;
-    const pm = new T.PMREMGenerator(this.rendu), s = studio();
-    const env = pm.fromEquirectangular(s).texture;
-    this.scene.environment = env;
-    this.matieres = new Matieres(env);
-    s.dispose(); pm.dispose();
+    this.ecran = toile.getContext("2d")!;
+    this.net = options.net ?? Math.min(devicePixelRatio, 2);
+    this.scene.environment = this.moteur.env;
+    this.matieres = new Matieres(this.moteur.env);
     const soleil = new T.DirectionalLight(0xffffff, 1.5);
     soleil.position.set(-60, 90, 130);
     soleil.castShadow = true;
     soleil.shadow.mapSize.set(2048, 2048);
     Object.assign(soleil.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 60, far: 300 });
     soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.03; soleil.shadow.radius = 2.2;
+    this.soleil = soleil;
     this.scene.add(soleil, soleil.target, this.montre);
   }
 
@@ -111,13 +130,7 @@ export class Atelier {
     o.traverse((x) => {
       const m = x as T.Mesh;
       if (!m.isMesh) return;
-      // les cotes sont rangées en entiers dans le fichier ; on les remet en millimètres
-      const geo = m.geometry.clone(), p = geo.getAttribute("position"), f = new Float32Array(p.count * 3), v = new T.Vector3(), M = inv.clone().multiply(m.matrixWorld);
-      for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(M).toArray(f, i * 3);
-      geo.setAttribute("position", new T.BufferAttribute(f, 3));
-      // l'ombre de contact, cuite aux sommets, n'a pas de sens sur les grandes surfaces claires
-      if (/opalin|argent|encre|miroir|noir_satin|rubis/.test((m.material as T.Material).name)) geo.setAttribute("color", new T.BufferAttribute(new Uint8Array(p.count * 3).fill(255), 3, true));
-      geo.computeBoundingSphere();
+      const geo = preparer(m, inv, TOURNE.test(o.name));
       const n = new T.Mesh(geo, this.matieres.prendre((m.material as T.Material).name));
       n.castShadow = n.receiveShadow = !/verre/.test((m.material as T.Material).name);
       if (/verre/.test((m.material as T.Material).name)) n.renderOrder = 5;
@@ -144,7 +157,7 @@ export class Atelier {
       this.montre.add(g);
     }
     if (this.modele !== habit.modele) {
-      if (this.modele) PIECES[this.modele].flatMap((x) => x.formes).forEach((f) => { if (!["verre", "lunette", "boite", "couronne", "bracelet", "mouvement", "rotor", "fond", "verre_fond", "gravure"].includes(f)) { this.formes.get(f)?.removeFromParent(); this.formes.delete(f); } });
+      if (this.modele) PIECES[this.modele].flatMap((x) => x.formes).forEach((f) => { if (!["verre", "lunette", "boite", "couronne", "bracelet", "mouvement", "rotor", "rotor_axe", "fond", "verre_fond", "gravure"].includes(f)) { this.formes.get(f)?.removeFromParent(); this.formes.delete(f); } });
       this.modele = habit.modele;
       this.choisie = null;
       face.children.forEach((o) => this.poserForme(o));
@@ -227,7 +240,59 @@ export class Atelier {
     f(this.yaw, v.yaw + tour); f(this.pitch, v.pitch); f(this.taille, Math.log(v.taille)); c.forEach((x, i) => f(this.cible[i], x)); f(this.dec[0], v.x ?? 0); f(this.dec[1], v.y ?? 0);
     this.reveiller();
   }
-  raideur(k: number) { [this.yaw, this.pitch, this.taille, ...this.cible, ...this.dec].forEach((r) => { r.k = k; }); }
+  /** Tous les points utiles d'une pièce, dans le repère de la montre fermée. */
+  private points(id: string) {
+    const p = PIECES[this.modele!].find((x) => x.id === id)!, P: T.Vector3[] = [], v = new T.Vector3(), m = new T.Matrix4();
+    const noms = [p, ...PIECES[this.modele!].filter((x) => p.avec?.includes(x.id))].flatMap((x) => x.formes).filter((f) => f !== "renvoi" && f !== "gravure");
+    for (const nom of noms) {
+      const g = this.formes.get(nom);
+      if (!g) continue;
+      const z = g.position.z;
+      g.position.z = g.userData.z0 ?? z;
+      g.updateMatrixWorld(true);
+      const inv = this.montre.matrixWorld.clone().invert();
+      g.traverseVisible((o) => {
+        const x = o as T.InstancedMesh;
+        if (!x.isMesh) return;
+        const pos = x.geometry.getAttribute("position"), n = x.isInstancedMesh ? x.count : 1, saut = Math.max(1, Math.floor((pos.count * n) / 700));
+        for (let k = 0; k < n; k++) {
+          if (x.isInstancedMesh) x.getMatrixAt(k, m); else m.identity();
+          for (let i = 0; i < pos.count; i += saut) P.push(v.fromBufferAttribute(pos, i).applyMatrix4(m).applyMatrix4(x.matrixWorld).applyMatrix4(inv).clone());
+        }
+      });
+      g.position.z = z;
+    }
+    return P;
+  }
+  /**
+   * Cadre une pièce entière, quelle que soit la forme de l'écran. L'angle vient de la pièce, la distance de sa vraie taille.
+   * `l`, `h` : la part de la scène qui lui revient ; `x`, `y` : de combien on la décale.
+   */
+  viserPiece(id: string, place: { l: number; h: number; x?: number; y?: number }, net = this.calme) {
+    const p = this.modele && PIECES[this.modele].find((x) => x.id === id);
+    if (!p) return;
+    const pli = this.pli;
+    if (id === "bracelet") { this.acier?.plier(0); this.cuir?.plier(0); }
+    const P = this.points(id);
+    if (id === "bracelet") { this.acier?.plier(pli); this.cuir?.plier(pli); }
+    if (!P.length) return this.viser({ ...p.vue, x: place.x, y: place.y }, net);
+    const R = new T.Quaternion().setFromAxisAngle(X, p.vue.pitch * -RAD).multiply(new T.Quaternion().setFromAxisAngle(Y, -p.vue.yaw * RAD));
+    P.forEach((v) => v.applyQuaternion(R));
+    const a = this.w / this.h, tan = Math.tan((this.camera.fov * RAD) / 2), moy = (f: (v: T.Vector3) => number) => { let i = Infinity, j = -Infinity; for (const v of P) { const x = f(v); if (x < i) i = x; if (x > j) j = x; } return [(i + j) / 2, j - i]; };
+    const c = new T.Vector3(moy((v) => v.x)[0], moy((v) => v.y)[0], moy((v) => v.z)[0]);
+    let haut = 60;
+    for (let k = 0; k < 6; k++) {
+      // la perspective grossit ce qui est devant : on refait le compte jusqu'à tomber juste
+      const d = haut / 2 / tan, [cx, lx] = moy((v) => (v.x - c.x) / (1 - (v.z - c.z) / d)), [cy, ly] = moy((v) => (v.y - c.y) / (1 - (v.z - c.z) / d));
+      c.x += cx; c.y += cy;
+      haut = Math.max(9, ly / place.h, lx / (a * place.l));
+    }
+    c.applyQuaternion(R.invert());
+    this.viser({ yaw: p.vue.yaw, pitch: p.vue.pitch, taille: a >= 1 ? haut : haut * a, cible: [c.x, c.y, c.z], x: place.x, y: place.y }, net);
+  }
+  /** Finit d'un coup le mouvement de caméra en cours. */
+  sauter() { [this.yaw, this.pitch, this.taille, ...this.cible, ...this.dec].forEach((r) => r.poser(r.but)); this.dessiner(0); }
+  raideur(k: number) { [this.yaw, this.pitch, this.taille, ...this.cible, ...this.dec].forEach((r) => { r.k = k; }); this.places.forEach((r) => { r.k = Math.max(16, k); }); }
   tourner(dx: number, dy: number, borne = 88) {
     this.yaw.but += dx; this.pitch.but = Math.max(-borne, Math.min(borne, this.pitch.but + dy));
     this.reveiller();
@@ -253,7 +318,7 @@ export class Atelier {
     L.forEach((p, i) => {
       const r = this.places.get(p.id)!;
       let z = this.ouvert.but ? p.z : 0;
-      if (this.ouvert.but && p.id === "bracelet" && this.enHauteur) z = -260;
+      if (this.ouvert.but && p.id === "bracelet" && this.enHauteur) z = -180;
       if (k >= 0 && L[k].avec?.includes(p.id)) z = L[k].z;
       else if (k >= 0 && i !== k) z = p.z + (p.z > L[k].z || (p.z === L[k].z && i < k) ? 170 : -170);
       if (net) r.poser(z); else r.but = z;
@@ -275,11 +340,12 @@ export class Atelier {
   taillePlace(w: number, h: number) {
     if (w === this.w && h === this.h) return;
     this.w = Math.max(1, w); this.h = Math.max(1, h);
-    this.rendu.setSize(this.w, this.h, false);
+    this.tailler();
     // changer la taille vide la toile : on redessine tout de suite, sinon une image blanche passe
     if (this.dessinee) this.dessiner(0);
     this.reveiller();
   }
+  private tailler() { this.toile.width = Math.round(this.w * this.net); this.toile.height = Math.round(this.h * this.net); }
   montrer(oui: boolean) { this.visible = oui; if (oui) this.reveiller(); }
   animer(oui: boolean) { this.tourne = oui; this.reveiller(); }
 
@@ -301,14 +367,23 @@ export class Atelier {
     }
     if (!calme || this.tourne) this.boucle = requestAnimationFrame(this.tic);
   };
-  /** Sur un appareil lent, on dessine un peu moins fin plutôt que de saccader. */
   private dessinee = false;
+  private essai: { net: number; ms: number } | null = null;
+  private somme = 0;
+  /** Sur un appareil lent, on dessine un peu moins fin plutôt que de saccader. Si cela ne change rien (iPhone en économie d'énergie), on revient. */
   private mesurer(ms: number) {
-    this.lent += ms > 26 ? 1 : 0;
+    this.somme += Math.min(ms, 200);
     if (++this.images < 40) return;
-    const r = this.rendu.getPixelRatio();
-    if (this.lent > 24 && r > 1) { this.rendu.setPixelRatio(Math.max(1, r - 0.35)); this.rendu.setSize(this.w, this.h, false); }
-    this.images = this.lent = 0;
+    const m = this.somme / this.images;
+    this.images = this.somme = 0;
+    if (this.essai) {
+      if (m > this.essai.ms * 0.86) { this.net = this.essai.net; this.tailler(); this.lent = 9; }
+      this.essai = null;
+    } else if (m > 26 && this.net > 1 && this.lent < 9) {
+      this.essai = { net: this.net, ms: m };
+      this.net = Math.max(1, this.net - 0.35);
+      this.tailler();
+    }
   }
   private get repos() {
     return !this.choisie && this.vitesse.repos && this.vitesse.x === 1 && this.decalage === 0 && this.plein.repos && this.ouvert.repos && this.plat.repos && [this.yaw, this.pitch, this.taille, ...this.cible, ...this.dec].every((r) => r.repos) && [...this.places.values()].every((r) => r.repos);
@@ -355,7 +430,7 @@ export class Atelier {
     this.camera.near = Math.max(2, d - 150); this.camera.far = d + 400;
     this.camera.updateProjectionMatrix();
     if (sansImage) return;
-    this.rendu.render(this.scene, this.camera);
+    if (!this.moteur.rendre(this.scene, this.camera, this.ecran, this.toile.width, this.toile.height)) return;
     this.dessinee = true;
     this.suivre?.();
   }
@@ -382,11 +457,15 @@ export class Atelier {
   jeter() {
     cancelAnimationFrame(this.boucle);
     this.visible = false;
-    this.scene.traverse((o) => { (o as T.Mesh).geometry?.dispose(); });
-    this.matieres.jeter();
-    this.gravure?.tex.dispose();
-    (this.scene.environment as T.Texture | null)?.dispose();
-    this.rendu.dispose();
+    this.suivre = null;
+    // un peu plus tard : la page suivante reprend les mêmes matières sans les préparer à nouveau
+    setTimeout(() => {
+      this.matieres.jeter();
+      this.gravure?.tex.dispose();
+      this.soleil.shadow.dispose();
+      this.cuir?.jeter();
+      this.toile.width = this.toile.height = 1;
+    }, 6000);
   }
 }
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), QY = new T.Quaternion(), V = new T.Vector3();

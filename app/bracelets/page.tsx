@@ -22,7 +22,7 @@ export default function Bracelets() {
         <ul>
           {BRACELETS.map((id, i) => (
             <li key={id} id={id}>
-              <Vue src={`/images/etal-${id}.webp`} alt={`Bracelet ${bracelets[id].nom.toLowerCase()}`} ratio="4 / 5" sizes={i ? "(max-width: 760px) 100vw, 33vw" : "(max-width: 760px) 100vw, 60vw"} />
+              <Vue src={`/images/2/etal-${id}.webp`} alt={`Bracelet ${bracelets[id].nom.toLowerCase()}`} ratio="4 / 5" sizes={i ? "(max-width: 760px) 100vw, 33vw" : "(max-width: 760px) 100vw, 60vw"} />
               <div className="etal-texte">
                 <h2>{bracelets[id].nom}</h2>
                 <p>{bracelets[id].texte}</p>

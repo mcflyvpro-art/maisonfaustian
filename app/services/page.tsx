@@ -37,7 +37,7 @@ export default async function Services() {
             <div><dt>L’eau</dt><dd>La pluie, la vaisselle, une baignade calme : oui. La plongée, la douche chaude, le sauna : non. Rincez l’acier à l’eau claire après la mer, et gardez le cuir au sec.</dd></div>
             <div><dt>Les aimants</dt><dd>Éloignez-la des enceintes, des étuis de téléphone et des fermoirs de sac. Une montre aimantée avance beaucoup. Cela se répare en quelques secondes.</dd></div>
             <div><dt>Les chocs</dt><dd>Retirez-la pour le tennis, le golf et le bricolage.</dd></div>
-            <div><dt>La nuit</dt><dd>Posez-la à plat, ou sur le côté. Elle a 42 heures devant elle.</dd></div>
+            <div><dt>La nuit</dt><dd>Posez-la à plat, ou sur le côté. Elle a 42 heures devant elle.</dd></div>
             <div><dt>Le nettoyage</dt><dd>Un chiffon doux pour la boîte. De l’eau tiède et un savon doux pour les bracelets en acier.</dd></div>
           </dl>
         </div>

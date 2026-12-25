@@ -142,6 +142,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 
 /* ---------- En-tête ---------- */
 /* Deux états seulement : transparent tout en haut, posé ensuite. La barre ne se déplace jamais. */
+:root { --tete: 72px; }
 .entete { position: fixed; z-index: 40; inset: 0 0 auto; transition: color 0.3s linear; }
 .entete::before, .entete::after { content: ""; position: absolute; z-index: -1; inset: 0; transition: opacity 0.3s linear; pointer-events: none; }
 .entete::before { opacity: 0; background: #f8f8f8; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.09); }
@@ -293,9 +294,9 @@ input[type="range"]::-moz-range-thumb { width: 38px; height: 38px; border: 0; bo
 .panier > ul > li { border-bottom: 1px solid rgba(0, 0, 0, 0.14); }
 .panier-vide { display: grid; justify-items: center; gap: 28px; min-height: 40svh; margin-top: 54px; align-content: start; }
 .ligne { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 20px 0; text-align: left; }
-.ligne-image { position: relative; width: 104px; height: 104px; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 34% 20%, #fff, #dcddde); box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.22), 0 1px 0 #fff; }
+.ligne-image { position: relative; width: 104px; height: 104px; }
 .ligne-image > img { object-fit: cover; }
-.ligne-image .montre { position: absolute; top: 50%; left: 50%; width: 122%; transform: translate(-50%, -50%); }
+.ligne-image .montre { width: 100%; }
 .ligne h3 { font-family: var(--titre); font-size: 25px; line-height: 1.15; }
 .ligne p { font-size: 15px; color: var(--graphite); }
 .ligne .ligne-prix { align-self: start; margin-top: 24px; font-size: 17px; color: var(--noir); font-variant-numeric: tabular-nums; }
@@ -335,7 +336,10 @@ input[type="range"]::-moz-range-thumb { width: 38px; height: 38px; border: 0; bo
 
 @media (max-width: 760px), (max-aspect-ratio: 10/11) {
   .photo img { object-position: var(--pos-m, 50% 50%); }
+  :root { --tete: 58px; }
   .entete > nav { height: 58px; }
+  .entete-panier { position: relative; }
+  .entete-panier span { position: absolute; top: 3px; right: -11px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 11px; }
 
   .plein-texte { inset: 34svh 0 auto; }
 

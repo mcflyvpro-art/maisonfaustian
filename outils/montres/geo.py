@@ -191,11 +191,11 @@ def vis(x, y, z, r, m='acier_poli', fente=0.):
     """tête de vis polie, fendue"""
     p = cercle(r, q=8).difference(af.rotate(box(-r*2, -r*.13, r*2, r*.13), fente, origin=(0, 0)))
     o = plaque('vis', p, z, z+r*.55, m, None, r*.14); o.location = (x, y, 0)
-    f = tour('fond', [(0, z+r*.12), (r*.96, z+r*.12)], 'noir_mat', seg=16); f.location = (x, y, 0); return [o, f]
+    f = tour('fond', [(0, z+r*.2), (r*.96, z+r*.2)], 'noir_mat', seg=24); f.location = (x, y, 0); return [o, f]
 
 def rubis(x, y, z, r, chaton=True):
-    o = [tour('rubis', [(r*.22, z-.12), (r*.26, z+.0), (r*.6, z+.07), (r*.92, z+.02), (r, z-.05)], 'rubis', seg=28), tour('trou', [(0, z-.06), (r*.24, z-.06)], 'noir_mat', seg=12)]
-    if chaton: o.append(tour('chaton', [(r, z-.05), (r*1.04, z+.06), (r*1.38, z+.06), (r*1.5, z-.02), (r*1.5, z-.1)], 'acier_poli', seg=32))
+    o = [tour('rubis', [(r*.22, z-.12), (r*.26, z+.0), (r*.6, z+.07), (r*.92, z+.02), (r, z-.05)], 'rubis', seg=56), tour('trou', [(0, z-.06), (r*.24, z-.06)], 'noir_mat', seg=12)]
+    if chaton: o.append(tour('chaton', [(r, z-.05), (r*1.04, z+.06), (r*1.38, z+.06), (r*1.5, z-.02), (r*1.5, z-.1)], 'acier_poli', seg=56))
     for q in o: q.location = (x, y, 0)
     return o
 
@@ -228,7 +228,7 @@ def coq(pivot, pied, R, z, larg=1.15):
     o = [plaque('coq', bras.difference(cercle(.42, *p)), z, z+.55, 'acier_satin', None, .16, 'acier_poli', 2, pas=.9)]
     o += rubis(*p, z+.56, .42)
     pd = tour('pied', [(larg*1.3, z+.02), (larg*1.3, 0)], 'acier_satin', seg=32); pd.location = (*q, 0); o.append(pd)
-    for s in (-1, 1): o += vis(*(q+n*s*larg*.72+d*.15), z+.5, .42, fente=30+50*s)
+    for s in (-1, 1): o += vis(*(q+n*s*larg*.72+d*.15), z+.55, .42, fente=30+50*s)
     return joindre('coq', o)
 
 # ---------- habillage commun ----------
@@ -342,13 +342,13 @@ def rotor():
     for k in range(6):
         a = 2*pi*k/6+pi/6; x, y = pol(8.1, a)
         if radians(80) < a < radians(220):
-            t = tour('tungstene', [(0, -4.5), (1.2, -4.49), (2.3, -4.42), (2.78, -4.3), (2.86, -4.15), (2.86, -3.55)], 'noir_poli', seg=64); t.location = (x, y, 0); o.append(t)
-    o += [tour('moyeu', [(0, -4.62), (1.5, -4.6), (1.75, -4.5), (2.1, -4.5), (2.3, -4.42), (2.3, -4.3)], 'acier_poli', seg=56)]
+            t = tour('tungstene', [(0, -4.5), (1.2, -4.49), (2.3, -4.42), (2.78, -4.3), (2.86, -4.15), (2.86, -3.62), (2.78, -3.54), (0, -3.5)], 'noir_poli', seg=64); t.location = (x, y, 0); o.append(t)
+    m = [tour('moyeu', [(0, -4.62), (1.5, -4.6), (1.75, -4.5), (2.1, -4.5), (2.3, -4.42), (2.3, -4.3)], 'acier_poli', seg=96), tour('axe', [(0, -3.6), (.7, -3.62), (.94, -3.74), (.94, -4.4)], 'acier_poli', seg=64)]
     for k in range(3):
         x, y = pol(1.05, 2*pi*k/3)
-        for q in vis(0, 0, 0, .3, fente=50*k): q.matrix_world = Matrix.Translation((x, y, -4.6)) @ Matrix.Rotation(pi, 4, 'Y'); o.append(q)
+        for q in vis(0, 0, 0, .3, fente=50*k): q.matrix_world = Matrix.Translation((x, y, -4.6)) @ Matrix.Rotation(pi, 4, 'Y'); m.append(q)
     t = lettres('MAISON FAUSTIAN', 1.05, 'noir_mat', 0, arc=(12.2, 0), espace=.2); t.rotation_euler = (0, pi, 0); t.location.z = -4.435; o.append(t)
-    return joindre('rotor', o)
+    a = joindre('rotor_axe', m); return joindre('rotor', o), a
 
 # ---------- bracelet pellicule, à l'échelle du 35 mm ----------
 LB = 20.; HB = LB/2; E35 = LB/35; PERF = (2.79*E35, 1.98*E35); PASP = 4.75*E35; XPERF = HB-2.01*E35-PERF[0]/2; LI = 22.*E35; YB = 21.6

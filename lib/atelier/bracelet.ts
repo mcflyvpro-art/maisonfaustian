@@ -90,7 +90,7 @@ function poser(m: T.Matrix4, q: { y: number; z: number; ty: number; tz: number }
   m.set(w * s, 0, 0, 0, 0, s * q.ty, s * ny, s * (q.y + ny * 2), 0, q.tz, nz, q.z + nz * 2, 0, 0, 0, 1);
 }
 
-const CUIR = { noir: 0.012, gris: 0.13, blanc: 0.62 };
+const CUIR = { noir: 0.026, gris: 0.13, blanc: 0.62 };
 export type Cuir = keyof typeof CUIR;
 
 /** Bracelet en cuir : les mêmes perforations, percées dans le cuir, et les images marquées en creux. */
@@ -143,9 +143,11 @@ export class Perfore {
     this.groupe.add(this.boucle);
     this.plier(0);
   }
+  jeter() { this.brins.forEach((b) => b.geo.dispose()); this.boucle.geometry.dispose(); this.matiere.dispose(); }
   couleur(c: Cuir) {
     this.matiere.color.setRGB(CUIR[c], CUIR[c], CUIR[c]);
-    this.matiere.roughness = c === "noir" ? 0.5 : 0.7;
+    this.matiere.roughness = c === "noir" ? 0.46 : 0.7;
+    this.matiere.specularIntensity = c === "noir" ? 1 : 0.55;
   }
   plier(t: number) {
     const c = new Chemin(t), ferme = 1 - t;

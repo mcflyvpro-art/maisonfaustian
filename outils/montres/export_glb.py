@@ -20,13 +20,17 @@ def lisser(o):
         s=np.zeros(n); k=np.zeros(n)
         for i,j in ((0,1),(1,0)): q=ok[e[:,j]]; np.add.at(s,e[q,i],v[e[q,j]]); np.add.at(k,e[q,i],1)
         f=(~ok)&(k>0); v[f]=s[f]/k[f]; ok=ok|f
-    # un passage de lissage
-    s=v.copy()*2; k=np.full(n,2.)
-    for i,j in ((0,1),(1,0)): np.add.at(s,e[:,i],v[e[:,j]]); np.add.at(k,e[:,i],1)
-    v=s/k; c[:,:3]=v[:,None]; a.data.foreach_set('color',c.ravel())
+    # quelques passages de lissage : on ne doit pas deviner le quadrillage
+    for _ in range(4):
+        s=v.copy()*2; k=np.full(n,2.)
+        for i,j in ((0,1),(1,0)): np.add.at(s,e[:,i],v[e[:,j]]); np.add.at(k,e[:,i],1)
+        v=s/k
+    c[:,:3]=v[:,None]; a.data.foreach_set('color',c.ravel())
 def ecrire(nom, objs):
     for o in objs:
         if 'ao' in o.data.color_attributes: lisser(o)
+        # les faces planes gardent une normale bien droite : le dégradé reste dans l'arête, sans bavure sur le plat
+        w=o.modifiers.new('plat','WEIGHTED_NORMAL'); w.mode='FACE_AREA'; w.weight=100; w.thresh=.01; w.keep_sharp=True
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     f=S+nom+'-brut.glb'
@@ -51,7 +55,7 @@ if __name__=='__main__':
         for k,x in o.items(): x.name=k; x.data.name=k
         print(nom,sum(tris().values()),{k:len(x.data.loop_triangles) for k,x in o.items()},round(time.time()-t)); ecrire(nom,L)
     if not quoi or 'commun' in quoi:
-        geo.reset(); o={'boite':boite(),'lunette':lunette(),'couronne':couronne_remontoir(),'fond':fond(),'mouvement':mouvement(),'rotor':rotor()}
+        geo.reset(); o={'boite':boite(),'lunette':lunette(),'couronne':couronne_remontoir(),'fond':fond(),'mouvement':mouvement(),}; o['rotor'],o['rotor_axe']=rotor()
         for m in bpy.data.materials: m.use_nodes=True
         L=objets(o); cuire(L)
         o['verre']=geo.verre(); a={'maillon':maillon(),'attache':attache(),'fermoir':fermoir()}
@@ -63,4 +67,4 @@ if __name__=='__main__':
         for v in [x for x in bpy.data.objects if x.name.startswith('verre_fond')]: o['verre_fond']=v; v.parent=None
         o.update(a)
         for k,x in o.items(): x.name=k; x.data.name=k
-        print('commun',{k:len(x.data.loop_triangles) for k,x in o.items() if x.data.calc_loop_triangles() is None}); ecrire('commun',[o[k] for k in ('boite','lunette','couronne','verre','maillon','attache','fermoir')]); ecrire('dos',[o[k] for k in ('fond','mouvement','rotor','verre_fond')])
+        print('commun',{k:len(x.data.loop_triangles) for k,x in o.items() if x.data.calc_loop_triangles() is None}); ecrire('commun',[o[k] for k in ('boite','lunette','couronne','verre','maillon','attache','fermoir')]); ecrire('dos',[o[k] for k in ('fond','mouvement','rotor','rotor_axe','verre_fond')])

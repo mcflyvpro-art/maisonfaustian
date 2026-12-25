@@ -2,35 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
+import { preload } from "react-dom";
 import Plateau from "./Plateau";
-import type { Atelier, Vue } from "@/lib/atelier";
+import type { Atelier } from "@/lib/atelier";
+import { CHEMIN, etape } from "@/lib/atelier/course";
 
-type Cle = Vue & { t: number; cible: [number, number, number] };
-
-/** Le chemin de la caméra : au ras de la croix de Malte, puis on recule jusqu'à voir la montre entière. */
-export const CHEMIN: Cle[] = [
-  { t: 0, yaw: -28, pitch: 50, taille: 23, cible: [-1.2, -4.6, 0.6] },
-  { t: 0.34, yaw: 16, pitch: 44, taille: 27, cible: [0.4, -2.4, 0.6] },
-  { t: 0.68, yaw: 8, pitch: 22, taille: 42, cible: [0, -0.6, 0] },
-  { t: 1, yaw: 0, pitch: 0, taille: 62, cible: [0, 0, 0] },
-];
-const lire = (k: Cle) => [k.yaw, k.pitch, Math.log(k.taille), ...k.cible];
-
-/** Courbe lisse qui passe par chaque étape, sans arrêt entre elles. */
-export function etape(t: number): Vue {
-  const u = Math.min(1, Math.max(0, t));
-  let i = 0;
-  while (i < CHEMIN.length - 2 && u > CHEMIN[i + 1].t) i++;
-  const a = CHEMIN[i], b = CHEMIN[i + 1], h = b.t - a.t, x = (u - a.t) / h;
-  const pente = (j: number) => {
-    if (!j || j === CHEMIN.length - 1) return lire(CHEMIN[j]).map(() => 0);
-    const p = lire(CHEMIN[j - 1]), n = lire(CHEMIN[j + 1]), d = CHEMIN[j + 1].t - CHEMIN[j - 1].t;
-    return p.map((v, k) => (n[k] - v) / d);
-  };
-  const A = lire(a), B = lire(b), ma = pente(i), mb = pente(i + 1), x2 = x * x, x3 = x2 * x;
-  const v = A.map((_, k) => (2 * x3 - 3 * x2 + 1) * A[k] + (x3 - 2 * x2 + x) * h * ma[k] + (-2 * x3 + 3 * x2) * B[k] + (x3 - x2) * h * mb[k]);
-  return { yaw: v[0], pitch: v[1], taille: Math.exp(v[2]), cible: [v[3], v[4], v[5]] };
-}
+/** Images de la même course, une tous les quarts : elles suivent le doigt tant que la 3D n'est pas arrivée. */
+const REPERES = [0, 0.25, 0.5, 0.75, 1];
 
 /** L'ouverture de l'accueil. On recule en faisant défiler ; la montre marche pendant ce temps. */
 export default function Ouverture({ debut, nom, href }: { debut: ReactNode; nom: string; href: string }) {
@@ -38,21 +16,29 @@ export default function Ouverture({ debut, nom, href }: { debut: ReactNode; nom:
   const scene = useRef<HTMLDivElement>(null);
   const atelier = useRef<Atelier | null>(null);
   const suivre = useRef(() => {});
+  // les fichiers de la montre partent avec la page, sans attendre le reste
+  preload("/3d/commun.glb", { as: "fetch", crossOrigin: "anonymous" });
+  preload("/3d/instant.glb", { as: "fetch", crossOrigin: "anonymous" });
 
   useEffect(() => {
-    let demande = 0;
+    let demande = 0, dernier = -1;
     const lire = () => {
       demande = 0;
       const el = cadre.current, s = scene.current;
       if (!el || !s) return;
-      const r = el.getBoundingClientRect(), course = r.height - s.offsetHeight;
+      const r = el.getBoundingClientRect(), course = r.height - s.offsetHeight - parseFloat(getComputedStyle(el).paddingTop);
       const u = Math.min(1, Math.max(0, -r.top / Math.max(1, course * 0.86)));
-      const v = etape(u), a = s.clientWidth / s.clientHeight;
-      // sur une tablette debout, on recule un peu plus pour laisser la place au nom
-      if (a > 0.58 && a < 1) v.taille *= 1 + 0.3 * u;
-      atelier.current?.viser(v);
       s.toggleAttribute("data-parti", u > 0.03);
-      s.toggleAttribute("data-arrive", u > 0.985);
+      s.toggleAttribute("data-arrive", u > 0.97);
+      const a = s.clientWidth / s.clientHeight, v = etape(u, a);
+      if (atelier.current) { atelier.current.viser(v); return; }
+      if (u === dernier) return;
+      dernier = u;
+      s.querySelectorAll<HTMLElement>(".ouverture3d-repere").forEach((o, k) => {
+        const x = u * (REPERES.length - 1) - k + 1, vu = Math.min(1, Math.max(0, x));
+        o.style.opacity = String(k ? vu * vu * (3 - 2 * vu) : 1);
+        o.style.transform = `scale(${Math.max(1, etape(REPERES[k], a).taille / v.taille).toFixed(4)})`;
+      });
     };
     const planifier = () => { if (!demande) demande = requestAnimationFrame(lire); };
     suivre.current = lire;
@@ -70,10 +56,21 @@ export default function Ouverture({ debut, nom, href }: { debut: ReactNode; nom:
     <div className="ouverture3d" ref={cadre}>
       <div className="ouverture3d-scene" ref={scene}>
         <Plateau
-          habit={HABIT} vue={CHEMIN[0]} tourner={false} preload
-          affiche={{ pc: "/images/ouverture.webp", tel: "/images/ouverture-tel.webp" }}
+          habit={HABIT} vue={CHEMIN[0]} tourner={false}
           alt="La croix de Malte et le doigt qui la pousse, au cœur de la montre L’Instant"
-          onAtelier={(a) => { atelier.current = a; a?.raideur(70); suivre.current(); }}
+          dessous={REPERES.map((_, k) => (
+            <picture key={k} className="ouverture3d-repere">
+              <source media="(max-width: 760px), (max-aspect-ratio: 10/11)" srcSet={`/images/ouverture/tel-${k}.webp`} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/images/ouverture/pc-${k}.webp`} alt={k ? "" : "La croix de Malte et le doigt qui la pousse, au cœur de la montre L’Instant"} fetchPriority={k ? "low" : "high"} decoding="async" />
+            </picture>
+          ))}
+          onAtelier={(a) => {
+            atelier.current = a;
+            if (!a) return suivre.current();
+            // la montre arrive exactement là où en est la page, puis suit le doigt
+            a.raideur(70); suivre.current(); a.sauter();
+          }}
         />
         <div className="ouverture3d-debut">{debut}</div>
         <div className="ouverture3d-fin">

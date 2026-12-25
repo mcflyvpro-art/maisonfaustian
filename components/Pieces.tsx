@@ -6,36 +6,44 @@ import type { Atelier, Vue } from "@/lib/atelier";
 import { PIECES } from "@/lib/atelier/pieces";
 import type { Modele } from "@/lib/catalogue";
 
-/** La montre s'ouvre quand on arrive devant. On touche une pièce, elle vient au premier plan et s'explique. */
-const FERMEE = { large: { yaw: -30, pitch: 30, taille: 76, cible: [0, 0, -7] } as Vue, haut: { yaw: -22, pitch: 40, taille: 60, cible: [0, 0, -6] } as Vue };
-const OUVERTE = { large: { yaw: -58, pitch: 15, taille: 92, cible: [0, 0, 1] } as Vue, haut: { yaw: -15, pitch: 64, taille: 90, cible: [0, 0, 9] } as Vue };
+/**
+ * La montre s'ouvre quand on arrive devant, puis chaque pièce vient au premier plan et s'explique.
+ * À l'ordinateur on touche la pièce, ou son nom. Au téléphone on fait glisser une pellicule sous le pouce : l'image
+ * qui passe devant la fenêtre est celle que l'on voit en grand.
+ */
+const FERMEE = { large: { yaw: -30, pitch: 30, taille: 76, cible: [0, 0, -7] } as Vue, haut: { yaw: -22, pitch: 40, taille: 66, cible: [0, 0, -6] } as Vue };
+const OUVERTE = { large: { yaw: -58, pitch: 15, taille: 92, cible: [0, 0, 1] } as Vue, haut: { yaw: -50, pitch: 38, taille: 138, cible: [0, 0, 1] } as Vue };
+const TEL = "(max-width: 760px), (max-aspect-ratio: 10/11)";
 
 export default function Pieces({ modele }: { modele: Modele }) {
   const pieces = PIECES[modele.id];
   const atelier = useRef<Atelier | null>(null);
-  const bloc = useRef<HTMLDivElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
   const boutons = useRef<(HTMLButtonElement | null)[]>([]);
   const [ouverte, setOuverte] = useState(false);
   const [i, setI] = useState<number | null>(null);
   const [prete, setPrete] = useState(false);
+  const film = useRef<HTMLDivElement>(null);
+  const [cran, setCran] = useState(0);
+  const cuir = modele.choix.bracelet !== "pellicule";
+  const dit = (p: (typeof pieces)[number]) => (cuir && p.cuir ? p.cuir : p);
   const etat = useRef({ ouverte, i });
   etat.current = { ouverte, i };
   const piece = i === null ? null : pieces[i];
 
-  const haut = () => !!cadre.current && cadre.current.clientWidth < cadre.current.clientHeight * 1.05;
+  const tel = () => matchMedia(TEL).matches;
 
   /** met la scène dans l'état demandé */
   const regler = useCallback((net = false) => {
     const a = atelier.current;
     if (!a) return;
-    const h = haut(), { ouverte: o, i: k } = etat.current, p = k === null ? null : PIECES[modele.id][k];
-    a.raideur(p ? 15 : 9);
+    const h = tel(), { ouverte: o, i: k } = etat.current, p = k === null ? null : PIECES[modele.id][k];
+    a.raideur(p ? (h ? 38 : 15) : h ? 18 : 9);
     a.ouvrir(o, net, h);
     a.derouler(o && !h && !p, net);
     a.choisir(p?.id ?? null);
-    const v = p ? { ...p.vue, taille: p.vue.taille * (h ? 1.12 : 1.18), x: h ? 0 : 0.13, y: 0 } : { ...(o ? OUVERTE : FERMEE)[h ? "haut" : "large"] };
-    a.viser(v, net);
+    if (p) a.viserPiece(p.id, h ? { l: 0.84, h: 0.84 } : { l: 0.54, h: 0.72, x: 0.16 }, net);
+    else a.viser((o ? OUVERTE : FERMEE)[h ? "haut" : "large"], net);
   }, [modele.id]);
 
   useEffect(() => regler(), [ouverte, i, regler]);
@@ -47,17 +55,41 @@ export default function Pieces({ modele }: { modele: Modele }) {
     let attente: ReturnType<typeof setTimeout>;
     const vu = new IntersectionObserver(([e]) => {
       clearTimeout(attente);
-      if (e.intersectionRatio > 0.55) attente = setTimeout(() => { setOuverte(true); vu.disconnect(); }, 650);
-    }, { threshold: [0, 0.56, 0.8] });
+      if (e.intersectionRatio > 0.45) attente = setTimeout(() => {
+        vu.disconnect();
+        if (tel()) { if (film.current && film.current.scrollLeft < 10) aller(1); }
+        else setOuverte(true);
+      }, 600);
+    }, { threshold: [0, 0.2, 0.46, 0.8] });
     vu.observe(el);
     return () => { clearTimeout(attente); vu.disconnect(); };
   }, [prete]);
+
+  /** amène une image de la pellicule devant la fenêtre */
+  const aller = (n: number) => {
+    const f = film.current, l = f?.querySelector("li")?.offsetWidth ?? 0;
+    f?.scrollTo({ left: n * l, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  // la pellicule commande : première image, la montre ; deuxième, la montre ouverte ; ensuite une pièce par image
+  useEffect(() => {
+    const f = film.current;
+    if (!f) return;
+    const lire = () => {
+      if (!tel()) return;
+      const l = f.querySelector("li")?.offsetWidth ?? 1, n = Math.max(0, Math.min(pieces.length + 1, Math.round(f.scrollLeft / l)));
+      setCran(n);
+      setOuverte(n > 0);
+      setI(n > 1 ? n - 2 : null);
+    };
+    f.addEventListener("scroll", lire, { passive: true });
+    return () => f.removeEventListener("scroll", lire);
+  }, [pieces.length]);
 
   // les repères suivent les pièces, image par image
   const suivre = useCallback(() => {
     const a = atelier.current;
     if (!a) return;
-    const montrer = etat.current.i === null && a.ouverture > 0.72;
+    const montrer = etat.current.i === null && a.ouverture > 0.72 && !tel();
     cadre.current?.toggleAttribute("data-reperes", montrer);
     if (!montrer) return;
     PIECES[modele.id].forEach((p, k) => {
@@ -79,26 +111,24 @@ export default function Pieces({ modele }: { modele: Modele }) {
   const toucher = (e: React.MouseEvent) => {
     const a = atelier.current, el = cadre.current;
     if (!a || !el || (e.target as Element).closest("button") || Math.hypot(e.clientX - depart.current[0], e.clientY - depart.current[1]) > 6) return;
-    if (!ouverte) return setOuverte(true);
+    if (!ouverte) return tel() ? aller(1) : setOuverte(true);
     if (i !== null) return;
     const r = el.getBoundingClientRect(), id = a.sous(e.clientX - r.left, e.clientY - r.top);
     if (id) choisir(pieces.findIndex((p) => p.id === id));
   };
-  // au téléphone, la pièce et son texte tiennent ensemble à l'écran
   const choisir = (k: number) => {
+    if (tel()) return aller(k + 2);
     setOuverte(true);
     setI(k);
-    const b = bloc.current;
-    if (b && innerWidth < 761 && etat.current.i === null) scrollTo({ top: scrollY + b.getBoundingClientRect().top - 58, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const pas = (d: number) => setI((x) => ((x ?? 0) + d + pieces.length) % pieces.length);
 
   return (
-    <div className="pieces" ref={bloc} data-choix={piece ? "" : undefined} data-ouverte={ouverte || undefined}>
+    <div className="pieces" data-choix={piece ? "" : undefined} data-ouverte={ouverte || undefined}>
       <div className="pieces-cadre" ref={cadre} onPointerDownCapture={(e) => { depart.current = [e.clientX, e.clientY]; }} onClick={toucher}>
         <Plateau
           habit={modele.choix} vue={FERMEE.large} borne={84} sizes="100vw"
-          affiche={{ pc: `/images/pieces-${modele.id}.webp`, tel: `/images/pieces-${modele.id}-tel.webp` }}
+          affiche={{ pc: `/images/2/pieces-${modele.id}.webp`, tel: `/images/2/pieces-${modele.id}-tel.webp` }}
           alt={`La montre ${modele.nom}, qui s’ouvre pièce par pièce`}
           onAtelier={(a) => { atelier.current = a; if (a) { a.suivre = suivre; regler(true); } setPrete(!!a); }}
         >
@@ -113,13 +143,35 @@ export default function Pieces({ modele }: { modele: Modele }) {
           </ul>
         </Plateau>
       </div>
+      <div className="bande">
+        <div className="bande-film" ref={film}>
+          <ol style={{ "--n": pieces.length + 2, "--vues": `url(/images/bande-${modele.id}.webp)` } as React.CSSProperties}>
+            {["La montre", "La montre ouverte", ...pieces.map((p) => p.nom)].map((nom, k) => (
+              <li key={nom} style={{ "--k": k } as React.CSSProperties}><button type="button" aria-label={nom} aria-pressed={k === cran} onClick={() => aller(k)} /></li>
+            ))}
+          </ol>
+        </div>
+        <span className="bande-fenetre" aria-hidden="true" />
+      </div>
+      <div className="legendes">
+        <div data-vue={cran === 0 || undefined}><h3 className="titre">La montre</h3><p>Faites glisser la pellicule. La montre s’ouvre, puis chaque pièce passe devant vous.</p></div>
+        <div data-vue={cran === 1 || undefined}><h3 className="titre">Ouverte</h3><p>{pieces.length} pièces ou groupes de pièces, du verre jusqu’au fond.</p></div>
+        {pieces.map((p, k) => (
+          <div key={p.id} data-vue={cran === k + 2 || undefined}>
+            <h3 className="titre">{p.nom}</h3>
+            <p>{dit(p).texte}</p>
+            {p.cinema && <p>{p.cinema}</p>}
+            <p className="matiere-ligne">{dit(p).matiere}</p>
+          </div>
+        ))}
+      </div>
       <div className="pieces-panneau" aria-live="polite">
         {piece ? (
           <div className="pieces-fiche" key={piece.id}>
             <h3 className="titre">{piece.nom}</h3>
-            <p>{piece.texte}</p>
+            <p>{dit(piece).texte}</p>
             {piece.cinema && <p>{piece.cinema}</p>}
-            <p className="matiere-ligne">{piece.matiere}</p>
+            <p className="matiere-ligne">{dit(piece).matiere}</p>
           </div>
         ) : (
           <div className="pieces-fiche" key={ouverte ? "o" : "f"}>

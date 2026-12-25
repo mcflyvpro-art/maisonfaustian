@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Edito, Etapes, Vignette } from "@/components/Blocs";
+import { Edito, Etapes } from "@/components/Blocs";
 import Pan from "@/components/Pan";
+import Vignette from "@/components/Vignette";
 import Vue from "@/components/Vue";
-import { article } from "@/lib/carnet";
+import { article } from "@/lib/journal";
 import { ROUAGE } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Entretien et garantie", description: "Remonter, régler, nettoyer et faire réviser votre montre Maison Faustian. Ce que couvre la garantie de deux ans." };
@@ -81,7 +82,7 @@ export default function Services() {
         <p className="suite">La garantie légale de conformité s’applique pendant deux ans à compter de la livraison. <Link className="lien-texte" href="/conditions-de-vente">Conditions de vente</Link></p>
       </Pan>
 
-      <Pan className="aere serre"><Vignette a={article("garder-une-montre-vingt-ans")!} grande /></Pan>
+      <Pan className="aere serre"><Vignette a={article("garder-une-montre-vingt-ans")!} forme="une" /></Pan>
     </>
   );
 }

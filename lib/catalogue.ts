@@ -104,7 +104,7 @@ export const modeles: Modele[] = [
     porter: "Sur cuir noir avec une veste, sur grains de riz avec une chemise ouverte.",
     portrait: { src: "/images/garoupe-riz.webp", alt: "La Garoupe sur bracelet grains de riz, au soleil" },
     details: [
-      { titre: "Des index à facettes", texte: "Chaque bâton est taillé sur quatre faces, poli, puis fixé sur le cadran. À midi, ils sont deux.", src: "/images/index.webp", alt: "Les index noirs à facettes autour de midi" },
+      { titre: "Des index à facettes", texte: "Chaque bâton est taillé sur quatre faces, poli, puis fixé sur le cadran. À midi, ils sont deux.", src: "/images/garoupe-heures.webp", alt: "Les index noirs de la Garoupe, au ras de la lunette" },
       { titre: "Des cornes courbes", texte: "Elles descendent vers le poignet au lieu de dépasser. La montre paraît plus petite et tient mieux en place.", src: "/images/garoupe-corne.webp", alt: "La courbe d’une corne en acier poli" },
       { titre: "Un cuir qui vieillit bien", texte: "Du veau pleine fleur, cousu ton sur ton. Il fonce et s’assouplit pendant les premières semaines.", src: "/images/cuir.webp", alt: "Les coutures du bracelet en cuir noir" },
     ],
@@ -125,7 +125,7 @@ export const modeles: Modele[] = [
     details: [
       { titre: "Des aiguilles à deux faces", texte: "Un côté poli, un côté satiné. Quand l’un s’éteint, l’autre s’allume : on lit l’heure avec très peu de lumière.", src: "/images/aiguilles.webp", alt: "Les aiguilles dauphine de l’Estérel, de très près" },
       { titre: "Une couronne cannelée", texte: "Trente-quatre cannelures, assez profondes pour être saisies du bout des doigts.", src: "/images/esterel-couronne.webp", alt: "La couronne cannelée de l’Estérel" },
-      { titre: "Un soleillage noir", texte: "Un brossage en rayons, du centre vers le bord. C’est lui qui fait tourner la lumière.", src: "/images/fin-soleillage.webp", alt: "Le brossage en rayons du cadran noir" },
+      { titre: "Un soleillage noir", texte: "Un brossage en rayons, du centre vers le bord. C’est lui qui fait tourner la lumière.", src: "/images/esterel-soleil.webp", alt: "Le cadran noir de l’Estérel, une moitié dans la lumière" },
     ],
   },
   {
@@ -142,9 +142,9 @@ export const modeles: Modele[] = [
     porter: "Tous les jours, avec tout. Le cuir gris suit le cadran, les grains de riz en font une montre de fête.",
     portrait: { src: "/images/rade-riz.webp", alt: "La Rade sur bracelet grains de riz" },
     details: [
-      { titre: "Un compteur creusé", texte: "Il est plus bas que le cadran, et son fond est azuré : des cercles serrés, où la lumière dessine une croix.", src: "/images/fin-azurage.webp", alt: "Les sillons concentriques du compteur des secondes" },
+      { titre: "Un compteur creusé", texte: "Il est plus bas que le cadran, et son fond est azuré : des cercles serrés, où la lumière dessine une croix.", src: "/images/rade-compteur.webp", alt: "Le compteur des secondes et ses sillons, vus de près" },
       { titre: "Un cuir velouté", texte: "Du veau gris, ouvert en surface, aux coutures claires. C’est le plus souple de nos trois cuirs.", src: "/images/bracelet-cuir-gris.webp", alt: "Le bracelet en cuir gris" },
-      { titre: "Neuf rangs de grains", texte: "Le bracelet en acier se change sans outil. Il coule sur le poignet et ne pince pas.", src: "/images/fin-satin.webp", alt: "Les grains polis et les maillons satinés du bracelet" },
+      { titre: "Neuf rangs de grains", texte: "Le bracelet en acier se change sans outil. Il coule sur le poignet et ne pince pas.", src: "/images/rade-maille.webp", alt: "Les grains du bracelet en acier, sous les cornes de la Rade" },
     ],
   },
 ];

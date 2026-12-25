@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pieces import *
 from film import STUDIO
-OUT='/home/claude/lab/render/out/n/'
+OUT=os.path.dirname(os.path.abspath(__file__))+'/out/n/'
 K=1.0; S=None
 def P(n,w,h,spp=28,**kw):
     if K==1 and os.path.exists(OUT+n+'.png'): return
@@ -111,11 +111,11 @@ def balancier(frames=range(0,25)):
     camera((-1.9,-3.7,3.6),(-.36,-.55,.2),lens=128,fstop=1.3,focus=(-.40,-.72,.22)); s=bpy.context.scene; s.render.use_persistent_data=False
     A=radians(105)
     for i in frames:
-        if os.path.exists(OUT+f'bal_{i:02d}.png') and K==1: continue
+        if isinstance(i,int) and os.path.exists(OUT+f'bal_{i:02d}.png') and K==1: continue
         th=-A*cos(pi*i/24); e.rotation_euler.z=th
         for k in range(n):
             t=k/(n-1); r_=.05+.20*t; a=2*pi*11*t+th*(1-t); c=1+.10*(th/A)*sin(pi*t); pts[k].co=(bx+r_*c*cos(a),by+r_*c*sin(a),.245,1)
-        P(f'bal_{i:02d}',880,880,12)
+        P(f'bal_{i:02d}' if isinstance(i,int) else f'bah_{int(i):02d}',880,880,12)
 def profil():
     """les plans cotes : face et profil, un jeu par montre"""
     for m,c in (('',M['garoupe']),('-esterel',M['esterel']),('-rade',M['rade'])):
@@ -142,7 +142,7 @@ def ecrin():
     text('MAISON FAUSTIAN',.62,-.1,1.72,bsdf('estampe',.42,1,.35),l) if True else None
     ground(bsdf('sol',.42,0,.75),z); env([(140,46,44,44,28,1.5),(-30,40,26,40,16,1.4),(205,20,12,46,12,1.2)],base=.14); sun((.6,-.35,-.72),2.6,1.4)
     camera((-7.5,-24,17),(1.0,.5,-1.7),lens=62,fstop=2,focus=(0,-1.2,.6)); P('ecrin',2000,1400)
-JOBS=dict(nuit=lumiere_noire,trio=trio,pieces=pieces,piecesp=lambda:pieces(True),aiguilles=aiguilles,index=index_blanc,fin=finitions,lum=lumiere,bal=balancier,profil=profil,ecrin=ecrin)
+JOBS=dict(baldemi=lambda:balancier([k+.5 for k in range(24)]),nuit=lumiere_noire,trio=trio,pieces=pieces,piecesp=lambda:pieces(True),aiguilles=aiguilles,index=index_blanc,fin=finitions,lum=lumiere,bal=balancier,profil=profil,ecrin=ecrin)
 if __name__=='__main__':
     a=sys.argv[1:]; n=a[0]
     if len(a)>1: K=float(a[1]); S=int(a[2])

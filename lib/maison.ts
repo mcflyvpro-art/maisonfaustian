@@ -20,8 +20,8 @@ export const ateliers = [
       "Chaque montre commence au crayon, puis en volume. La courbe des cornes et la largeur des index se règlent au dixième de millimètre.",
       "Un modèle en résine se porte ensuite pendant plusieurs jours. Une montre réussie à l’écran peut être trop haute sous une manche, et cela ne se voit qu’au poignet.",
     ],
-    image: "/images/plan.webp",
-    alt: "La montre vue de face, comme sur un plan",
+    image: "/images/dessin/croquis.webp",
+    alt: "Une montre dessinée au crayon",
     fond: true,
   },
   {
@@ -31,8 +31,8 @@ export const ateliers = [
       "L’acier 316L est usiné dans la masse, puis poli à la main. Une corne demande autant de passages que toute la carrure.",
       "Le satinage vient en dernier, toujours dans le même sens. L’arête entre le poli et le satiné doit rester nette : c’est elle que l’œil suit.",
     ],
-    image: "/images/garoupe-corne.webp",
-    alt: "La courbe d’une corne en acier poli",
+    image: "/images/couronne-signe.webp",
+    alt: "La couronne en acier, le signe de la maison en relief",
   },
   {
     nom: "Le cadran et les aiguilles",
@@ -41,8 +41,8 @@ export const ateliers = [
       "Le soleillage est brossé du centre vers le bord, sur un disque plus fin qu’une pièce de monnaie. Les index sont taillés à facettes et posés un par un.",
       "Les aiguilles sont pliées sur leur longueur. Un pli mal centré se voit tout de suite, car une moitié paraît plus large que l’autre.",
     ],
-    image: "/images/aiguilles.webp",
-    alt: "Les aiguilles dauphine, de très près",
+    image: "/images/esterel-lunette.webp",
+    alt: "Des index argentés sur un cadran noir, au ras de la lunette",
   },
   {
     nom: "Le cuir",
@@ -51,8 +51,8 @@ export const ateliers = [
       "Le veau est coupé, aminci sur les bords et cousu au point sellier, à deux aiguilles. Si un point lâche, les autres tiennent.",
       "Les tranches sont teintes puis lissées plusieurs fois, jusqu’à ce que l’on ne sente plus les couches de cuir sous le doigt.",
     ],
-    image: "/images/cuir.webp",
-    alt: "Les coutures d’un bracelet en cuir noir",
+    image: "/images/cuir-attache.webp",
+    alt: "Le bracelet en cuir noir à la sortie des cornes",
   },
   {
     nom: "L’assemblage et le réglage",

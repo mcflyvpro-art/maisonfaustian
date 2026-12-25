@@ -58,7 +58,7 @@ export default function Bracelets() {
           <p>Le cuir est plus chaud, plus léger, plus discret. Il n’aime ni l’eau ni la grande chaleur, et il faut le remplacer au bout de deux ou trois ans s’il est porté chaque jour.</p>
           <p>L’acier va dans la mer et dure aussi longtemps que la montre. Il pèse plus lourd, et il prend de fines rayures qui finissent par se fondre les unes dans les autres.</p>
           <p>On peut garder les deux : l’acier de mai à septembre, le cuir le reste de l’année.</p>
-          <Link className="lien" href="/carnet/grains-de-riz">L’histoire du grain de riz</Link>
+          <Link className="lien" href="/journal/grains-de-riz">L’histoire du grain de riz</Link>
         </Edito>
       </Pan>
     </>

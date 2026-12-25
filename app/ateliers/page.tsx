@@ -21,7 +21,7 @@ export default function Ateliers() {
           {ateliers.map((a) => (
             <li key={a.nom}>
               <div className={a.fond ? "trajet-image plan" : "trajet-image"}>
-                <Vue src={a.image === "HORLOGER" ? HORLOGER : a.image} alt={a.alt} ratio="1" sizes="(max-width: 760px) 100vw, 40vw" position={a.image === "HORLOGER" ? "62% 50%" : undefined} />
+                <Vue src={a.image === "HORLOGER" ? HORLOGER : a.image} alt={a.alt} ratio={a.fond ? "13 / 15" : "1"} sizes="(max-width: 760px) 100vw, 40vw" position={a.image === "HORLOGER" ? "62% 50%" : undefined} />
               </div>
               <div className="trajet-texte">
                 <h2 className="titre">{a.nom}</h2>

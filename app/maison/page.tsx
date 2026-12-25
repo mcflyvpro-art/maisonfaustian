@@ -2,13 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Edito } from "@/components/Blocs";
+import Dessin from "@/components/Dessin";
 import Iris from "@/components/Iris";
 import Pan from "@/components/Pan";
 import Photo from "@/components/Photo";
+import SigneTrace from "@/components/SigneTrace";
 import Vue from "@/components/Vue";
-import { AVIGNON, ECUME, MER, PROJECTEUR, ROUAGE, VILLAGE } from "@/lib/photos";
+import { LOUPE, OBJECTIF, RUELLE, VILLAGE } from "@/lib/photos";
 
-export const metadata: Metadata = { title: "La maison", description: "Charles et Samuel, deux Avignonnais, se sont rencontrés à l’internat et ont parlé de montres pendant trois ans. Puis ils ont voulu faire les leurs." };
+export const metadata: Metadata = { title: "La maison", description: "Charles et Samuel ont grandi dans le Sud. Ils se sont rencontrés à l’internat, ont parlé de montres et de films pendant trois ans, puis ils ont voulu faire leurs montres." };
+
+const valeurs: [string, string][] = [
+  ["L’élégance", "À la française, donc sans élever la voix. Rien sur le cadran qui ne serve à lire l’heure."],
+  ["La lumière", "Le cinéma nous l’a apprise. Nous dessinons les reflets d’une montre avant de dessiner ses contours."],
+  ["La durée", "Un dessin qui ne suit pas la mode, un mouvement qui se répare. Une montre se garde."],
+  ["Le juste prix", "La meilleure qualité possible, au meilleur prix possible. S’il faut choisir, nous enlevons une fonction, jamais une finition."],
+  ["La franchise", "Nous disons ce qui est fait, et où. Nous disons aussi ce qui ne l’est pas encore."],
+];
 
 const choix: [string, string][] = [
   ["Pas de date", "Un guichet coupe un index et déséquilibre le cadran. Votre téléphone connaît la date."],
@@ -21,34 +31,34 @@ const choix: [string, string][] = [
 export default function Maison() {
   return (
     <>
-      <Pan forme="colle" className="plein plein-milieu">
-        <Photo src={MER} alt="Un voilier au mouillage sur une mer calme" position="70% 100%" positionMobile="82% 100%" preload />
+      <Pan ton="sombre" forme="colle" className="plein plein-milieu">
+        <Photo src={RUELLE} alt="Les murs du palais des Papes, à Avignon, vus en levant la tête" position="50% 60%" positionMobile="52% 50%" preload />
         <div className="plein-texte"><h1>La maison</h1></div>
       </Pan>
 
       <Pan forme="vague" className="recit">
         <p>
-          Nous sommes d’Avignon tous les&nbsp;deux. Nous nous sommes rencontrés au lycée, à l’internat, et nous sommes devenus
-          amis en parlant de montres.
+          Nous sommes Charles et&nbsp;Samuel. Nous avons grandi dans le Sud, nous nous sommes rencontrés à l’internat, et nous sommes
+          devenus amis en parlant de montres.
         </p>
       </Pan>
 
-      <Pan className="aere">
-        <Edito image={<Vue src={AVIGNON} alt="Le pont Saint-Bénézet, à Avignon" ratio="4 / 5" forme="voute" glisse position="50% 82%" />}>
+      <Pan className="aere pan-fauteuils">
+        <Dessin nom="fauteuils" alt="Deux fauteuils de cinéma vus de dos, au nom de Samuel et de Charles, dessinés au crayon" l={1700} h={1190} sizes="(max-width: 760px) 100vw, 1000px" legende="Les fauteuils sont encore vides. Nos portraits arrivent." />
+        <div className="deux-colonnes">
           <p>
             Cela a duré trois ans. Le soir, l’un trouvait une montre et l’autre la démontait en paroles&nbsp;: la boîte, le cadran, la
             forme des aiguilles, ce que nous aurions fait autrement.
           </p>
           <p>
             Nous avons appris en regardant et en lisant, jusqu’à comprendre comment un échappement découpe le temps, et pourquoi une
-            simple facette suffit à faire vivre une aiguille.
+            simple facette suffit à faire vivre une aiguille. À force d’en parler, nous avons fini par vouloir le faire.
           </p>
-          <p>À force de dire ce que nous aurions fait autrement, nous avons fini par vouloir le faire.</p>
-        </Edito>
+        </div>
       </Pan>
 
       <Pan className="panorama">
-        <Vue src={ROUAGE} alt="Un mouvement ouvert et un tournevis d’horloger" ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" glisse position="40% 50%" />
+        <Vue src={LOUPE} alt="Un horloger, la loupe sur les lunettes, au-dessus d’un mouvement" ratio="21 / 10" ratioMobile="4 / 5" sizes="100vw" glisse position="38% 50%" />
         <p className="panorama-texte">
           Pour nous, l’horlogerie est l’art suprême. Il y a de la sculpture dans une corne, de l’architecture dans un mouvement, et
           tout cela tient sous une manche de chemise.
@@ -56,13 +66,32 @@ export default function Maison() {
       </Pan>
 
       <Pan ton="sombre" className="pan-iris">
-        <Iris image={<Image src={PROJECTEUR} alt="Un projecteur de cinéma allumé dans la fumée" fill sizes="(max-width: 760px) 140vh, 100vw" />}>
+        <Iris image={<Image src={OBJECTIF} alt="L’objectif allumé d’un projecteur, dans le noir de la cabine" fill sizes="(max-width: 760px) 100vw, 100vw" style={{ objectPosition: "47% 39%" }} />}>
           <p>
-            Nous aimons aussi le cinéma, l’art, et la vie en général. Certains films nous ont appris autant qu’un cadran&nbsp;: où
-            placer la lumière, et combien de temps la laisser.
+            L’autre passion, c’est le cinéma. Certains films nous ont appris autant qu’un cadran&nbsp;: où placer la lumière, et combien de
+            temps la laisser.
           </p>
-          <Link className="lien" href="/carnet/le-temps-au-cinema">Le temps au cinéma</Link>
+          <Link className="lien" href="/inspirations">Nos inspirations</Link>
         </Iris>
+      </Pan>
+
+      <Pan className="aere">
+        <h2 className="titre">Ce à quoi nous tenons</h2>
+        <dl className="valeurs">{valeurs.map(([t, p]) => <div key={t}><dt>{t}</dt><dd>{p}</dd></div>)}</dl>
+      </Pan>
+
+      <Pan ton="sombre" className="aere">
+        <div className="pan-signe">
+          <SigneTrace />
+          <div>
+            <h2 className="titre">Notre signe</h2>
+            <p>
+              Il se trace d’une seule ligne. Elle part de six heures, remonte la moitié d’un cadran, arrive à midi et se déroule comme
+              une pellicule. Le trait épais et le petit trait sont les deux aiguilles. Au bout du compte, c’est un F.
+            </p>
+            <p>Il est en relief sur la couronne et gravé sur la boucle.</p>
+          </div>
+        </div>
       </Pan>
 
       <Pan className="aere">
@@ -72,18 +101,11 @@ export default function Maison() {
         </div>
       </Pan>
 
-      <Pan className="recit duo-pan">
-        <div className="duo">
-          <div className="rond"><Image src={ECUME} alt="L’écume qui se retire sur la plage" fill sizes="(max-width: 760px) 90vw, 45vw" /></div>
-          <div className="rond"><Image src="/images/garoupe-corne.webp" alt="La courbe d’une corne en acier poli" fill sizes="(max-width: 760px) 90vw, 45vw" /></div>
-        </div>
-      </Pan>
-
       <Pan className="aere">
         <Edito sens="droite" image={<Vue src={VILLAGE} alt="Un escalier de pierre qui descend vers la mer" ratio="4 / 5" forme="voute" glisse position="50% 45%" />}>
           <p>
-            Nous arrivons dans un métier où certaines maisons ont deux siècles d’avance. Nous y cherchons notre place, avec une
-            promesse faite au tout début&nbsp;: la meilleure qualité possible, au meilleur prix possible.
+            Nous arrivons dans un métier où certaines maisons ont deux siècles d’avance. Nous y cherchons notre place avec nos moyens,
+            nos films préférés et beaucoup de patience.
           </p>
           <p>
             Le reste ne se promet pas, nous pouvons seulement l’espérer. Qu’un matin, en attachant votre montre, vous ressentiez un

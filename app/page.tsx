@@ -4,8 +4,12 @@ import { Edito, Journal, Promesses, Tuiles } from "@/components/Blocs";
 import Essayage from "@/components/Essayage";
 import Lumiere from "@/components/Lumiere";
 import Pan from "@/components/Pan";
+import Sequence from "@/components/Sequence";
 import Vue from "@/components/Vue";
-import { AVIGNON } from "@/lib/photos";
+import { ARCHE } from "@/lib/photos";
+
+// le journal de l'accueil se met à jour tout seul
+export const revalidate = 3600;
 
 export default function Page() {
   return (
@@ -23,15 +27,29 @@ export default function Page() {
         <Tuiles />
       </Pan>
 
+      <Pan ton="sombre" className="pan-sequence">
+        <Sequence nom="bobine-tourne" alt="Une bobine de film qui tourne ; sur la pellicule, chaque image montre une montre" />
+        <div className="sequence-texte">
+          <h2 className="titre">L’horlogerie et le cinéma</h2>
+          <div>
+            <p>
+              Une montre découpe la seconde en huit. Un projecteur la découpe en vingt-quatre. Quand c’est bien fait, on ne voit plus
+              le découpage, on voit le temps passer.
+            </p>
+            <p>Nous aimons ces deux métiers autant l’un que l’autre. Nos montres se trouvent entre les deux.</p>
+            <Link className="lien" href="/inspirations">Nos inspirations</Link>
+          </div>
+        </div>
+      </Pan>
+
       <Pan className="aere">
-        <Edito titre="Charles et Samuel" image={<Vue src={AVIGNON} alt="Le pont Saint-Bénézet et sa chapelle, à Avignon" ratio="4 / 5" forme="voute" glisse position="50% 82%" />}>
+        <Edito titre="Charles et Samuel" image={<Vue src={ARCHE} alt="Une arche du pont Saint-Bénézet au-dessus du Rhône, à Avignon" ratio="4 / 5" forme="voute" glisse position="72% 50%" />}>
           <p>
-            Deux Avignonnais se sont rencontrés à l’internat. Ils ont parlé de montres pendant trois ans, puis ils ont voulu faire
-            les leurs.
+            Ils ont grandi dans le Sud et se sont rencontrés à l’internat. Ils ont parlé de montres et de films pendant trois ans, puis
+            ils ont voulu faire les leurs.
           </p>
           <p>
-            À force de dire ce qu’ils auraient fait autrement, ils ont dessiné une boîte, trois cadrans et cinq bracelets. La maison
-            a commencé là.
+            Ils ont commencé par une boîte, trois cadrans et cinq bracelets. La maison est née là.
           </p>
           <Link className="lien" href="/maison">Leur histoire</Link>
         </Edito>
@@ -71,11 +89,11 @@ export default function Page() {
 
       <Pan className="aere">
         <div className="tete">
-          <h2 className="titre">Le carnet</h2>
-          <p>Des textes courts sur les montres, le cinéma et la Côte d’Azur.</p>
+          <h2 className="titre">Le journal</h2>
+          <p>Des articles courts sur l’horlogerie, le cinéma et le Sud.</p>
         </div>
-        <Journal choix={["le-temps-au-cinema", "dix-heures-dix", "grains-de-riz"]} />
-        <p className="suite"><Link className="lien" href="/carnet">Tout le carnet</Link></p>
+        <Journal />
+        <p className="suite"><Link className="lien" href="/journal">Tout le journal</Link></p>
       </Pan>
 
       <Pan className="aere serre">

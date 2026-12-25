@@ -14,14 +14,19 @@ npm run dev
 | Modèles, prix, bracelets, tailles, caractéristiques | `lib/catalogue.ts` |
 | E-mail, téléphone, adresse, ateliers, avis provisoire | `lib/maison.ts` |
 | Accueil | `app/page.tsx` et `components/Accueil.tsx` |
-| Histoire de la marque | `app/maison/page.tsx` |
-| Articles du carnet | `lib/carnet.ts` |
+| Histoire, valeurs et signe | `app/maison/page.tsx` |
+| Cinéma, Sud, horlogerie classique | `app/inspirations/page.tsx` |
+| Articles du journal | `lib/journal.ts` |
 | Lexique | `lib/lexique.ts` |
 | Photos provisoires (Unsplash) | `lib/photos.ts` |
 | Autres pages | un dossier par page dans `app/` |
 | Images | `public/images/` : garder le même nom de fichier |
 | Couleurs, tailles, en-tête, configurateur, panier | `app/globals.css` |
 | Mise en page des parties | `app/mise-en-page.css` |
+
+## Le journal
+
+Chaque article a une `date`. Il paraît tout seul ce jour-là, à l’heure de Paris : les pages sont refaites toutes les heures (`revalidate`). On peut donc écrire plusieurs articles d’avance. Les anciennes adresses en `/carnet` renvoient vers `/journal`.
 
 ## À faire avant d'ouvrir la boutique
 
@@ -36,7 +41,12 @@ npm run dev
 - `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote le mouvement et la couleur de l'en-tête.
 - `components/Blocs.tsx` : les mises en scène partagées (texte et image, tuiles, calibre, écrin, étapes). `components/Vue.tsx` : une image encadrée.
 - `components/Lumiere.tsx` : l'Estérel dans le noir, 21 éclairages fondus selon la position de la lampe.
-- `components/Balancier.tsx` : la vidéo du balancier. `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
+- `components/Balancier.tsx` : le balancier, vingt-cinq images rejouées dans les deux sens. Pas de vidéo ici : Chrome sur Mac ne lui donnait pas les mêmes gris que la photo.
+- `components/Sequence.tsx` : un plan filmé en boucle. La vidéo paraît en fondu sur son image fixe. Les fichiers doivent porter les étiquettes bt709 et des niveaux 16 à 235 (voir `outils/montre-3d/export4.py`).
+- `components/CroixDeMalte.tsx` : l’entraînement d’un projecteur, au tracé exact, avec sa vitesse réglable.
+- `components/Signe.tsx` et `SigneTrace.tsx` : le signe de la maison, fixe ou dessiné d’une ligne. `fort` pour les petites tailles.
+- `components/Dessin.tsx` et `outils/dessin/crayon.py` : les dessins au crayon, calculés à partir d’un rendu ou d’une photo.
+- `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
 - `components/Film.tsx` : l'ouverture, pilotée par le défilement. À la fin, la montre et son nom se placent selon la hauteur réellement visible.
 - `lib/pellicule.ts` et `public/decodeur.js` : les images des films, décodées en avance hors de la page.
 - `lib/camera.ts` : la trajectoire exacte de la caméra du film. Elle doit rester identique à celle de `outils/montre-3d/film.py`.

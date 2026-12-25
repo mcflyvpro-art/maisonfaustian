@@ -9,7 +9,11 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - Lumière de studio en haut à gauche. Arrondi de la maison en haut des images (`forme="voute"`), cercles pour les finitions et les duos.
 - Les effets restent continus au pixel près : on ne pose que des `transform` et des `opacity` pendant le défilement.
 - Titres en Antic Didone, textes en Jost. Pas d'autre police visible.
-- Les articles du carnet ne citent que des faits vérifiés. Rien d'inventé sur Charles et Samuel.
+- Positionnement : des montres de deux passionnés d’horlogerie et de cinéma, l’élégance française avant tout. Garoupe, « Extérieur, jour » ; Estérel, « Extérieur, nuit » ; Rade, « Extérieur, aube ».
+- Le signe se prend dans `components/Signe.tsx`, jamais redessiné. Sur le cadran, le nom seul.
+- Une image sert à un seul endroit. Trois sortes d’images : les rendus de studio, les photos du Sud, du cinéma et de l’atelier en noir et blanc, les dessins au crayon.
+- Sur téléphone, une image est toujours centrée : soit d’un bord à l’autre, soit dans les marges du texte.
+- Les articles du journal ne citent que des faits vérifiés. Rien d'inventé sur Charles et Samuel.
 - Ne jamais inventer d'avis client, de certification, de partenaire réel ou de « fabriqué en France ».
 - Prix, tailles, caractéristiques et lieux sont provisoires : garder l'avis du pied de page (`AVIS_PROVISOIRE`) tant qu'ils ne sont pas confirmés.
 - Vérifier chaque changement à 1440 px et à 390 px de large, en faisant défiler toute la page.

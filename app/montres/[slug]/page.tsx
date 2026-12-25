@@ -63,7 +63,7 @@ export default async function Page({ params }: Props) {
     <Pan key="recit" className="aere">
       <Edito titre={`La ${m.nom}`.replace("La Estérel", "L’Estérel")} sens={rang === 1 ? "droite" : "gauche"}
         image={<Vue src={m.portrait.src} alt={m.portrait.alt} ratio="4 / 5" forme="voute" glisse />}>
-        <p>{m.origine} <Link className="lien-texte" href="/carnet/trois-lieux">D’où vient ce nom</Link></p>
+        <p>{m.origine} <Link className="lien-texte" href="/journal/trois-lieux">D’où vient ce nom</Link></p>
         {m.recit.map((p) => <p key={p}>{p}</p>)}
         <h3>Comment la porter</h3>
         <p>{m.porter}</p>

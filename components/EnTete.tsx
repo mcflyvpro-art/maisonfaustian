@@ -5,18 +5,20 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { fermerDialogue } from "@/lib/dialogue";
 import { usePanier } from "@/lib/panier";
+import Signe from "./Signe";
 
 const GAUCHE = [
   ["/montres", "Montres"],
-  ["/bracelets", "Bracelets"],
   ["/composer", "Composer"],
+  ["/savoir-faire", "Savoir-faire"],
 ];
 const DROITE = [
-  ["/savoir-faire", "Savoir-faire"],
   ["/maison", "La maison"],
-  ["/carnet", "Le carnet"],
+  ["/inspirations", "Inspirations"],
+  ["/journal", "Journal"],
 ];
 const SERVICE = [
+  ["/bracelets", "Bracelets"],
   ["/guide-des-tailles", "Trouver sa taille"],
   ["/ateliers", "Les ateliers"],
   ["/lexique", "Le lexique"],
@@ -50,7 +52,7 @@ export default function EnTete() {
           <button type="button" className="entete-menu" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">Menu</button>
           {GAUCHE.map(lien)}
         </div>
-        <Link href="/" className="entete-nom">Maison Faustian</Link>
+        <Link href="/" className="entete-nom"><Signe fort />Maison Faustian</Link>
         <div className="entete-droite">
           {DROITE.map(lien)}
           {panier}
@@ -66,6 +68,7 @@ export default function EnTete() {
             <ul className="menu-petit">
               {SERVICE.map((l) => <li key={l[0]}>{lien(l)}</li>)}
             </ul>
+            <Signe />
           </nav>
         </div>
       </dialog>

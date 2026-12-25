@@ -3,7 +3,7 @@ import os, glob, subprocess, numpy as np, cv2
 from PIL import Image
 from tone import tone
 from export2 import rgba, neuf
-D=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'images', ''); O='/home/claude/lab/render/out/n/'
+D=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'images', ''); O=os.path.dirname(os.path.abspath(__file__))+'/out/n/'
 T={'trio':(.10,.87,1.08,.45),'pieces':(.09,.90,1.14,.45),'pieces-p':(.09,.90,1.14,.45),'ecrin':(.08,.84,1.1,.45),'aiguilles':(.05,.82,1.15,.42),'index':(.06,.84,1.08,.4),
  'fin-cotes':(.06,.86,1.25,.4),'fin-perlage':(.06,.86,1.25,.4),'fin-anglage':(.06,.86,1.25,.4),'fin-soleillage':(.02,.50,.92,.3),'fin-azurage':(.06,.86,1.2,.4),'fin-satin':(.05,.84,1.15,.4)}
 def photos():
@@ -24,7 +24,7 @@ def nuit():
 def video():
     F=sorted(glob.glob(O+'bal_*.png'))
     if len(F)<25: return
-    V='/home/claude/maisonfaustian/public/video/'; os.makedirs(V,exist_ok=True)
+    V=os.path.dirname(os.path.abspath(__file__))+'/../../public/video/'; os.makedirs(V,exist_ok=True)
     ims=[tone(p,.05,.86,1.2,.42)[0] for p in F]; seq=ims+ims[-2:0:-1]
     pr=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','gray','-s','880x880','-r','24','-i','-','-c:v','libx264','-profile:v','high','-pix_fmt','yuv420p','-crf','21','-preset','slow','-movflags','+faststart','-an',V+'balancier.mp4'],stdin=subprocess.PIPE)
     for i in seq: pr.stdin.write(i.tobytes())

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  redirects: async () => [
+    { source: "/carnet", destination: "/journal", permanent: true },
+    { source: "/carnet/:slug", destination: "/journal/:slug", permanent: true },
+  ],
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 82],

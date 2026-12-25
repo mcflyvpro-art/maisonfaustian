@@ -5,7 +5,7 @@ import Chapitres from "@/components/Chapitres";
 import Eclate from "@/components/Eclate";
 import Pan from "@/components/Pan";
 import Vue from "@/components/Vue";
-import { HORLOGER } from "@/lib/photos";
+import { TOUR } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Savoir-faire", description: "Le mouvement, les finitions, l’acier, le verre et le cuir des montres Maison Faustian." };
 
@@ -14,7 +14,7 @@ const V = ({ src, alt }: { src: string; alt: string }) => <Vue src={src} alt={al
 const chapitres = [
   {
     id: "aiguilles",
-    image: <V src="/images/aiguilles.webp" alt="Les aiguilles dauphine, de très près" />,
+    image: <V src="/images/rade-main.webp" alt="Les aiguilles de la Rade au-dessus du petit compteur" />,
     texte: (
       <>
         <h2 className="titre">Les aiguilles</h2>
@@ -36,7 +36,7 @@ const chapitres = [
   },
   {
     id: "boite",
-    image: <V src="/images/garoupe-corne.webp" alt="La courbe d’une corne en acier poli" />,
+    image: <V src="/images/garoupe-carrure.webp" alt="La boîte vue de profil, et la corne qui descend" />,
     texte: (
       <>
         <h2 className="titre">La boîte</h2>
@@ -47,12 +47,12 @@ const chapitres = [
   },
   {
     id: "bracelet",
-    image: <V src="/images/cuir.webp" alt="Les coutures d’un bracelet en cuir noir" />,
+    image: <V src="/images/boucle.webp" alt="La boucle en acier et le signe de la maison" />,
     texte: (
       <>
-        <h2 className="titre">Le cuir</h2>
+        <h2 className="titre">Le cuir et la boucle</h2>
         <p>Du veau pleine fleur : la surface de la peau est gardée telle quelle, avec son grain. Il est aminci sur les bords et doublé d’un cuir naturel, plus doux contre la peau.</p>
-        <p>La couture est faite au point sellier, à deux aiguilles.</p>
+        <p>La couture est faite au point sellier, à deux aiguilles. La boucle est en acier poli, et notre signe y est gravé.</p>
         <Link className="lien" href="/bracelets">Voir les bracelets</Link>
       </>
     ),
@@ -72,7 +72,7 @@ export default function SavoirFaire() {
   return (
     <>
       <Pan className="ouverture">
-        <Edito titre="Savoir-faire" niveau={1} sens="droite" image={<Vue src={HORLOGER} alt="Les mains d’un horloger penché sur un mouvement" ratio="4 / 5" forme="voute" position="58% 50%" preload />}>
+        <Edito titre="Savoir-faire" niveau={1} sens="droite" image={<Vue src={TOUR} alt="Un horloger, la loupe sur les lunettes, penché sur son tour" ratio="4 / 5" forme="voute" position="50% 40%" preload />}>
           <p>
             Une montre mécanique est une petite machine que l’on porte sur la peau. Elle doit être exacte, supporter vos gestes, et
             rester agréable à regarder pendant vingt ans.

@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Balancier from "./Balancier";
 import Montre from "./Montre";
+import Vignette from "./Vignette";
 import Vue from "./Vue";
-import { carnet, type Article } from "@/lib/carnet";
+import { journal } from "@/lib/journal";
 import { euros, modeles, prixMontre, type Choix, type Modele } from "@/lib/catalogue";
 
 /** Un texte et une image côte à côte. `sens` choisit le côté de l'image sur grand écran. */
@@ -90,24 +91,12 @@ export function Accords() {
   );
 }
 
-export function Vignette({ a, grande = false }: { a: Article; grande?: boolean }) {
-  return (
-    <Link className={`vignette ${grande ? "grande" : ""}`} href={`/carnet/${a.slug}`}>
-      <Vue src={a.image} alt="" ratio={grande ? "16 / 10" : "4 / 3"} position={a.position} sizes={grande ? "(max-width: 760px) 100vw, 60vw" : "(max-width: 760px) 40vw, 30vw"} />
-      <div>
-        <h3>{a.titre}</h3>
-        <p>{a.resume}</p>
-      </div>
-    </Link>
-  );
-}
-
-/** Un article en grand, les suivants à côté. */
-export function Journal({ choix }: { choix: string[] }) {
-  const [un, ...autres] = choix.map((s) => carnet.find((a) => a.slug === s)!);
+/** Les derniers articles : le plus récent en grand, les suivants à côté. */
+export function Journal({ nombre = 4 }: { nombre?: number }) {
+  const [un, ...autres] = journal().slice(0, nombre);
   return (
     <div className="journal">
-      <Vignette a={un} grande />
+      <Vignette a={un} forme="carte" />
       <div className="journal-suite">
         {autres.map((a) => <Vignette key={a.slug} a={a} />)}
       </div>
@@ -119,7 +108,7 @@ export function Journal({ choix }: { choix: string[] }) {
 export function Coffret() {
   return (
     <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/ecrin.webp" alt="La montre dans son écrin rond en cuir noir" ratio="10 / 7" forme="droit" />}>
-      <p>Un écrin rond, gainé de cuir noir et doublé de velours. Il est fait pour rester sur une commode, pas au fond d’un placard.</p>
+      <p>Un écrin rond, comme une boîte de pellicule. Il est gainé de cuir noir, doublé de velours, et fait pour rester sur une commode.</p>
       <ul className="liste">
         <li>La montre, réglée à l’heure de Paris</li>
         <li>Sa carte de garantie, datée et numérotée</li>

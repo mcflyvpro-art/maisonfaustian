@@ -5,7 +5,7 @@ import { modeles } from "@/lib/catalogue";
 import { AVIS_PROVISOIRE } from "@/lib/maison";
 
 const colonnes: [string, [string, string][]][] = [
-  ["Boutique", [["/montres", "Toutes les montres"], ...modeles.map((m) => [`/montres/${m.slug}`, m.nom] as [string, string]), ["/bracelets", "Bracelets"], ["/composer", "Composer sa montre"], ["/guide-des-tailles", "Trouver sa taille"]]],
+  ["Boutique", [["/montres", "Toutes les montres"], ...modeles.map((m) => [`/montres/${m.slug}`, m.nom] as [string, string]), ["/bracelets", "Bracelets"], ["/bracelets#pieces", "Couronnes et boucles"], ["/composer", "Composer sa montre"], ["/guide-des-tailles", "Trouver sa taille"]]],
   ["La maison", [["/maison", "Notre histoire"], ["/inspirations", "Nos inspirations"], ["/savoir-faire", "Savoir-faire"], ["/ateliers", "Les ateliers"], ["/journal", "Le journal"], ["/lexique", "Le lexique"]]],
   ["Service", [["/services", "Entretien et garantie"], ["/livraison", "Livraison et retours"], ["/retractation", "Se rétracter"], ["/questions", "Questions fréquentes"], ["/contact", "Contact"]]],
   ["Informations", [["/mentions-legales", "Mentions légales"], ["/conditions-de-vente", "Conditions de vente"], ["/confidentialite", "Confidentialité"]]],

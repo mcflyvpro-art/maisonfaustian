@@ -209,15 +209,15 @@ def spirale(r0, r1, tours, z0, z1, e, m, n=44, phase=0.):
         for k in range(4): l = (k+1) % 4; f.append((4*i+k, 4*i+l, 4*i+4+l, 4*i+4+k))
     return maille('spirale', v, f, m, None, 40)
 
-def balancier(R, z, pivot):
+def balancier(R, z, pivot, e=.55):
     """serge à quatre masselottes, trois bras, spiral"""
     s = couronne(R, R-.75).union(cercle(.75))
     for k in range(3): s = s.union(LineString([(0, 0), pol(R-.4, 2*pi*k/3)]).buffer(.24, cap_style='flat'))
-    o = [plaque('serge', s, z, z+.55, 'acier_satin', None, .1, 'acier_poli')]
+    q_ = e/.55; o = [plaque('serge', s, z, z+e, 'acier_satin', None, .1, 'acier_poli')]
     for k in range(12):
         a = 2*pi*(k+.5)/12; x, y = pol(R+.12, a)
-        t = tour('masselotte', [(0, .3), (.2, .3), (.24, .24), (.24, -.3), (0, -.3)], 'acier_poli', seg=14); t.location = (x, y, z+.28); t.rotation_euler = (pi/2, 0, -a); o.append(t)
-    o += [spirale(.7, R*.52, 11, z+.75, z+.98, .035, 'acier_bleui', 40), tour('virole', [(0, z+1.25), (.3, z+1.22), (.62, z+1.0), (.62, z+.5)], 'acier_poli', seg=28)]
+        t = tour('masselotte', [(0, .3), (.2*q_, .3), (.24*q_, .24), (.24*q_, -.3), (0, -.3)], 'acier_poli', seg=14); t.location = (x, y, z+e/2); t.rotation_euler = (pi/2, 0, -a); o.append(t)
+    o += [spirale(.7, R*.52, 11, z+e+.2*q_, z+e+.43*q_, .035, 'acier_bleui', 40), tour('virole', [(0, z+e+.7*q_), (.3, z+e+.67*q_), (.62, z+e+.45*q_), (.62, z+e-.05)], 'acier_poli', seg=28)]
     j = joindre('balancier', o); j.location = (*pivot, 0); return j
 
 def coq(pivot, pied, R, z, larg=1.15):
@@ -232,15 +232,15 @@ def coq(pivot, pied, R, z, larg=1.15):
     return joindre('coq', o)
 
 # ---------- habillage commun ----------
-R_BOITE = 19.5
+R_BOITE = 19.5; Z_TIGE = -2.55; DF = -.70   # axe de la tige du SW300-1 ; fond abaissé pour une glace arrière de 1 mm
 def boite():
     B = 'boite_satin'; P = 'boite_poli'
     o = [tour('flanc', [(18.55, -4.55), (19.1, -4.0), (19.42, -2.6), (19.5, -1.0), (19.48, .8), (19.4, 2.15)], B, seg=240),
          tour('chanfrein', [(19.4, 2.15), (19.3, 2.42), (19.02, 2.62), (17.85, 2.64), (17.85, -4.6)], P, seg=240),
          tour('dessous', [(18.55, -4.55), (18.3, -4.72), (17.9, -4.75), (17.55, -4.6), (17.55, 2.6)], P, seg=240)]
     # tube de couronne
-    o.append(tour('tube', [(2.1, 18.9), (2.3, 19.55), (2.3, 19.95), (0, 19.95)], P, seg=48, axe='x'))
-    o[-1].location.z = -.75
+    o.append(tour('tube', [(1.9, 18.6), (2.05, 19.45), (2.05, 19.9), (0, 19.9)], P, seg=48, axe='x'))
+    o[-1].location.z = Z_TIGE
     # logements où la pellicule entre dans la boîte
     for s in (1, -1):
         v, f = [], []; n = 40
@@ -290,18 +290,18 @@ def couronne_remontoir():
     for pts in SG.contours(5.2, 15):
         p = Polygon([(x*1.72/50+.15, -y*1.72/50) for x, y in pts]).buffer(0); q = plaque('signe', p, 3.06, 3.22, 'boite_poli', None, .03)
         q.matrix_world = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))); o.append(q)
-    j = joindre('couronne', o); j.location = (19.75, 0, -.75); return j
+    j = joindre('couronne', o); j.data.transform(Matrix.Diagonal((.92, .88, .88, 1))); j.location = (19.7, 0, Z_TIGE); return j
 
 def fond(phrase=None):
-    o = [tour('fond', [(17.6, -4.62), (17.5, -4.95), (17.25, -5.15)], 'boite_poli', seg=200), tour('fond2', [(17.25, -5.15), (14.6, -5.25)], 'boite_satin', seg=200),
-         tour('fond3', [(14.6, -5.25), (14.35, -5.2), (14.2, -5.0), (14.2, -4.55), (17.55, -4.5)], 'boite_poli', seg=200)]
-    t = lettres('MAISON FAUSTIAN', 1.35, 'noir_mat', 0, arc=(15.95, 0), espace=.18); t.rotation_euler = (0, pi, 0); t.location.z = -5.235; o.append(t)
-    if phrase: t = lettres(phrase, 1.05, 'noir_mat', 0, arc=(15.95, pi), espace=.16, bas=True); t.rotation_euler = (0, pi, 0); t.location.z = -5.235; o.append(t)
+    o = [tour('fond', [(18.2, -4.60), (18.16, -5.25), (17.95, -5.62), (17.3, -5.85)], 'boite_poli', seg=200), tour('fond2', [(17.3, -5.85), (14.6, -5.95)], 'boite_satin', seg=200),
+         tour('fond3', [(14.6, -5.95), (14.35, -5.9), (14.2, -5.7), (14.2, -4.55), (17.55, -4.5)], 'boite_poli', seg=200)]
+    t = lettres('MAISON FAUSTIAN', 1.35, 'noir_mat', 0, arc=(15.95, 0), espace=.18); t.rotation_euler = (0, pi, 0); t.location.z = -5.235+DF; o.append(t)
+    if phrase: t = lettres(phrase, 1.05, 'noir_mat', 0, arc=(15.95, pi), espace=.16, bas=True); t.rotation_euler = (0, pi, 0); t.location.z = -5.235+DF; o.append(t)
     for k in range(6):
         a = radians((50, 90, 130, 230, 270, 310)[k]); x, y = pol(16.0, a)
-        for q in vis(0, 0, 0, .62, 'boite_poli', 40*k): q.matrix_world = Matrix.Translation((x, y, -5.12)) @ Matrix.Rotation(pi, 4, 'Y'); o.append(q)
+        for q in vis(0, 0, 0, .62, 'boite_poli', 40*k): q.matrix_world = Matrix.Translation((x, y, -5.12+DF)) @ Matrix.Rotation(pi, 4, 'Y'); o.append(q)
     j = joindre('fond', o)
-    v = joindre('verre_fond', [tour('v', [(0, -5.02), (7, -5.02), (14.2, -4.98)], 'verre', seg=80)]); v.parent = j
+    v = joindre('verre_fond', [tour('v', [(0, -5.02+DF), (7, -5.02+DF), (14.2, -4.98+DF)], 'verre', seg=80)]); v.parent = j
     return j
 
 def mouvement():
@@ -347,7 +347,7 @@ def rotor():
     for k in range(3):
         x, y = pol(1.05, 2*pi*k/3)
         for q in vis(0, 0, 0, .3, fente=50*k): q.matrix_world = Matrix.Translation((x, y, -4.6)) @ Matrix.Rotation(pi, 4, 'Y'); m.append(q)
-    t = lettres('MAISON FAUSTIAN', 1.05, 'noir_mat', 0, arc=(12.2, 0), espace=.2); t.rotation_euler = (0, pi, 0); t.location.z = -4.435; o.append(t)
+    # une seule gravure au dos : le nom, sur l'anneau du fond
     a = joindre('rotor_axe', m); return joindre('rotor', o), a
 
 # ---------- bracelet pellicule, à l'échelle du 35 mm ----------
@@ -358,7 +358,7 @@ def maillon():
     """un maillon = une image à deux perforations. Origine : centre du maillon, dessus à z = 0"""
     P = 2*PASP; corps = rr(LB, P-.12, .32, q=4).difference(perforations(-PASP/2, 2))
     o = [plaque('corps', corps, -2.0, 0, 'bracelet_satin', None, .16, 'bracelet_poli', 1, pas=2.2, bombe=bombe_film),
-         plaque('image', rr(LI, P-.95, .7), -.1, .14, 'bracelet_poli', None, .12, 'bracelet_poli', 2, pas=1.15, bombe=lambda x, y: bombe_film(x, y)-.012*y*y)]
+         plaque('image', rr(LI, P-.95, .7), -.1, .24, 'bracelet_poli', None, .12, 'bracelet_poli', 2, pas=1.15, bombe=lambda x, y: bombe_film(x, y)-.034*y*y)]
     return joindre('maillon', o)
 
 def attache(s=1):

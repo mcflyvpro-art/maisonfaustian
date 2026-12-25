@@ -16,7 +16,7 @@ export default function Affiches() {
       {modeles.map((m) => (
         <li key={m.slug}>
           <Link className="affiche" data-ton={AFFICHES[m.id].ton} href={`/montres/${m.slug}`}>
-            <Image src={`/images/affiche/${m.id}.webp`} alt={AFFICHES[m.id].alt} fill sizes="(max-width: 760px) 78vw, 31vw" />
+            <Image src={`/images/3/affiche/${m.id}.webp`} alt={AFFICHES[m.id].alt} fill sizes="(max-width: 760px) 78vw, 31vw" />
             <span className="affiche-titre">{m.nom}</span>
             <span className="affiche-generique">
               Maison Faustian présente {m.nom}, avec {bas(m.piece)}, une boîte en {bas(boites[m.choix.boite].nom)}, un bracelet {bas(bracelets[m.choix.bracelet].nom)}, un mouvement automatique et deux verres saphir

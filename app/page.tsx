@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Edito, Journal, Promesses, Tuiles } from "@/components/Blocs";
+import { Edito, Journal, Portees, Promesses, Tuiles } from "@/components/Blocs";
 import Mecanisme from "@/components/Mecanisme";
 import Ouverture from "@/components/Ouverture";
 import Pan from "@/components/Pan";
@@ -32,6 +32,14 @@ export default function Page() {
         <Tuiles />
       </Pan>
 
+      <Pan className="portees">
+        <div className="tete">
+          <h2 className="titre">Au poignet</h2>
+          <p>La boîte n’a pas de cornes. Elle se pose à plat, le bracelet tourne tout de suite, et la manche passe par-dessus.</p>
+        </div>
+        <Portees />
+      </Pan>
+
       <Pan ton="sombre" className="pan-mecanisme">
         <Mecanisme modele={instant}>
           <h2 className="titre">{instant.jeu.titre}</h2>
@@ -60,9 +68,9 @@ export default function Page() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/trois-montres.webp" mobile="/images/trois-montres-tel.webp" alt="Le Noir, L’Instant et La Séance, debout côte à côte" ratio="2 / 1" ratioMobile="5 / 6" sizes="100vw" glisse />
+        <Vue src="/images/3/trois-montres.webp" mobile="/images/3/trois-montres-tel.webp" alt="Le Noir sur cuir noir, L’Instant sur cuir marron et La Séance sur acier, debout côte à côte" ratio="2 / 1" ratioMobile="4 / 5" sizes="100vw" />
         <p className="panorama-texte">
-          La même boîte, le même bracelet en pellicule, trois mécanismes. <Link className="lien-texte" href="/composer">Composer la vôtre</Link>
+          Quatre bracelets, qui vont sur les trois montres. <Link className="lien-texte" href="/bracelets">Les voir un par un</Link>
         </p>
       </Pan>
 

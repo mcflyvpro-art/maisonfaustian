@@ -1,30 +1,33 @@
+import Image from "next/image";
 import Montre from "./Montre";
-import { boites, bracelets, euros, nommer } from "@/lib/catalogue";
+import { boites, bracelets, euros, matieres, nommer, pieces, plus } from "@/lib/catalogue";
+import { detail } from "@/lib/galerie";
 import { prix, type Article } from "@/lib/panier";
+
+const bas = (t: string) => t.toLowerCase();
 
 /** Un article du panier : vignette, nom, choix, prix. */
 export default function Ligne({ article: a, children }: { article: Article; children?: React.ReactNode }) {
+  const enPlus = a.type === "montre" ? plus(a.choix) : [];
   return (
     <div className="ligne">
-      <div className="ligne-image">
-        {a.type === "montre" ? (
-          <Montre choix={a.choix} nom={nommer(a.choix)} sizes="160px" />
-        ) : (
-          <span className="film ligne-film" data-ton={a.bracelet === "pellicule" ? "acier" : a.bracelet.slice(5)} />
-        )}
+      <div className="ligne-image" data-photo={a.type !== "montre" || undefined}>
+        {a.type === "montre" && <Montre choix={a.choix} nom={nommer(a.choix)} sizes="160px" />}
+        {a.type === "bracelet" && <Image src={detail(a)} alt="" fill sizes="160px" />}
+        {a.type === "piece" && <Image src={`/images/3/pieces/${a.piece}-${a.matiere}.webp`} alt="" fill sizes="160px" />}
       </div>
       <div className="ligne-texte">
-        <h3>{a.type === "montre" ? nommer(a.choix) : `Bracelet ${bracelets[a.bracelet].court.toLowerCase()}`}</h3>
-        {a.type === "montre" ? (
+        <h3>{a.type === "montre" ? nommer(a.choix) : a.type === "bracelet" ? `Bracelet en ${bas(bracelets[a.bracelet].nom)}` : pieces[a.piece].nom}</h3>
+        {a.type === "montre" && (
           <p>
             {boites[a.choix.boite].nom}, {a.choix.taille}&nbsp;mm
             <br />
-            Bracelet {bracelets[a.choix.bracelet].court.toLowerCase()}
-            {a.choix.gravure && <><br />Gravure «&nbsp;{a.choix.gravure}&nbsp;»</>}
+            Bracelet en {bas(bracelets[a.choix.bracelet].nom)}
+            {enPlus.length > 0 && <><br />En plus&nbsp;: {enPlus.map((b) => bas(bracelets[b].nom)).join(", ")}</>}
           </p>
-        ) : (
-          <p>20&nbsp;mm, pour toutes nos montres</p>
         )}
+        {a.type === "bracelet" && <p>{a.bracelet === "pellicule" ? boites[a.boite].nom : `Boucle en ${bas(boites[a.boite].nom)}`}</p>}
+        {a.type === "piece" && <p>{matieres[a.matiere]}{a.piece === "couronne" && ", pose comprise"}</p>}
         {children}
       </div>
       <p className="ligne-prix">{euros(prix(a) * a.quantite)}</p>

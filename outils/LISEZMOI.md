@@ -11,8 +11,12 @@ cd outils/montres && npm install          # gltfpack et esbuild
 | --- | --- |
 | `montres/geo.py`, `montres.py`, `matieres.py`, `scene.py` | La géométrie des trois montres, au millimètre, et leurs matières |
 | `montres/export_glb.py` | Les fichiers de `public/3d/`, avec les ombres de contact cuites dedans |
-| `montres/photos.py 1 220 nom…` | Les photos en lancer de rayons, puis `montres/export.py` vers `public/images/` |
-| `porte/porte.py tout`, puis `porte/export.py` | La montre au poignet, en 72 versions. `porte/base/net.png` est la photo sans montre, préparée par `porte/fond.py`. `porte.py essai seance acier cuir-noir 24 .6` fait un petit essai |
+| `montres/galerie.py tout` | Les photos de studio de la fiche produit, pour chaque version. `galerie.py essai trois-quarts instant acier cuir-marron` en fait une petite |
+| `montres/edito.py` | Les images des pages : macros, cuirs, couronnes, boucles, les trois montres ensemble |
+| `montres/cuirs.py` | Le bracelet en cuir : grain, couture, tranche, boucle, passants |
+| `montres/exporter.py` | Le tirage de toutes ces photos, en couleurs, vers `public/images/3/` |
+| `montres/teinter.py` | La pointe de chaleur donnée aux anciennes images en noir et blanc |
+| `porte/porte2.py tout 39` | La montre sur quatre poignets, 96 versions. `porte2.py essai homme seance acier cuir-noir` fait un petit essai. `compose2.py` pose le rendu sur la photo, sous la manche. Les photos sans montre sont dans `porte/base/` |
 | `banc/images.py [filtre]` | Les images fixes faites avec le moteur du site : affiches de chargement, montres du panier, plans, finitions |
 | `banc/bande.py` | La pellicule du téléphone, une vignette par pièce |
 | `banc/film.py` | Les vingt-quatre images de la pellicule de la page Inspirations |
@@ -21,3 +25,5 @@ cd outils/montres && npm install          # gltfpack et esbuild
 | `signe/signe.py` | Le tracé du signe, seule source pour le site et les pièces |
 
 Quand on change une vue dans un composant (`Ouverture`, `Mecanisme`, `Pieces`), changer aussi la même vue dans `banc/images.py` et refaire l'image : c'est elle que l'on voit pendant que la 3D se charge.
+
+Le dossier de fabrication (planches, STEP, nomenclature) n’est pas ici : ce dépôt est public.

@@ -60,9 +60,9 @@ export default function Ouverture({ debut, nom, href }: { debut: ReactNode; nom:
           alt="La croix de Malte et le doigt qui la pousse, au cœur de la montre L’Instant"
           dessous={REPERES.map((_, k) => (
             <picture key={k} className="ouverture3d-repere">
-              <source media="(max-width: 760px), (max-aspect-ratio: 10/11)" srcSet={`/images/ouverture/tel-${k}.webp`} />
+              <source media="(max-width: 760px), (max-aspect-ratio: 10/11)" srcSet={`/images/3/ouverture/tel-${k}.webp`} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/images/ouverture/pc-${k}.webp`} alt={k ? "" : "La croix de Malte et le doigt qui la pousse, au cœur de la montre L’Instant"} fetchPriority={k ? "low" : "high"} decoding="async" />
+              <img src={`/images/3/ouverture/pc-${k}.webp`} alt={k ? "" : "La croix de Malte et le doigt qui la pousse, au cœur de la montre L’Instant"} fetchPriority={k ? "low" : "high"} decoding="async" />
             </picture>
           ))}
           onAtelier={(a) => {
@@ -81,4 +81,4 @@ export default function Ouverture({ debut, nom, href }: { debut: ReactNode; nom:
     </div>
   );
 }
-const HABIT = { modele: "instant", boite: "acier", bracelet: "pellicule", gravure: "" } as const;
+const HABIT = { modele: "instant", boite: "acier", bracelet: "cuir-marron" } as const;

@@ -90,44 +90,72 @@ function poser(m: T.Matrix4, q: { y: number; z: number; ty: number; tz: number }
   m.set(w * s, 0, 0, 0, 0, s * q.ty, s * ny, s * (q.y + ny * 2), 0, q.tz, nz, q.z + nz * 2, 0, 0, 0, 1);
 }
 
-const CUIR = { noir: 0.026, gris: 0.13, blanc: 0.62 };
+type Ton = [number, number, number];
+/** cuir, fil de couture, tranche peinte, doublure : couleurs linéaires */
+const CUIR: Record<"noir" | "marron" | "blanc", { cuir: Ton; fil: Ton; tranche: Ton; doublure: Ton; grain: number }> = {
+  noir: { cuir: [0.0155, 0.0142, 0.0135], fil: [0.085, 0.08, 0.075], tranche: [0.007, 0.0065, 0.006], doublure: [0.05, 0.047, 0.045], grain: 1 },
+  marron: { cuir: [0.165, 0.06, 0.0215], fil: [0.56, 0.39, 0.23], tranche: [0.03, 0.012, 0.0055], doublure: [0.16, 0.1, 0.06], grain: 1 },
+  blanc: { cuir: [0.78, 0.745, 0.68], fil: [0.86, 0.83, 0.77], tranche: [0.46, 0.43, 0.385], doublure: [0.6, 0.56, 0.49], grain: 0.45 },
+};
 export type Cuir = keyof typeof CUIR;
+/** un point de couture par perforation du film 35 mm */
+const POINT = PAS / 2;
+const HAUT = 30, BAS = 6, J = HAUT + BAS;
+const largeur = (d: number) => LARGE - 4 * Math.min(1, Math.max(0, d) / 62);
+const epaisseur = (d: number) => {
+  const e = (a: number, b: number, t: number) => a + (b - a) * T.MathUtils.smoothstep(t, 0, 1);
+  return d < 9 ? e(2.7, 3.75, Math.max(0, d) / 9) : e(3.75, 2.35, (d - 9) / 44);
+};
 
-/** Bracelet en cuir : les mêmes perforations, percées dans le cuir, et les images marquées en creux. */
-export class Perfore {
+/** Bracelet en veau : bombé, cousu à deux fils, la tranche peinte. Le grain et la couture sont dessinés à la bonne taille quel que soit le zoom. */
+export class Veau {
   readonly groupe = new T.Group();
   private brins: { geo: T.BufferGeometry; s: number; L: number }[] = [];
   private boucle: T.Mesh;
+  private passants: { m: T.Mesh; d: number }[] = [];
+  private bord: T.MeshPhysicalMaterial;
+  private u = { uFil: { value: new T.Color() }, uTranche: { value: new T.Color() }, uDoublure: { value: new T.Color() }, uGrain: { value: 1 } };
   readonly matiere: T.MeshPhysicalMaterial;
   constructor(poli: T.Material) {
-    this.matiere = new T.MeshPhysicalMaterial({ roughness: 0.58, metalness: 0, side: T.DoubleSide });
-    this.matiere.specularIntensity = 0.55;
+    this.matiere = new T.MeshPhysicalMaterial({ roughness: 0.46, metalness: 0, side: T.DoubleSide, clearcoat: 0.16, clearcoatRoughness: 0.34 });
+    this.matiere.specularIntensity = 0.8;
+    this.bord = new T.MeshPhysicalMaterial({ roughness: 0.4, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.3 });
     this.matiere.onBeforeCompile = (s) => {
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 plan; varying vec2 vPlan; varying vec3 vAxeX; varying vec3 vAxeY;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlan = plan; vAxeX = normalMatrix * vec3(1.0, 0.0, 0.0); vAxeY = normalMatrix * vec3(0.0, 1.0, 0.0);");
+      Object.assign(s.uniforms, this.u);
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 plan; varying vec4 vPlan;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlan = plan;");
       s.fragmentShader = s.fragmentShader
         .replace("#include <common>", /* glsl */ `#include <common>
-          varying vec2 vPlan; varying vec3 vAxeX; varying vec3 vAxeY;
-          float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-          float g2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
-          float cadre(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }`)
+          varying vec4 vPlan; uniform vec3 uFil; uniform vec3 uTranche; uniform vec3 uDoublure; uniform float uGrain;
+          vec2 h22(vec2 p) { vec3 a = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973)); a += dot(a, a.yzx + 33.33); return fract((a.xx + a.yz) * a.zy); }
+          float g2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h22(i).x, h22(i + vec2(1, 0)).x, f.x), mix(h22(i + vec2(0, 1)).x, h22(i + vec2(1, 1)).x, f.x), f.y); }
+          // les cellules du cuir : 0 dans les sillons, 1 au milieu
+          float cellules(vec2 p) { vec2 n = floor(p), f = fract(p); float a = 8.0, b = 8.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j); float d = length(g + h22(n + g) - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return smoothstep(0.0, 0.32, b - a); }`)
         .replace("#include <color_fragment>", /* glsl */ `
-          float pp = ${(PAS / 2).toFixed(4)}; vec2 tr = vec2(abs(vPlan.x) - ${(LARGE / 2 - 2.01 * E - (2.79 * E) / 2).toFixed(4)}, mod(vPlan.y, pp) - pp * 0.5);
-          float trou = cadre(tr, vec2(${((2.79 * E) / 2).toFixed(4)}, ${((1.98 * E) / 2).toFixed(4)}), 0.3);
-          if (trou < 0.0 && vPlan.y > 0.2) discard;
-          vec2 im = vec2(vPlan.x, mod(vPlan.y, pp * 2.0) - pp); float creux = cadre(im, vec2(${(11 * E).toFixed(4)}, pp - 0.42), 0.7);
-          float px = fwidth(vPlan.x) + fwidth(vPlan.y); float vu = 1.0 - smoothstep(0.25, 0.9, px);
-          float ligne = exp(-creux * creux * 26.0) * vu; float bord = (1.0 - smoothstep(0.0, 0.16 + px, trou)) * vu;
-          diffuseColor.rgb *= (1.0 - 0.5 * ligne) * (1.0 - 0.55 * bord) * (0.86 + 0.28 * g2(vPlan * 2.4));`)
+          vec2 pc = vPlan.xy; float px = max(length(dFdx(pc)), length(dFdy(pc))); float rive = vPlan.z - abs(pc.x);
+          float dessus = step(vPlan.w, 0.5); float dessousC = step(1.5, vPlan.w);
+          vec2 tordu = pc + 0.5 * vec2(g2(pc * 0.9), g2(pc * 0.9 + 31.0));
+          float net1 = 1.0 - smoothstep(0.16, 0.5, px), net2 = 1.0 - smoothstep(0.06, 0.2, px);
+          float c1 = mix(0.8, cellules(tordu * 2.05), net1), c2 = mix(0.8, cellules(tordu * 5.2), net2), onde = g2(pc * 0.32);
+          // la couture, à deux millimètres du bord
+          float sens = sign(pc.x); vec2 q = vec2(rive - 2.05, mod(pc.y - 1.2, ${POINT.toFixed(4)}) - ${(POINT / 2).toFixed(4)});
+          q = mat2(0.988, 0.156 * sens, -0.156 * sens, 0.988) * q; float cousu = dessus * step(1.2, pc.y);
+          float capsule = length(vec2(q.x, max(abs(q.y) - 0.74, 0.0))); float fil = (1.0 - smoothstep(0.32 - px * 0.5, 0.32 + px * 0.6, capsule)) * cousu;
+          float trou = (1.0 - smoothstep(0.1, 0.34, length(vec2(q.x, abs(q.y) - 1.12)))) * cousu; float ombreFil = (1.0 - smoothstep(0.3, 0.72, capsule)) * cousu;
+          float sillon = exp(-pow((rive - 2.05) / 0.5, 2.0)) * dessus;
+          vec3 peau = diffuseColor.rgb * mix(1.0, 0.72 + 0.28 * c1, uGrain) * mix(1.0, 0.8 + 0.4 * onde, uGrain) * mix(1.1, 0.72, smoothstep(4.0, 10.0, abs(pc.x)) * uGrain);
+          peau *= 1.0 - 0.42 * ombreFil; peau *= 1.0 - 0.7 * trou;
+          vec3 torsade = uFil * (0.78 + 0.32 * sin((q.y * 1.0 + q.x * 1.3) * 11.0) * (1.0 - smoothstep(0.08, 0.2, px)));
+          diffuseColor.rgb = mix(mix(mix(peau, torsade, fil), uTranche, (1.0 - dessus) * (1.0 - dessousC)), uDoublure * (0.9 + 0.2 * g2(pc * 3.0)), dessousC);
+          float relief = dessus * ((c1 * 0.05 * net1 + c2 * 0.018 * net2) * uGrain * (1.0 - fil) + onde * 0.16 - sillon * 0.16 + fil * sqrt(max(0.0, 0.1 - capsule * capsule)) * 1.1 - trou * 0.12);`)
+        .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness; roughnessFactor = mix(roughnessFactor + 0.16 * (1.0 - c1) * net1, 0.72, fil);")
         .replace("#include <normal_fragment_maps>", /* glsl */ `
-          float fin = 1.0 - smoothstep(0.08, 0.32, px);
-          vec2 gr = vec2(g2(vPlan * 7.0) - g2(vPlan * 7.0 + vec2(0.35, 0.0)), g2(vPlan * 7.0) - g2(vPlan * 7.0 + vec2(0.0, 0.35))) * 0.7 * fin;
-          float dc = clamp(creux * 6.0, -1.0, 1.0); vec2 pente = normalize(im + 1e-4) * (-dc * ligne) * 0.9;
-          normal = normalize(normal + mat3(normalize(vAxeX), normalize(vAxeY), normalize(cross(vAxeX, vAxeY))) * vec3(gr + pente, 0.0) * (gl_FrontFacing ? 1.0 : -1.0));`);
+          { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1);
+            vec3 gr = sign(dt) * (dFdx(relief) * r1 + dFdy(relief) * r2); normal = normalize(abs(dt) * normal - clamp(gr, -abs(dt) * 1.4, abs(dt) * 1.4)); }`);
     };
-    for (const [s, L] of [[1, 62], [-1, 92]] as const) {
-      const geo = new T.BufferGeometry(), I = 90, J = 18, idx: number[] = [];
+    for (const [s, L] of [[1, 62], [-1, 96]] as const) {
+      const geo = new T.BufferGeometry(), I = 130, idx: number[] = [];
       geo.setAttribute("position", new T.BufferAttribute(new Float32Array((I + 1) * J * 3), 3));
-      geo.setAttribute("plan", new T.BufferAttribute(new Float32Array((I + 1) * J * 2), 2));
+      geo.setAttribute("plan", new T.BufferAttribute(new Float32Array((I + 1) * J * 4), 4));
       for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) { const a = i * J + j, b = i * J + ((j + 1) % J), c = a + J, d = b + J; if (s > 0) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d); }
       geo.setIndex(idx);
       const m = new T.Mesh(geo, this.matiere);
@@ -135,45 +163,67 @@ export class Perfore {
       this.brins.push({ geo, s, L });
       this.groupe.add(m);
     }
-    const f = new T.Shape(), rr = (p: T.Path, w: number, h: number, r: number) => { p.moveTo(-w + r, -h).lineTo(w - r, -h).quadraticCurveTo(w, -h, w, -h + r).lineTo(w, h - r).quadraticCurveTo(w, h, w - r, h).lineTo(-w + r, h).quadraticCurveTo(-w, h, -w, h - r).lineTo(-w, -h + r).quadraticCurveTo(-w, -h, -w + r, -h); };
-    rr(f, 10.2, 5.4, 2); const trou = new T.Path(); rr(trou, 8.1, 3.3, 0.9); f.holes.push(trou);
-    this.boucle = new T.Mesh(new T.ExtrudeGeometry(f, { depth: 0.9, bevelEnabled: true, bevelSize: 0.35, bevelThickness: 0.35, bevelSegments: 3, curveSegments: 10 }), poli);
-    this.boucle.geometry.setAttribute("color", new T.BufferAttribute(new Float32Array(this.boucle.geometry.getAttribute("position").count * 3).fill(1), 3));
+    const rr = <P extends T.Path>(p: P, w: number, h: number, r: number, y = 0) => { p.moveTo(-w + r, y - h).lineTo(w - r, y - h).quadraticCurveTo(w, y - h, w, y - h + r).lineTo(w, y + h - r).quadraticCurveTo(w, y + h, w - r, y + h).lineTo(-w + r, y + h).quadraticCurveTo(-w, y + h, -w, y + h - r).lineTo(-w, y - h + r).quadraticCurveTo(-w, y - h, -w + r, y - h); return p; };
+    const blanc = (g: T.BufferGeometry) => { g.setAttribute("color", new T.BufferAttribute(new Float32Array(g.getAttribute("position").count * 3).fill(1), 3)); return g; };
+    // la boucle : un arceau rond et son ardillon
+    const arceau = rr(new T.Shape(), 9.9, 6.4, 4.2); arceau.holes.push(rr(new T.Path(), 8.5, 5, 2.6));
+    this.boucle = new T.Mesh(blanc(new T.ExtrudeGeometry(arceau, { depth: 0.8, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 4, curveSegments: 12 })), poli);
+    this.boucle.add(new T.Mesh(blanc(new T.CapsuleGeometry(0.62, 10.5, 6, 14).translate(0, 1.2, 1.7)), poli));
     this.boucle.matrixAutoUpdate = false;
     this.groupe.add(this.boucle);
+    for (const d of [49, 38]) {
+      const w = largeur(d) / 2 + 0.35, f = rr(new T.Shape(), w + 0.95, 3.5, 1.3); f.holes.push(rr(new T.Path(), w, 2.55, 0.7));
+      const m = new T.Mesh(new T.ExtrudeGeometry(f, { depth: 4, bevelEnabled: true, bevelSize: 0.22, bevelThickness: 0.22, bevelSegments: 2, curveSegments: 6 }).translate(0, 0, -2), this.bord);
+      m.matrixAutoUpdate = false;
+      this.passants.push({ m, d });
+      this.groupe.add(m);
+    }
     this.plier(0);
   }
-  jeter() { this.brins.forEach((b) => b.geo.dispose()); this.boucle.geometry.dispose(); this.matiere.dispose(); }
+  jeter() { this.brins.forEach((b) => b.geo.dispose()); this.passants.forEach((p) => p.m.geometry.dispose()); this.boucle.traverse((o) => (o as T.Mesh).geometry?.dispose()); this.matiere.dispose(); this.bord.dispose(); }
   couleur(c: Cuir) {
-    this.matiere.color.setRGB(CUIR[c], CUIR[c], CUIR[c]);
-    this.matiere.roughness = c === "noir" ? 0.46 : 0.7;
-    this.matiere.specularIntensity = c === "noir" ? 1 : 0.55;
+    const t = CUIR[c];
+    this.matiere.color.setRGB(...t.cuir);
+    this.bord.color.setRGB(...(c === "blanc" ? t.cuir : t.cuir.map((x) => x * 0.8) as Ton));
+    this.u.uFil.value.setRGB(...t.fil); this.u.uTranche.value.setRGB(...t.tranche); this.u.uDoublure.value.setRGB(...t.doublure);
+    this.u.uGrain.value = t.grain;
   }
   plier(t: number) {
-    const c = new Chemin(t), ferme = 1 - t;
+    const c = new Chemin(t), ferme = 1 - t, clos = ferme > 0.5, o = c.a(0), BASE = 0.6;
     for (const { geo, s, L } of this.brins) {
-      const pos = geo.getAttribute("position") as T.BufferAttribute, plan = geo.getAttribute("plan") as T.BufferAttribute, J = 18, I = pos.count / J - 1;
+      const pos = geo.getAttribute("position") as T.BufferAttribute, plan = geo.getAttribute("plan") as T.BufferAttribute, I = pos.count / J - 1, monte = 2 * c.longueur - 62 - 10;
       for (let i = 0; i <= I; i++) {
-        const u = i / I, d = -5 + (L + 5) * u, larg = (LARGE / 2) * (1 - 0.19 * Math.min(1, Math.max(0, d) / 50)), pointe = s < 0 && u > 0.93 ? Math.sqrt(Math.max(0, 1 - ((u - 0.93) / 0.07) ** 2)) : 1;
-        const e = 3.1 - 1.2 * Math.min(1, Math.max(0, d) / 26), W = larg * Math.max(pointe, 0.02);
+        const u = i / I, d = -5 + (L + 5) * (s < 0 ? 1 - (1 - u) ** 1.35 : u), dd = Math.max(0, d), bout = s < 0 && d > L - 9 ? Math.sqrt(Math.max(0.0006, 1 - ((d - L + 9) / 9) ** 2.4)) : 1;
+        const W0 = largeur(dd) / 2, W = W0 * bout, e = epaisseur(dd), eb = Math.min(e, 1.65);
+        const q = d < 0 ? o : c.a(d, clos), ny = -q.tz, nz = q.ty, leve = s < 0 ? 2.7 * ferme * T.MathUtils.smoothstep(d, monte, monte + 12) : 0;
         for (let j = 0; j < J; j++) {
-          const haut = j < 11, x = haut ? -W + (2 * W * j) / 10 : W - (2 * W * (j - 11)) / 6, f = Math.abs(x) / Math.max(W, 0.01);
-          const h = haut ? (f > 0.99 ? -0.55 : -0.0068 * x * x - 0.2 * f ** 6) : -e + 0.25 * (f > 0.99 ? 1 : 0);
-          let y: number, z: number;
-          if (d < 0) { const y0 = Math.sqrt(19.46 ** 2 - Math.min(x * x, 300)) - 0.5; y = y0 + (DEBUT - y0) * (1 + d / 5); z = -0.35 + h - 0.0 * d; const ny = 0.14; y += ny * h * 0; }
-          else {
-            const q = c.a(d, ferme > 0.5), ny = -q.tz, nz = q.ty, dessus = s < 0 ? 2.4 * ferme * T.MathUtils.smoothstep(d, 38, 56) : 0;
-            y = q.y + ny * (2 + h + dessus); z = q.z + nz * (2 + h + dessus);
+          let x: number, h: number, zone: number;
+          if (j < HAUT) {
+            const k = -1 + (2 * j) / (HAUT - 1), a = 1 - (1 - Math.abs(k)) ** 1.5;
+            x = Math.sign(k) * a * W;
+            const r = W - Math.abs(x), dome = eb + (e - eb) * (1 - a ** 2.3), arr = 0.42;
+            h = dome - (arr - Math.sqrt(Math.max(0, arr * arr - (arr - Math.min(r, arr)) ** 2)));
+            zone = j === 0 || j === HAUT - 1 ? 1 : 0;
+          } else {
+            const k = (j - HAUT) / (BAS - 1);
+            x = W * (1 - 2 * k); h = 0; zone = k === 0 || k === 1 ? 1 : 2;
           }
+          h += BASE + leve;
+          let y: number, z: number;
+          if (d < 0) { const y0 = Math.sqrt(19.46 ** 2 - Math.min(x * x, 300)) - 0.5, v = 1 + d / 5; y = y0 + (q.y + ny * h - y0) * v; z = q.z + nz * h; }
+          else { y = q.y + ny * h; z = q.z + nz * h; }
           pos.setXYZ(i * J + j, x * s, y * s, z);
-          plan.setXY(i * J + j, x, d);
+          plan.setXYZW(i * J + j, x, d, W, zone);
         }
       }
       pos.needsUpdate = plan.needsUpdate = true;
       geo.computeVertexNormals();
     }
-    poser(M, c.a(58.5, false), 1, 1);
-    M.multiply(new T.Matrix4().makeTranslation(0, 0, -0.9));
-    this.boucle.matrix.copy(M);
+    poser(M, c.a(66, false), 1, 1);
+    this.boucle.matrix.copy(M).multiply(new T.Matrix4().makeTranslation(0, 0, -0.6));
+    for (const { m, d } of this.passants) {
+      const q = c.a(d, false), ny = -q.tz, nz = q.ty, h = 3.1;
+      m.matrix.set(1, 0, 0, 0, 0, ny, q.ty, q.y + ny * h, 0, nz, q.tz, q.z + nz * h, 0, 0, 0, 1);
+    }
   }
 }

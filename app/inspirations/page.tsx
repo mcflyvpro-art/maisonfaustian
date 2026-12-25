@@ -34,7 +34,7 @@ export default function Inspirations() {
   return (
     <>
       <Pan ton="sombre" className="generique">
-        <Vue src="/images/bobine-instant.webp" mobile="/images/bobine-instant-tel.webp" alt="L’Instant posée sur une bobine de film ; sur la pellicule qui se déroule, chaque image montre la montre" ratio="2200 / 920" ratioMobile="4 / 5" sizes="100vw" preload />
+        <Vue src="/images/3/bobine-instant.webp" mobile="/images/3/bobine-instant-tel.webp" alt="L’Instant posée sur une bobine de film ; sur la pellicule qui se déroule, chaque image montre la montre" ratio="2200 / 920" ratioMobile="4 / 5" sizes="100vw" preload />
         <div className="generique-texte">
           <h1 className="titre grand">Nos inspirations</h1>
           <p>Le cinéma d’abord. Puis les villages où nous avons grandi, et quelques montres que nous regardons depuis longtemps.</p>

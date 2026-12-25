@@ -46,10 +46,10 @@ def instant():
     o['doigt_axe'] = joindre('doigt_axe', rubis(0, 0, 1.42, .44)); o['doigt_axe'].location = (*D, 0); g = tour('goupille', [(0, 1.7), (.2, 1.68), (P*.92, 1.55), (P*.92, .1), (0, .06)], 'rubis', seg=28); g.location = (0, A, 0); d.append(g)
     d.append(tour('canon', [(.8, .7), (.8, 1.0)], 'acier_poli', seg=30))
     o['doigt'] = joindre('doigt', d); o['doigt'].location = (*D, 0); o['doigt'].rotation_euler.z = -zero
-    o['balancier'] = balancier(5.35, .1, B); o['coq'] = coq(B, (13.05, 3.3), 0, 1.62, 1.0)
+    o['balancier'] = balancier(5.35, .76, B, .35); o['coq'] = coq(B, (13.05, 3.3), 0, 1.62, 1.0)
     # l'écran
     e = [plaque('ecran', cercle(RE-.28, q=60), 2.1, 2.42, 'opalin', None, .04, pas=1.1), tour('cadre', [(RE-.3, 2.36), (RE-.28, 2.62), (RE-.1, 2.72), (RE+.12, 2.62), (RE+.18, 2.3), (RE+.08, 1.95), (RE-.6, 1.9)], 'acier_poli', seg=160)]
-    for k in range(3): x, y = pol(RE-.9, 2*pi*k/3+pi/3); q = tour('pilier', [(.5, 1.95), (.5, .3)], 'acier_poli', seg=20); q.location = (x, y, 0); e.append(q)
+    for k in range(3): x, y = pol(RE-.9, radians((0, 105, 265)[k])); q = tour('pilier', [(.5, 1.95), (.5, .3)], 'acier_poli', seg=20); q.location = (x, y, 0); e.append(q)
     for i in range(60): e.append(trait(RE-.72, RE-.46, .045 if i % 5 else .09, 2.42, 2*pi*i/60, 'encre'))
     for h in range(12):
         a = pi*h/6
@@ -99,8 +99,8 @@ def noir():
     for x, y in (pol(8.9, radians(334)), pol(9.0, radians(24)), pol(9.6, radians(88)), pol(10.2, radians(272))): pl += rubis(x, y, 1.21, .46)
     for x, y in ((-3.6, 12.2),): pass
     o['platine'] = joindre('platine_haut', pl)
-    o.update(rouage([((-3.9, 8.0), 96, 6.3, -.45, 6), ((0, 0), 84, 5.2, -.1, 5), ((8.1, 4.2), 72, 4.6, -.35, 5), ((9.6, -3.4), 60, 3.5, .05, 4), ((-9.9, .35), 66, 4.0, -.2, 5), ((-8.7, -6.6), 15, 2.5, .05, 4)]))
-    o['balancier'] = balancier(4.95, -.35, BN); o['coq'] = coq(BN, (-7.9, -12.0), 0, 1.0, .95)
+    o.update(rouage([((-3.9, 8.0), 96, 6.3, -.45, 6), ((0, 0), 84, 5.2, -.05, 5), ((8.1, 4.2), 72, 4.6, -.35, 5), ((9.6, -3.4), 60, 3.5, .05, 4), ((-9.9, .35), 66, 4.0, -.15, 5), ((-8.7, -6.6), 15, 2.5, .05, 4)]))
+    o['balancier'] = balancier(4.95, -.60, BN, .40); o['coq'] = coq(BN, (-7.9, -12.0), 0, 1.2, .95)
     # l'obturateur : une moitié de disque, l'autre moitié est vide ; un cerclage fin l'équilibre
     r = 13.25; d = secteur(1.3, r, pi, 2*pi, 90).union(couronne(r, r-.28, q=90)).union(cercle(1.9)).difference(cercle(.62))
     ob = [plaque('disque', d, 2.05, 2.3, 'noir_miroir', None, .05, 'noir_poli', 1, pas=1.6), trait(1.9, r-.3, .16, 2.305, 0, 'argent_mat')]
@@ -168,10 +168,10 @@ def seance(plein=.62):
     q = plaque('verre', rr(2.0, 2.65, .3), 1.45, 1.5, 'opalin', None, .01); q.location = (G, 0, 0); gs.append(q)
     for s in (1, -1): gs += vis(G, s*1.82, 1.9, .26, fente=30)
     o['fenetre'] = joindre('fenetre', gs)
-    o['balancier'] = balancier(4.05, -.2, BS); o['coq'] = coq(BS, (-13.0, 4.9), 0, 1.25, .85)
+    o['balancier'] = balancier(4.05, -.2, BS); o['coq'] = coq(BS, (-13.0, 4.9), 0, 1.3, .85)
     o['heure'] = aiguille('heure', 8.6, 1.35, 1.6, 1.3, .3, 2.35, 'noir_poli', .85); o['minute'] = aiguille('minute', 13.0, 1.1, 2.0, 1.4, .28, 2.8, 'noir_poli', .72)
     o['seconde'] = joindre('seconde', [plaque('s', Polygon([(-.16, -3.6), (-.05, 14.6), (.05, 14.6), (.16, -3.6)]).union(cercle(.5)).union(couronne(.75, .42, c=(0, -3.6))), 3.2, 3.32, 'acier_poli', None, .02), tour('m', [(0, 3.62), (.36, 3.58), (.46, 3.45), (.46, 3.0)], 'acier_poli', seg=32)])
-    o['tour'] = tour_heures(1.9, 13.95, 16.1, 'argent_clair', 'noir_poli', 'encre'); o['rehaut'] = rehaut(16.05, 1.5)
+    o['tour'] = tour_heures(2.3, 13.95, 16.1, 'argent_clair', 'noir_poli', 'encre'); o['rehaut'] = rehaut(16.05, 1.9)
     return o
 
 FACES = {'instant': instant, 'noir': noir, 'seance': seance}

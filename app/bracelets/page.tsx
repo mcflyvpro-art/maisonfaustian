@@ -1,55 +1,71 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import AjoutBracelet from "@/components/AjoutBracelet";
 import { Edito, Etapes } from "@/components/Blocs";
 import Pan from "@/components/Pan";
+import { BraceletSeul, PieceSeule } from "@/components/Seuls";
 import Vue from "@/components/Vue";
-import { bracelets, BRACELETS } from "@/lib/catalogue";
+import { bracelets, BRACELETS, euros, PIECES_SEULES, REMISE_QUATRE } from "@/lib/catalogue";
 
-export const metadata: Metadata = { title: "Bracelets", description: "Cuir et acier : les bracelets Maison Faustian." };
+export const metadata: Metadata = { title: "Bracelets et pièces", description: "Bracelets en acier et en cuir, couronnes et boucles : les pièces des montres Maison Faustian, vendues à l’unité." };
 
 export default function Bracelets() {
+  const cuir = bracelets["cuir-marron"], acier = bracelets.pellicule;
   return (
     <>
       <Pan className="ouverture">
         <div className="tete">
-          <h1 className="titre grand">Bracelets</h1>
-          <p>Trois cuirs, deux aciers. Ils se changent sans outil et vont sur toutes nos montres : 18&nbsp;mm pour la 36, 20&nbsp;mm pour les 38 et 40.</p>
+          <h1 className="titre grand">Bracelets et pièces</h1>
+          <p>Tout ce qui se change sur nos montres, vendu à l’unité. Un même bracelet va sur L’Instant, Le Noir et La Séance, dans les trois tailles.</p>
         </div>
       </Pan>
 
       <Pan className="etal">
         <ul>
-          {BRACELETS.map((id, i) => (
-            <li key={id} id={id}>
-              <Vue src={`/images/2/etal-${id}.webp`} alt={`Bracelet ${bracelets[id].nom.toLowerCase()}`} ratio="4 / 5" sizes={i ? "(max-width: 760px) 100vw, 33vw" : "(max-width: 760px) 100vw, 60vw"} />
-              <div className="etal-texte">
-                <h2>{bracelets[id].nom}</h2>
-                <p>{bracelets[id].texte}</p>
-                <p className="matiere-ligne">{bracelets[id].matiere}.</p>
-                <AjoutBracelet id={id} />
-              </div>
-            </li>
-          ))}
+          {BRACELETS.map((id, i) => <li key={id} id={id}><BraceletSeul id={id} grand={i === 0} /></li>)}
         </ul>
       </Pan>
 
-      <Pan ton="sombre" className="aere">
+      <Pan ton="sombre" className="aere offre">
+        <div className="offre-corps">
+          <h2 className="titre">Avec une montre</h2>
+          <div>
+            <p>Un bracelet de plus coûte moins cher quand il part avec la montre. Il voyage dans le même écrin.</p>
+            <dl>
+              <div><dt>Un cuir de plus</dt><dd>{euros(cuir.avec)} <span>au lieu de {euros(cuir.seul)}</span></dd></div>
+              <div><dt>L’acier en plus</dt><dd>{euros(acier.avec)} <span>au lieu de {euros(acier.seul)}</span></dd></div>
+              <div><dt>Les quatre ensemble</dt><dd>{euros(REMISE_QUATRE)} de moins encore</dd></div>
+            </dl>
+            <Link className="lien" href="/composer">Composer ma montre</Link>
+          </div>
+        </div>
+      </Pan>
+
+      <Pan className="aere">
+        <div className="tete" id="pieces">
+          <h2 className="titre">Couronnes et boucles</h2>
+          <p>De petites pièces, que l’on touche tous les jours.</p>
+        </div>
+        <ul className="petites">
+          {PIECES_SEULES.map((id) => <li key={id}><PieceSeule id={id} /></li>)}
+        </ul>
+      </Pan>
+
+      <Pan className="aere serre">
         <h2 className="titre">Changer de bracelet</h2>
         <Etapes etapes={[
-          ["Retourner la montre", "Posez-la sur un linge, verre contre le tissu. Deux petits leviers dépassent sous le bracelet, contre la boîte."],
-          ["Tirer le levier", "Faites-le glisser vers le milieu du bracelet avec l’ongle. La barrette se rétracte et le brin se détache."],
-          ["Poser le nouveau", "Glissez le brin dans la fente de la boîte, tirez le levier, alignez, relâchez."],
+          ["Retourner la montre", "Posez-la sur un linge, verre contre le tissu. De chaque côté, deux petites vis tiennent le bracelet sous la boîte."],
+          ["Dévisser", "Le tournevis est dans l’écrin. Quelques tours suffisent, puis le brin glisse hors de sa fente."],
+          ["Poser le nouveau", "Glissez le brin dans la fente jusqu’au fond. Remettez les vis à la main, puis serrez sans forcer."],
           ["Vérifier", "Tirez doucement sur le brin. S’il ne bouge pas, la montre est prête."],
         ]} />
       </Pan>
 
       <Pan className="aere">
-        <Edito titre="Cuir ou acier" sens="droite" image={<Vue src="/images/bracelets-croises.webp" alt="Un bracelet en acier et un bracelet en cuir noir, posés l’un sur l’autre" ratio="1" glisse />}>
+        <Edito titre="Cuir ou acier" sens="droite" image={<Vue src="/images/3/bracelets-croises.webp" alt="Un bracelet en acier et un bracelet en cuir marron, posés l’un sur l’autre" ratio="1" glisse />}>
           <p>Le cuir est plus chaud, plus léger, plus discret. Il n’aime ni l’eau ni la grande chaleur, et il faut le remplacer au bout de deux ou trois ans s’il est porté chaque jour.</p>
           <p>L’acier va dans la mer et dure aussi longtemps que la montre. Il pèse plus lourd, et il prend de fines rayures qui finissent par se fondre les unes dans les autres.</p>
-          <p>On peut garder les deux : l’acier de mai à septembre, le cuir le reste de l’année.</p>
-          <Link className="lien" href="/composer">Essayer un bracelet sur une montre</Link>
+          <p>On peut garder les deux&nbsp;: l’acier de mai à septembre, le cuir le reste de l’année.</p>
+          <Link className="lien" href="/montres">Voir les montres</Link>
         </Edito>
       </Pan>
     </>

@@ -5,14 +5,14 @@ import * as T from "three";
  * le poli, le satiné, les perles et les côtes sont dessinés ici, à la bonne échelle quel que soit le zoom.
  */
 type Grain = "aucun" | "droit" | "rond" | "rayon" | "grene" | "cotes" | "perle";
-type Reglage = { c: number; m: number; r: number; grain?: Grain; force?: number; aniso?: number; ech?: number; vernis?: number; clair?: number };
+type Reglage = { c: number | [number, number, number]; m: number; r: number; grain?: Grain; force?: number; aniso?: number; ech?: number; vernis?: number; clair?: number };
 
 const GENRE: Record<Grain, number> = { aucun: 0, droit: 1, rond: 2, rayon: 3, grene: 4, cotes: 5, perle: 6 };
 
 const REGLAGES: Record<string, Reglage> = {
   acier_poli: { c: 0.8, m: 1, r: 0.09 },
   acier_satin: { c: 0.58, m: 1, r: 0.3, grain: "droit", force: 0.1, aniso: 0.6, ech: 28 },
-  acier_bleui: { c: 0.16, m: 1, r: 0.22 },
+  acier_bleui: { c: [0.05, 0.1, 0.34], m: 1, r: 0.22 },
   noir_poli: { c: 0.022, m: 1, r: 0.14, vernis: 0.8 },
   noir_miroir: { c: 0.004, m: 0, r: 0.06, vernis: 1 },
   noir_satin: { c: 0.02, m: 0.5, r: 0.46 },
@@ -26,7 +26,7 @@ const REGLAGES: Record<string, Reglage> = {
   argent_mat: { c: 0.82, m: 0, r: 0.5 },
   opalin: { c: 0.74, m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
   encre: { c: 0.004, m: 0, r: 0.8 },
-  rubis: { c: 0.012, m: 0, r: 0.05, vernis: 1 },
+  rubis: { c: [0.36, 0.006, 0.02], m: 0, r: 0.05, vernis: 1 },
   ruban: { c: 0.05, m: 1, r: 0.24, grain: "rond", force: 0.3, aniso: 0.5, ech: 7 },
 };
 const HABIT: Record<"acier" | "noir", Record<string, Reglage>> = {
@@ -100,6 +100,8 @@ function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value:
   m.customProgramCacheKey = () => `mf${m.anisotropy > 0 ? 1 : 0}${m.clearcoat > 0 ? 1 : 0}`;
 }
 
+const teinter = (m: T.MeshPhysicalMaterial, { c }: Reglage) => (typeof c === "number" ? m.color.setRGB(c, c, c) : m.color.setRGB(...c));
+
 export type Boite = "acier" | "noir";
 
 export class Matieres {
@@ -110,7 +112,7 @@ export class Matieres {
 
   private creer(nom: string, r: Reglage) {
     const m = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: r.clair ?? 1, metalness: r.m, roughness: r.r, vertexColors: true, side: /^(ruban|noir_satin|boite_.*)$/.test(nom) ? T.DoubleSide : T.FrontSide });
-    m.color.setRGB(r.c, r.c, r.c);
+    teinter(m, r);
     if (r.aniso) m.anisotropy = r.aniso;
     if (r.vernis) { m.clearcoat = r.vernis; m.clearcoatRoughness = 0.06; }
     habiller(m, r, this.commun);
@@ -145,7 +147,7 @@ export class Matieres {
       for (const fini of ["poli", "satin"]) {
         const m = this.prendre(`${piece}_${fini}`) as T.MeshPhysicalMaterial;
         const r = HABIT[b][fini];
-        m.color.setRGB(r.c, r.c, r.c);
+        teinter(m, r);
         m.roughness = r.r;
         m.clearcoat = r.vernis ?? 0;
         m.clearcoatRoughness = 0.06;
@@ -159,36 +161,39 @@ export class Matieres {
 }
 
 /** Le studio : quelques panneaux de lumière dans une pièce sombre. Aucune image à charger. */
-const PANNEAUX: [number, number, number, number, number, number][] = [
-  // azimut, hauteur, demi-largeur, demi-hauteur, douceur, force (la caméra regarde vers -z, y est en haut)
-  [-36, 48, 30, 20, 16, 2.7],
-  [54, 24, 8, 44, 8, 2.4],
-  [-78, 4, 8, 46, 10, 1.5],
-  [104, 14, 7, 44, 10, 1.1],
-  [6, -50, 46, 9, 14, 0.9],
-  [6, 6, 8, 24, 12, 0.5],
+const PANNEAUX: [number, number, number, number, number, number, number][] = [
+  // azimut, hauteur, demi-largeur, demi-hauteur, douceur, force, chaleur (la caméra regarde vers -z, y est en haut)
+  [-36, 48, 30, 20, 16, 2.7, 0.55],
+  [54, 24, 8, 44, 8, 2.4, 1],
+  [-78, 4, 8, 46, 10, 1.5, -0.5],
+  [104, 14, 7, 44, 10, 1.1, 1],
+  [6, -50, 46, 9, 14, 0.9, 1.2],
+  [6, 6, 8, 24, 12, 0.5, 0],
 ];
 export function studio(w = 512, h = 256, base = 0.13) {
   const d = new Float32Array(w * h * 4);
   const rad = Math.PI / 180;
   const s = (x: number) => 1 / (1 + Math.exp(-Math.max(-40, Math.min(40, x))));
-  const P = PANNEAUX.map(([az, el, hw, hh, doux, force]) => {
+  const P = PANNEAUX.map(([az, el, hw, hh, doux, force, chaud]) => {
     const a = az * rad, e = el * rad;
-    return { n: [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], r: [Math.cos(a), 0, -Math.sin(a)], u: [-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)], hw, hh, doux, force };
+    return { n: [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], r: [Math.cos(a), 0, -Math.sin(a)], u: [-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)], hw, hh, doux, force, chaud };
   });
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
       const u = ((i + 0.5) / w - 0.5) * 2 * Math.PI, v = ((j + 0.5) / h - 0.5) * Math.PI;
       const x = Math.cos(v) * Math.cos(u), y = Math.sin(v), z = Math.cos(v) * Math.sin(u);
       let L = base * (1 + 0.5 * y) * (0.35 + 0.65 * s((z + 0.35) * 9)); // plus sombre derrière la montre : son contour reste net
+      let tiede = 0;
       for (const p of P) {
         const pz = x * p.n[0] + y * p.n[1] + z * p.n[2];
         if (pz <= 0) continue;
         const px = Math.atan2(x * p.r[0] + z * p.r[2], pz) / rad, py = Math.atan2(x * p.u[0] + y * p.u[1] + z * p.u[2], pz) / rad;
-        L += p.force * s(((p.hw - Math.abs(px)) / p.doux) * 4) * s(((p.hh - Math.abs(py)) / p.doux) * 4);
+        const l = p.force * s(((p.hw - Math.abs(px)) / p.doux) * 4) * s(((p.hh - Math.abs(py)) / p.doux) * 4);
+        L += l; tiede += l * p.chaud;
       }
       const k = (j * w + i) * 4;
-      d[k] = d[k + 1] = d[k + 2] = L;
+      // la lumière d'une lampe de projecteur d'un côté, celle du jour de l'autre : l'acier prend les deux
+      d[k] = L + tiede * 0.055; d[k + 1] = L; d[k + 2] = L - tiede * 0.1;
       d[k + 3] = 1;
     }
   const t = new T.DataTexture(d, w, h, T.RGBAFormat, T.FloatType);

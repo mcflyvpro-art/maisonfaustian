@@ -39,7 +39,7 @@ export default function Commande() {
         </div>
         <h2>Paiement</h2>
         <p>Carte bancaire, à l’étape suivante.</p>
-        <button type="submit" className="bouton">Commander, {euros(total)}</button>
+        <button type="submit" className="bouton achat">Commander, {euros(total)}</button>
         {ferme && (
           <p className="message" role="status">
             La boutique n’est pas encore ouverte. Rien n’a été envoyé ni débité, et votre panier est conservé sur cet appareil.

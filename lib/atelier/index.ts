@@ -1,7 +1,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { Acier, Perfore, type Cuir } from "./bracelet";
+import { Acier, Veau, type Cuir } from "./bracelet";
 import { Matieres, type Boite } from "./matieres";
 import { moteur, type Moteur } from "./moteur";
 import { PIECES, type Piece, type Slug } from "./pieces";
@@ -14,7 +14,7 @@ import { maintenant, pose } from "./temps";
  * La caméra et les lampes ne bougent jamais. C'est la montre que l'on tourne devant elles, comme sur une table de studio.
  * Chaque valeur (angle, cadrage, place d'une pièce) est tenue par un ressort : on peut l'interrompre à tout moment sans à-coup.
  */
-export type Habit = { modele: Slug; boite: Boite; bracelet: "pellicule" | `cuir-${Cuir}`; gravure: string };
+export type Habit = { modele: Slug; boite: Boite; bracelet: "pellicule" | `cuir-${Cuir}` };
 export type Vue = { yaw: number; pitch: number; taille: number; cible?: [number, number, number]; x?: number; y?: number };
 export const VUES = {
   face: { yaw: 0, pitch: 0, taille: 60 },
@@ -85,7 +85,7 @@ export class Atelier {
   private formes = new Map<string, T.Object3D>();
   private modele: Slug | null = null;
   private acier: Acier | null = null;
-  private cuir: Perfore | null = null;
+  private cuir: Veau | null = null;
   private ruban: Ruban | null = null;
   private yaw = new Ressort(0); private pitch = new Ressort(0); private taille = new Ressort(Math.log(60)); private cible = [0, 0, 0].map((x) => new Ressort(x)); private dec = [0, 0].map((x) => new Ressort(x));
   private ouvert = new Ressort(0, 0, 14); private plat = new Ressort(0, 0, 12); private places = new Map<string, Ressort>(); private pli = -1; private plein = new Ressort(0.62, 0.62, 10); private pleinVu = -1;
@@ -109,7 +109,7 @@ export class Atelier {
     this.net = options.net ?? Math.min(devicePixelRatio, 2);
     this.scene.environment = this.moteur.env;
     this.matieres = new Matieres(this.moteur.env);
-    const soleil = new T.DirectionalLight(0xffffff, 1.5);
+    const soleil = new T.DirectionalLight(0xfff0dc, 1.5);
     soleil.position.set(-60, 90, 130);
     soleil.castShadow = true;
     soleil.shadow.mapSize.set(2048, 2048);
@@ -157,7 +157,7 @@ export class Atelier {
       this.montre.add(g);
     }
     if (this.modele !== habit.modele) {
-      if (this.modele) PIECES[this.modele].flatMap((x) => x.formes).forEach((f) => { if (!["verre", "lunette", "boite", "couronne", "bracelet", "mouvement", "rotor", "rotor_axe", "fond", "verre_fond", "gravure"].includes(f)) { this.formes.get(f)?.removeFromParent(); this.formes.delete(f); } });
+      if (this.modele) PIECES[this.modele].flatMap((x) => x.formes).forEach((f) => { if (!["verre", "lunette", "boite", "couronne", "bracelet", "mouvement", "rotor", "rotor_axe", "fond", "verre_fond"].includes(f)) { this.formes.get(f)?.removeFromParent(); this.formes.delete(f); } });
       this.modele = habit.modele;
       this.choisie = null;
       face.children.forEach((o) => this.poserForme(o));
@@ -176,59 +176,20 @@ export class Atelier {
     await this.rendu.compileAsync(this.scene, this.camera).catch(() => {});
     this.dessiner(0);
     // le dos ne se voit pas tout de suite : on va le chercher après
-    lire("dos").then((d) => { if (!this.formes.has("fond")) { d.children.forEach((o) => this.poserForme(o)); this.graver(); this.reveiller(); } }).catch(() => {});
+    lire("dos").then((d) => { if (!this.formes.has("fond")) { d.children.forEach((o) => this.poserForme(o)); this.reveiller(); } }).catch(() => {});
   }
 
-  /** Change la boîte, le bracelet ou la gravure, sans rien recharger. */
+  /** Change la boîte ou le bracelet, sans rien recharger. */
   vetir(h: Habit) {
     this.habit = h;
     this.matieres.boite(h.boite);
     const g = this.formes.get("bracelet");
     if (!g || !this.acier) return;
     const cuir = h.bracelet.startsWith("cuir-");
-    if (cuir && !this.cuir) { this.cuir = new Perfore(this.matieres.prendre("boite_poli")); g.add(this.cuir.groupe); this.pli = -1; }
+    if (cuir && !this.cuir) { this.cuir = new Veau(this.matieres.prendre("boite_poli")); g.add(this.cuir.groupe); this.pli = -1; }
     this.acier.groupe.visible = !cuir;
     if (this.cuir) { this.cuir.groupe.visible = cuir; if (cuir) this.cuir.couleur(h.bracelet.slice(5) as Cuir); }
-    this.graver();
     this.reveiller();
-  }
-
-  private gravure: { toile: HTMLCanvasElement; tex: T.CanvasTexture; dit: string } | null = null;
-  private graver() {
-    if (!this.formes.has("fond")) return;
-    const dit = (this.habit.gravure || PHRASES[this.habit.modele]).toLocaleUpperCase("fr-FR");
-    if (this.gravure?.dit === dit) return;
-    if (!this.gravure) {
-      const toile = document.createElement("canvas");
-      toile.width = toile.height = 2048;
-      const tex = new T.CanvasTexture(toile);
-      tex.anisotropy = 8;
-      const geo = new T.RingGeometry(14.7, 17.1, 120, 1), m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x0a0a0a, map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-      const uv = geo.getAttribute("uv") as T.BufferAttribute, p = geo.getAttribute("position");
-      for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / 34.4, 0.5 + p.getY(i) / 34.4);
-      m.rotation.y = Math.PI;
-      const g = new T.Group();
-      g.position.z = -5.245;
-      g.add(m);
-      this.formes.set("gravure", g);
-      this.montre.add(g);
-      this.gravure = { toile, tex, dit: "" };
-    }
-    const { toile, tex } = this.gravure, c = toile.getContext("2d")!, police = getComputedStyle(document.documentElement).getPropertyValue("--didone").trim() || "serif";
-    this.gravure.dit = dit;
-    const ecrire = () => {
-      const R = (15.9 / 34.4) * 2048;
-      c.clearRect(0, 0, 2048, 2048);
-      c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
-      c.font = `76px ${police}`;
-      const l = [...dit], w = l.map((x) => c.measureText(x).width + 13), tot = w.reduce((a, b) => a + b, 0);
-      let a = -tot / 2;
-      l.forEach((x, i) => { const an = (a + w[i] / 2) / R; c.save(); c.translate(1024 - Math.sin(-an) * R, 1024 + Math.cos(an) * R); c.rotate(-an); c.fillText(x, 0, 26); c.restore(); a += w[i]; });
-      tex.needsUpdate = true;
-      this.reveiller();
-    };
-    ecrire();
-    document.fonts?.load(`76px ${police}`, dit).then(ecrire).catch(() => {});
   }
 
   // ---------- commandes ----------
@@ -243,7 +204,7 @@ export class Atelier {
   /** Tous les points utiles d'une pièce, dans le repère de la montre fermée. */
   private points(id: string) {
     const p = PIECES[this.modele!].find((x) => x.id === id)!, P: T.Vector3[] = [], v = new T.Vector3(), m = new T.Matrix4();
-    const noms = [p, ...PIECES[this.modele!].filter((x) => p.avec?.includes(x.id))].flatMap((x) => x.formes).filter((f) => f !== "renvoi" && f !== "gravure");
+    const noms = [p, ...PIECES[this.modele!].filter((x) => p.avec?.includes(x.id))].flatMap((x) => x.formes).filter((f) => f !== "renvoi");
     for (const nom of noms) {
       const g = this.formes.get(nom);
       if (!g) continue;
@@ -440,7 +401,7 @@ export class Atelier {
   sous(x: number, y: number): string | null {
     if (!this.modele) return null;
     this.rayon.setFromCamera(new T.Vector2((x / this.w) * 2 - 1, 1 - (y / this.h) * 2), this.camera);
-    const L = this.rayon.intersectObjects([...this.formes.entries()].filter(([n, o]) => n !== "verre" && n !== "verre_fond" && n !== "gravure" && o.visible).map(([, o]) => o), true);
+    const L = this.rayon.intersectObjects([...this.formes.entries()].filter(([n, o]) => n !== "verre" && n !== "verre_fond" && o.visible).map(([, o]) => o), true);
     let o: T.Object3D | null = L[0]?.object ?? null;
     if (!o && this.ouvert.but) { const v = this.formes.get("verre"); if (v && this.rayon.intersectObject(v, true).length) return "verre"; }
     while (o) { for (const [n, f] of this.formes) if (f === o) return PIECES[this.modele].find((p) => p.formes.includes(n))?.id ?? null; o = o.parent; }
@@ -461,7 +422,6 @@ export class Atelier {
     // un peu plus tard : la page suivante reprend les mêmes matières sans les préparer à nouveau
     setTimeout(() => {
       this.matieres.jeter();
-      this.gravure?.tex.dispose();
       this.soleil.shadow.dispose();
       this.cuir?.jeter();
       this.toile.width = this.toile.height = 1;
@@ -469,8 +429,6 @@ export class Atelier {
   }
 }
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), QY = new T.Quaternion(), V = new T.Vector3();
-
-export const PHRASES: Record<Slug, string> = { instant: "Arrête-toi, tu es si beau", noir: "Moitié lumière, moitié nuit", seance: "Ce qui reste, ce qui passe" };
 
 /** Les pièces en anneau se montrent par leur bord, les autres par leur centre. */
 const ANCRES: Record<string, [number, number, number]> = {

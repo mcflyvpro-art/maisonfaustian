@@ -33,7 +33,7 @@ const articles: Article[] = [
     titre: "Comment une montre se remonte toute seule",
     resume: "Une demi-lune de métal, neuf billes et votre poignet.",
     minutes: 3,
-    image: "/images/dos.webp",
+    image: "/images/3/dos.webp",
     alt: "La masse en forme de bobine, vue par le fond de la montre",
     corps: [
       { p: "Une montre mécanique ne contient ni pile ni électronique. Toute son énergie vient d’un ruban d’acier enroulé dans une petite boîte ronde, le barillet. En se détendant, ce ruban fait tourner les rouages, et les rouages poussent les aiguilles." },
@@ -55,7 +55,7 @@ const articles: Article[] = [
     titre: "Pourquoi les montres affichent dix heures dix",
     resume: "Les aiguilles sourient, et ce n’est pas un hasard.",
     minutes: 2,
-    image: "/images/ecran.webp",
+    image: "/images/3/ecran.webp",
     alt: "Le petit écran blanc de L’Instant, à dix heures neuf",
     corps: [
       { p: "Ouvrez un magazine et regardez les publicités de montres. Il y est presque toujours dix heures dix, ou un peu avant. Les nôtres aussi, sur les photos de ce site : dix heures, huit minutes et trente-six secondes." },
@@ -77,7 +77,7 @@ const articles: Article[] = [
     titre: "Deux perforations par image",
     resume: "Pourquoi notre bracelet a le même dessin que les films de Sergio Leone.",
     minutes: 2,
-    image: "/images/pellicule-roulee.webp",
+    image: "/images/3/pellicule-roulee.webp",
     alt: "Le bracelet en acier enroulé sur lui-même comme une bobine de film",
     corps: [
       { p: "Prenez un bout de film de cinéma. Il mesure 35 mm de large, et des trous courent le long des deux bords. Ce sont eux que la machine attrape pour faire avancer la bande. On les appelle des perforations." },
@@ -119,7 +119,7 @@ const articles: Article[] = [
     titre: "Un projecteur, trois montres",
     resume: "Comment nous sommes arrivés à L’Instant, au Noir et à La Séance.",
     minutes: 3,
-    image: "/images/dessin/eclate.webp",
+    image: "/images/3/dessin/eclate.webp",
     alt: "L’Instant ouverte, toutes ses pièces écartées, dessinée au crayon",
     dessin: true,
     corps: [
@@ -165,7 +165,7 @@ const articles: Article[] = [
     titre: "La croix de Malte, de la montre au projecteur",
     resume: "La même petite pièce retenait un ressort et faisait avancer les films.",
     minutes: 3,
-    image: "/images/dessin/malte.webp",
+    image: "/images/3/dessin/malte.webp",
     alt: "Une croix de Malte et son doigt d’entraînement, dessinés au crayon",
     dessin: true,
     corps: [
@@ -261,7 +261,7 @@ const articles: Article[] = [
       { p: "Le film est muet, en noir et blanc, et tout y passe par la lumière. Une grande ombre s’étend sur une ville. Un visage sort de la nuit parce qu’on a déplacé une lampe. Presque cent ans plus tard, on y apprend encore à éclairer." },
       { h: "Garder un instant" },
       { p: "Une caméra fait ce que Faust réclamait : elle garde un moment et le rend autant de fois qu’on veut. Une montre fait le contraire. Elle ne retient rien, elle dit seulement que cet instant-là est en train de passer." },
-      { p: "Notre nom vient de ce pari, et la phrase de Faust est gravée au dos de L’Instant. Sa croix de Malte fait ce qu’il demandait : elle arrête l’instant, quarante-cinq secondes, puis elle le laisse repartir." },
+      { p: "Notre nom vient de ce pari. La croix de Malte de L’Instant fait ce que Faust demandait : elle arrête l’instant, quarante-cinq secondes, puis elle le laisse repartir." },
     ],
     source: { nom: "Faust (1926), Wikipédia (en anglais)", href: "https://en.wikipedia.org/wiki/Faust_(1926_film)" },
   },

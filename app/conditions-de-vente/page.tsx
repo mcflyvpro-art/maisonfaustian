@@ -14,7 +14,7 @@ export default function Conditions() {
       <p>La commande est livrée à l’adresse indiquée. Le délai est annoncé avant le paiement.</p>
       <h2>Droit de rétractation</h2>
       <p>Le client dispose de quatorze jours à compter de la réception pour se rétracter, sans motif (article L221-18 du Code de la consommation). Il peut le faire en ligne, sur la page <Link className="lien-texte" href="/retractation">Se rétracter</Link> (article L221-21).</p>
-      <p>Ce droit ne s’applique pas aux biens nettement personnalisés, comme une montre gravée (article L221-28, 3°).</p>
+      <p>Quand une montre est vendue avec plusieurs bracelets, chacun peut être rendu séparément, au prix payé pour lui.</p>
       <h2>Garanties légales</h2>
       <p>Les produits bénéficient de la garantie légale de conformité de deux ans et de la garantie des vices cachés. L’encadré officiel prévu par l’article D211-2 du Code de la consommation sera inséré ici.</p>
       <h2>Litiges</h2>

@@ -9,16 +9,16 @@ import Signe from "./Signe";
 
 const GAUCHE = [
   ["/montres", "Montres"],
+  ["/bracelets", "Bracelets et pièces"],
   ["/composer", "Composer"],
-  ["/savoir-faire", "Savoir-faire"],
 ];
 const DROITE = [
   ["/maison", "La maison"],
-  ["/inspirations", "Inspirations"],
+  ["/savoir-faire", "Savoir-faire"],
   ["/journal", "Journal"],
 ];
 const SERVICE = [
-  ["/bracelets", "Bracelets"],
+  ["/inspirations", "Inspirations"],
   ["/guide-des-tailles", "Trouver sa taille"],
   ["/ateliers", "Les ateliers"],
   ["/lexique", "Le lexique"],

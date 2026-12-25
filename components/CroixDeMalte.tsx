@@ -78,7 +78,7 @@ export default function CroixDeMalte() {
     const croix = tracerCroix();
     const arret = tracerArret();
     const montre = new window.Image();
-    montre.src = "/images/minute.webp";
+    montre.src = "/images/3/minute.webp";
     let anime = 0;
     let visible = false;
     let avant = 0;

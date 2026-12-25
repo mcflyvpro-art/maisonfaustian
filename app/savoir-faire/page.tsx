@@ -15,7 +15,7 @@ const V = ({ src, alt }: { src: string; alt: string }) => <Vue src={src} alt={al
 const chapitres = [
   {
     id: "croix",
-    image: <V src="/images/2/croix-angle.webp" alt="Une branche de la croix de Malte, son arête polie" />,
+    image: <V src="/images/3/croix-angle.webp" alt="Une branche de la croix de Malte, son arête polie" />,
     texte: (
       <>
         <h2 className="titre">La croix et le doigt</h2>
@@ -26,7 +26,7 @@ const chapitres = [
   },
   {
     id: "gradins",
-    image: <V src="/images/2/gradins.webp" alt="Les gradins noirs entre le verre et le mécanisme" />,
+    image: <V src="/images/3/gradins.webp" alt="Les gradins noirs entre le verre et le mécanisme" />,
     texte: (
       <>
         <h2 className="titre">Les gradins</h2>
@@ -37,7 +37,7 @@ const chapitres = [
   },
   {
     id: "boite",
-    image: <V src="/images/2/flanc.webp" alt="Le flanc de la boîte et la fente où entre le bracelet" />,
+    image: <V src="/images/3/flanc.webp" alt="Le flanc de la boîte et la fente où entre le bracelet" />,
     texte: (
       <>
         <h2 className="titre">Une boîte sans cornes</h2>
@@ -48,12 +48,12 @@ const chapitres = [
   },
   {
     id: "bracelet",
-    image: <V src="/images/2/cuir-perfore.webp" alt="Le cuir noir perforé, une image marquée en creux" />,
+    image: <V src="/images/3/couture.webp" alt="Le cuir marron et sa couture claire, de très près" />,
     texte: (
       <>
-        <h2 className="titre">Les perforations</h2>
-        <p>Le film 35 mm est notre patron. La taille des trous, leur écart, leur distance au bord : tout est divisé par le même nombre pour tenir dans 20 mm.</p>
-        <p>En acier, elles sont percées de part en part. En cuir, elles sont découpées à l’emporte-pièce, et les images sont marquées à chaud.</p>
+        <h2 className="titre">La couture</h2>
+        <p>Le film 35&nbsp;mm est notre patron. Sur le bracelet en acier, chaque maillon porte deux perforations de chaque côté, à la bonne distance l’une de l’autre.</p>
+        <p>Sur le cuir, chaque trou devient un point de couture. Le veau est bombé au milieu, aminci au bord, et la tranche est peinte en trois couches.</p>
         <Link className="lien" href="/bracelets">Voir les bracelets</Link>
       </>
     ),
@@ -95,7 +95,7 @@ export default function SavoirFaire() {
         <ul className="finitions">
           {finitions.map(([nom, texte, image]) => (
             <li key={nom}>
-              <Vue src={`/images/2/${image}.webp`} alt={`${nom}, de très près`} ratio="1" forme="rond" sizes="(max-width: 760px) 34vw, 28vw" />
+              <Vue src={`/images/3/${image}.webp`} alt={`${nom}, de très près`} ratio="1" forme="rond" sizes="(max-width: 760px) 34vw, 28vw" />
               <div><h3>{nom}</h3><p>{texte}</p></div>
             </li>
           ))}

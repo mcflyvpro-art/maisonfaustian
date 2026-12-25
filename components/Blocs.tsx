@@ -1,10 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Montre from "./Montre";
 import Vignette from "./Vignette";
 import Vue from "./Vue";
 import { journal } from "@/lib/journal";
-import { euros, modeles, prixMontre, type Choix, type Modele } from "@/lib/catalogue";
+import { euros, modeles, nommer, parId, prixMontre, type Choix, type Modele } from "@/lib/catalogue";
+import { habit, portee, type Poignet } from "@/lib/galerie";
 
 /** Un texte et une image côte à côte. `sens` choisit le côté de l'image sur grand écran. */
 export function Edito({ titre, niveau = 2, image, sens = "gauche", children }: {
@@ -46,21 +48,22 @@ export function Tuiles({ montres = modeles }: { montres?: Modele[] }) {
   );
 }
 
-const accords: { titre: string; texte: string; choix: Choix }[] = [
-  { titre: "Le positif", texte: "L’Instant en acier noir, sur cuir blanc.", choix: { modele: "instant", boite: "noir", bracelet: "cuir-blanc", taille: 39, gravure: "" } },
-  { titre: "Le muet", texte: "La Séance, boîte et bracelet en acier.", choix: { modele: "seance", boite: "acier", bracelet: "pellicule", taille: 39, gravure: "" } },
-  { titre: "Le clair-obscur", texte: "Le Noir dans une boîte claire, sur cuir gris.", choix: { modele: "noir", boite: "acier", bracelet: "cuir-gris", taille: 39, gravure: "" } },
+const portees: [Poignet, Choix][] = [
+  ["homme", { modele: "instant", boite: "acier", bracelet: "cuir-marron", taille: 39, plus: [] }],
+  ["femme", { modele: "seance", boite: "acier", bracelet: "pellicule", taille: 39, plus: [] }],
+  ["nuit", { modele: "noir", boite: "noir", bracelet: "cuir-noir", taille: 39, plus: [] }],
 ];
 
-/** Trois associations que l'on ne trouve pas dans la collection. */
-export function Accords() {
+/** Les trois montres portées, en couleurs. */
+export function Portees() {
   return (
-    <ul className="accords">
-      {accords.map((a) => (
-        <li key={a.titre}>
-          <Montre choix={a.choix} nom={a.texte} sizes="(max-width: 760px) 60vw, 28vw" />
-          <h3>{a.titre}</h3>
-          <p>{a.texte}</p>
+    <ul>
+      {portees.map(([poignet, c], i) => (
+        <li key={poignet}>
+          <Link href={`/montres/${parId(c.modele).slug}`}>
+            <span className="cadre"><Image src={portee(poignet, c)} alt={`${nommer(c)} au poignet, ${habit(c)}`} fill sizes={i ? "(max-width: 760px) 100vw, 32vw" : "(max-width: 760px) 100vw, 40vw"} quality={82} /></span>
+            <p><strong>{nommer(c)}</strong><span>{habit(c).replace("boîte", "Boîte")}, {euros(prixMontre(c))}</span></p>
+          </Link>
         </li>
       ))}
     </ul>
@@ -83,11 +86,12 @@ export async function Journal({ nombre = 4 }: { nombre?: number }) {
 /** Ce que l'on trouve en ouvrant le coffret. */
 export function Coffret() {
   return (
-    <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/ecrin-ouvert.webp" alt="La montre dans son écrin, une boîte de pellicule ronde" ratio="10 / 7" forme="droit" />}>
-      <p>Une boîte de pellicule, ronde, en métal noirci. À l’intérieur, du velours et une bobine sur laquelle le bracelet s’enroule.</p>
+    <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/3/ecrin-ouvert.webp" alt="La montre dans son écrin, une boîte de pellicule ronde" ratio="10 / 7" forme="droit" />}>
+      <p>Une boîte de pellicule, ronde, en métal noirci. À l’intérieur, du velours et une bobine sur laquelle le bracelet s’enroule. Les bracelets ajoutés se rangent dessous, à plat.</p>
       <ul className="liste">
         <li>La montre, réglée à l’heure de Paris</li>
         <li>Sa carte de garantie, datée et numérotée</li>
+        <li>Le tournevis pour changer de bracelet</li>
         <li>Un chiffon doux pour l’acier</li>
         <li>Une notice courte, en français</li>
       </ul>
@@ -99,7 +103,7 @@ const promesses: [string, string, string, string][] = [
   ["Livraison offerte", "En France, assurée et remise contre signature.", "/livraison", "Livraison et retours"],
   ["Quatorze jours pour changer d’avis", "Essayez-la chez vous, comme en boutique.", "/retractation", "Se rétracter"],
   ["Garantie de deux ans", "Le mouvement, la boîte, le cadran et les aiguilles.", "/services", "Entretien et garantie"],
-  ["Une phrase à graver", "Vingt-six signes au dos, à la place de la nôtre.", "/composer", "Composer ma montre"],
+  ["Plusieurs bracelets", "Ajoutés à la montre, ils coûtent un tiers de moins.", "/composer", "Composer ma montre"],
 ];
 
 export function Promesses() {

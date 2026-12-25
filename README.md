@@ -11,7 +11,8 @@ npm run dev
 
 | Quoi | Où |
 | --- | --- |
-| Modèles, prix, bracelets, tailles, caractéristiques | `lib/catalogue.ts` |
+| Modèles, prix, bracelets, couronnes, boucles, offres, tailles, caractéristiques | `lib/catalogue.ts` |
+| Liste et légendes des photos d’une montre | `lib/galerie.ts` |
 | E-mail, téléphone, adresse, ateliers, avis provisoire | `lib/maison.ts` |
 | Pièces des montres, textes et vues | `lib/atelier/pieces.ts` |
 | Accueil | `app/page.tsx` |
@@ -23,8 +24,8 @@ npm run dev
 | Photos provisoires (Unsplash) | `lib/photos.ts` |
 | Autres pages | un dossier par page dans `app/` |
 | Images | `public/images/` |
-| Couleurs, tailles, en-tête, configurateur, panier | `app/globals.css` |
-| Montre en 3D, mécanisme, pièces | `app/atelier.css` |
+| Couleurs, tailles, en-tête, options, panier | `app/globals.css` |
+| Galerie de la fiche, montre en 3D, mécanisme, pièces | `app/atelier.css` |
 | Mise en page des parties | `app/mise-en-page.css` |
 
 ## Le journal
@@ -53,7 +54,7 @@ Il faut deux réglages dans Vercel. D’abord une carte bancaire dans l’onglet
 - `lib/atelier/` : la montre en 3D (three.js). `index.ts` pose la lumière, la caméra et les commandes ; `temps.ts` fait marcher le mécanisme à la bonne vitesse, avec le tracé exact de la croix de Malte ; `matieres.ts` fait l’acier, le laiton et le cuir ; `bracelet.ts` articule les maillons ; `ruban.ts` déroule le ressort de La Séance ; `pieces.ts` contient les textes et l’angle de chaque pièce ; `course.ts` est le chemin de la caméra sur l’accueil ; `moteur.ts` est le seul moteur 3D de la page, partagé par toutes les scènes (un téléphone en coupe un quand il y en a plusieurs).
 - `public/3d/` : les pièces des montres. `commun` et `dos` servent aux trois.
 - `components/Plateau.tsx` : la scène. Une image est là tout de suite, la 3D paraît dessus quand elle est prête, et rien n’est dessiné quand on ne la voit pas. Si le téléphone coupe la 3D, l’image revient et la scène se rouvre seule. Sans 3D sur l’appareil, l’image reste.
-- `components/Ouverture.tsx` : la caméra qui recule sur l’accueil. Tant que la 3D n’est pas là, cinq images suivent le défilement (`public/images/ouverture/`). `Mecanisme.tsx` : la commande de chaque montre. `Pieces.tsx` : la montre qui s’ouvre, pièce par pièce. À l’ordinateur on touche la pièce ou son nom ; au téléphone on fait glisser une pellicule (`public/images/bande-*.webp`). La distance de la caméra se calcule sur la vraie taille de la pièce (`viserPiece`).
+- `components/Ouverture.tsx` : la caméra qui recule sur l’accueil. Tant que la 3D n’est pas là, cinq images suivent le défilement (`public/images/3/ouverture/`). `Mecanisme.tsx` : la commande de chaque montre. `Pieces.tsx` : la montre qui s’ouvre, pièce par pièce. À l’ordinateur on touche la pièce ou son nom ; au téléphone on fait glisser une pellicule (`public/images/3/bande-*.webp`). La distance de la caméra se calcule sur la vraie taille de la pièce (`viserPiece`).
 - `components/Montre.tsx` : la montre de face en image, pour les listes et le panier.
 - `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote ce mouvement.
 - L’en-tête ne bouge jamais. Il a deux états : transparent tout en haut de la page, blanc ensuite. Sur l’accueil il est toujours blanc.
@@ -61,9 +62,10 @@ Il faut deux réglages dans Vercel. D’abord une carte bancaire dans l’onglet
 - `components/CroixDeMalte.tsx` : l’entraînement d’un projecteur, au tracé exact, avec sa vitesse réglable.
 - `components/Signe.tsx` et `SigneTrace.tsx` : le signe de la maison, fixe ou dessiné d’une ligne. `fort` pour les petites tailles.
 - `components/Dessin.tsx` : les dessins au crayon. `components/Cotes.tsx` : le plan coté. `components/Iris.tsx` : l'ouverture à l'iris.
-- `components/Configurateur.tsx` et `lib/panier.tsx` : la personnalisation et le panier, gardé dans le navigateur.
+- `components/Configurateur.tsx` et `lib/panier.tsx` : la personnalisation et le panier, gardé dans le navigateur. Une montre peut partir avec d’autres bracelets (`plus` dans `Choix`), moins chers que vendus seuls (`avec` et `seul` dans le catalogue). `components/Seuls.tsx` vend les bracelets, les couronnes et les boucles à l’unité.
+- `components/Galerie.tsx` : la 3D, puis les photos, sur un même ruban. Toutes les photos existent pour chaque boîte et chaque bracelet, et changent avec les choix. Leur nom suit une règle : `studio/{vue}-{modèle}-{boîte}-{bracelet}.webp`, `porte/{poignet}-{modèle}-{boîte}-{bracelet}.webp`.
 - Pour rester fluide : pendant le défilement on ne change que `opacity` et `transform`, jamais une ombre, un arrondi ou un flou.
 - Sur iPhone, la barre du navigateur change la hauteur de l'écran : `svh` (barre visible) et `lvh` (barre repliée) diffèrent d'environ 100 px. Ne pas mélanger les deux dans un même calcul de position.
-- Quand on remplace une image, lui donner un nouveau nom : l’ancienne reste sinon plusieurs heures dans les navigateurs.
-- `components/Porte.tsx` : la montre au poignet. `public/images/porte/poignet.webp` est la photo du poignet nu ; chaque version (montre, boîte, bracelet, taille) est une image de la seule partie qui change, posée dessus. `lib/choix.tsx` partage les choix entre la 3D, cette photo et les cotes.
+- Quand on remplace une image, lui donner un nouveau nom : l’ancienne reste sinon plusieurs heures dans les navigateurs. Le dossier `images/3/` est la troisième série.
+- `public/images/3/porte/` : la montre sur quatre poignets photographiés. La montre est calculée avec la même lumière, puis posée sous la manche. La photo de l’homme existe dans les trois tailles. `lib/choix.tsx` partage les choix entre la galerie, la 3D et les cotes.
 - `outils/` : les scripts qui fabriquent les montres, les images et les dessins. Voir `outils/LISEZMOI.md`.

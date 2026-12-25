@@ -50,7 +50,7 @@ export default function Montres() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/instant-debout.webp" alt="L’Instant debout, bracelet fermé, dans la lumière du matin" ratio="21 / 11" ratioMobile="4 / 5" sizes="100vw" glisse position="50% 46%" />
+        <Vue src="/images/3/porte/panorama.webp" mobile="/images/3/porte/homme-seance-noir-cuir-marron.webp" alt="La Séance en acier noir sur cuir marron, sous une manche de chemise blanche" ratio="21 / 11" ratioMobile="4 / 5" sizes="100vw" />
         <p className="panorama-texte">Toutes partagent la même boîte : un tambour sans cornes, que le bracelet traverse comme un film traverse sa machine.</p>
       </Pan>
 
@@ -66,7 +66,7 @@ export default function Montres() {
             </tbody>
           </table>
         </div>
-        <p className="suite">Vous la voulez en noir, ou sur cuir blanc ? <Link className="lien-texte" href="/composer">Composez votre montre</Link></p>
+        <p className="suite">Vous la voulez en noir, ou sur cuir marron ? <Link className="lien-texte" href="/composer">Composez votre montre</Link></p>
       </Pan>
     </>
   );

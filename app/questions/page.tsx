@@ -18,15 +18,15 @@ const groupes: [string, [string, string][]][] = [
     ["Pourquoi n’y a-t-il pas la date ?", "Il n’y avait plus de place, et nous avions mieux à montrer."],
     ["Pourquoi avance-t-elle tout d’un coup ?", "Elle est probablement aimantée. Un horloger la remet d’aplomb en quelques secondes."],
   ]],
-  ["Personnaliser", [
-    ["Peut-on changer le bracelet ?", "Oui, sans outil. Ils mesurent tous 20 mm et vont sur toutes nos montres."],
-    ["Que peut-on graver ?", "Vingt-six signes au dos, sur l’anneau du fond, à la place de notre phrase."],
-    ["Peut-on faire graver une montre déjà achetée ?", "Oui, en nous la renvoyant. Écrivez-nous d’abord, nous vous dirons le délai."],
+  ["Bracelets et pièces", [
+    ["Peut-on changer le bracelet ?", "Oui. Deux petites vis le tiennent sous la boîte, et le tournevis est dans l’écrin. Tous nos bracelets vont sur toutes nos montres."],
+    ["Peut-on prendre plusieurs bracelets ?", "Oui, et c’est moins cher avec la montre : 70 € le cuir au lieu de 110 €, 190 € l’acier au lieu de 290 €. Les quatre ensemble coûtent encore 40 € de moins."],
+    ["Peut-on changer la couronne ?", "Oui, en acier, en acier noir ou en titane. Elle est vissée sur la tige du mouvement : nous la posons à l’atelier, puis nous contrôlons l’étanchéité."],
   ]],
   ["Commander", [
     ["Où sont faites les montres ?", "La page « Les ateliers » décrit chaque étape. Les lieux définitifs seront confirmés avant l’ouverture de la boutique."],
     ["Quand la boutique ouvre-t-elle ?", "Elle est en préparation. Les montres, les prix et les caractéristiques peuvent encore changer, et aucune commande n’est possible pour l’instant."],
-    ["Peut-on renvoyer une montre gravée ?", "Non, car elle est faite pour vous. Elle garde sa garantie de deux ans."],
+    ["Peut-on rendre un bracelet et garder la montre ?", "Oui, pendant quatorze jours. Nous remboursons le prix payé pour lui."],
   ]],
 ];
 

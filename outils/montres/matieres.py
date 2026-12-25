@@ -52,10 +52,10 @@ def verre():
 def regler(boite='acier'):
     n = boite == 'noir'
     for q in ('boite', 'bracelet'):
-        base(q+'_poli', .045 if n else .80, 1, .13 if n else .07); brosse(q+'_satin', .034 if n else .62, .36 if n else .30, 'rond' if q == 'boite' else 'y', .1, .7, 2.)
-    base('acier_poli', .82, 1, .06); brosse('acier_satin', .66, .27, 'y', .12, .7, 2.); base('acier_bleui', .22, 1, .2)
+        base(q+'_poli', .045 if n else .80, 1, .13 if n else .07); brosse(q+'_satin', .034 if n else .60, .36 if n else .29, 'rond' if q == 'boite' else 'y', .1 if q == 'boite' else .26, .78, 2. if q == 'boite' else 3.2)
+    base('acier_poli', .82, 1, .06); brosse('acier_satin', .66, .27, 'y', .12, .7, 2.); base('acier_bleui', .22, 1, .2)[2].inputs['Base Color'].default_value = (.045, .095, .36, 1)
     base('noir_poli', .03, 1, .10); base('noir_miroir', .006, 0, .03, Specular_IOR_Level=.5); grene('noir_satin', .022, .42, 30, .12, .6); base('noir_mat', .008, 0, .8, Specular_IOR_Level=.15)
     grene('platine', .15, .36, 26, .5); perle('platine_perlee', .11, .36); brosse('platine_claire', .42, .33, 'y', .16, .75, 2.4)
     cotes('pont_cotes', .56, .3); brosse('pont_radial', .58, .28, 'rayon', .16, .8); base('argent_clair', .80, 0, .42, Coat_Weight=.2, Coat_Roughness=.15); base('argent_mat', .85, .0, .5)
-    base('opalin', .86, 0, .38, Coat_Weight=.3, Coat_Roughness=.1); base('encre', .006, 0, .8, Specular_IOR_Level=.1); base('rubis', .02, 0, .04, Specular_IOR_Level=.9); base('ruban', .07, 1, .2)
+    base('opalin', .86, 0, .38, Coat_Weight=.3, Coat_Roughness=.1); base('encre', .006, 0, .8, Specular_IOR_Level=.1); base('rubis', .02, 0, .05, Specular_IOR_Level=.8, Coat_Weight=.6)[2].inputs['Base Color'].default_value = (.42, .006, .022, 1); base('ruban', .07, 1, .2)
     verre()

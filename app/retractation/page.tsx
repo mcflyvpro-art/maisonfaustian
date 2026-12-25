@@ -8,7 +8,7 @@ export default function Page_() {
   return (
     <Page titre="Se rétracter" chapeau="Vous avez quatorze jours après la réception pour changer d’avis, sans donner de raison.">
       <Retractation />
-      <p>Les montres et les bracelets gravés, faits pour vous seul, ne sont pas concernés.</p>
+      <p>Les bracelets, les couronnes et les boucles se rendent dans les mêmes conditions, tant qu’ils n’ont servi qu’à un essai.</p>
     </Page>
   );
 }

@@ -101,7 +101,7 @@ export async function ecrire(date: string, dejaParus: string[]): Promise<Article
   if (!propre(relu.titre) || corps.length < 6 || mots < 240) throw new Error(`article trop mince (${mots} mots)`);
   return {
     slug: slugifier(sujet.titre), date, rubrique: sujet.rubrique, titre: propre(relu.titre), resume: propre(relu.resume), minutes: Math.max(2, Math.round(mots / 190)),
-    image: `/images/dessin/piece-${sujet.dessin}.webp`, alt: sujet.alt, dessin: true, corps: corps as Article["corps"], auto: true,
+    image: `/images/3/dessin/piece-${sujet.dessin}.webp`, alt: sujet.alt, dessin: true, corps: corps as Article["corps"], auto: true,
     source: { nom: `${pages[0].titre}, Wikipédia`, href: `${WIKI}/wiki/${encodeURIComponent(pages[0].titre.replace(/ /g, "_"))}` },
   };
 }

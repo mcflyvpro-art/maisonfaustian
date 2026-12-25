@@ -7,7 +7,6 @@ import Cotes from "@/components/Cotes";
 import Mecanisme from "@/components/Mecanisme";
 import Pan from "@/components/Pan";
 import Pieces from "@/components/Pieces";
-import AuPoignet from "@/components/Porte";
 import Vue from "@/components/Vue";
 import { fiche, modele, modeles } from "@/lib/catalogue";
 import { ChoixPartage } from "@/lib/choix";
@@ -54,7 +53,7 @@ export default async function Page({ params }: Props) {
       </Pan>
 
       <Pan className="aere">
-        <Edito titre={m.piece} sens={rang === 1 ? "droite" : "gauche"} image={<Vue src={m.portrait.src} alt={m.portrait.alt} ratio="4 / 5" forme="voute" glisse />}>
+        <Edito titre={m.piece} sens={rang === 1 ? "droite" : "gauche"} image={<Vue src={m.portrait.src} alt={m.portrait.alt} ratio="4 / 5" forme="voute" glisse={m.id !== "seance"} />}>
           {m.recit.map((p) => <p key={p}>{p}</p>)}
         </Edito>
       </Pan>
@@ -65,8 +64,6 @@ export default async function Page({ params }: Props) {
           {m.jeu.textes.map((t) => <p key={t}>{t}</p>)}
         </Mecanisme>
       </Pan>
-
-      <Pan className="pan-porte"><AuPoignet depart={m.choix} /></Pan>
 
       <Pan className="pan-pieces">
         <div className="tete">

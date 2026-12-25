@@ -41,7 +41,7 @@ Chaque article a une `date`. Il paraît tout seul ce jour-là, à l’heure de P
 - `components/Pan.tsx` : une partie de page, avec trois formes. `plat` défile normalement, `colle` reste en place et `vague` monte dessus. `components/Defilement.tsx` pilote le mouvement et la couleur de l'en-tête.
 - `components/Blocs.tsx` : les mises en scène partagées (texte et image, tuiles, calibre, écrin, étapes). `components/Vue.tsx` : une image encadrée.
 - `components/Lumiere.tsx` : l'Estérel dans le noir, 21 éclairages fondus selon la position de la lampe.
-- `components/Balancier.tsx` : le balancier, vingt-cinq images rejouées dans les deux sens. Pas de vidéo ici : Chrome sur Mac ne lui donnait pas les mêmes gris que la photo.
+- `components/Balancier.tsx` : le balancier, vingt-cinq images rejouées dans les deux sens. Les images doivent toutes avoir le même éclairage : le vérifier après chaque rendu (moyenne des gris).
 - `components/Sequence.tsx` : un plan filmé en boucle. La vidéo paraît en fondu sur son image fixe. Les fichiers doivent porter les étiquettes bt709 et des niveaux 16 à 235 (voir `outils/montre-3d/export4.py`).
 - `components/CroixDeMalte.tsx` : l’entraînement d’un projecteur, au tracé exact, avec sa vitesse réglable.
 - `components/Signe.tsx` et `SigneTrace.tsx` : le signe de la maison, fixe ou dessiné d’une ligne. `fort` pour les petites tailles.

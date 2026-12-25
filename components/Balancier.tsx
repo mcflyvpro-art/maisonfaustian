@@ -7,7 +7,7 @@ const IMAGES = 25;
 
 /**
  * Le balancier qui bat, au ralenti. Vingt-cinq photos d'une demi-oscillation, rejouées dans un sens puis dans l'autre.
- * Ce sont des images et non une vidéo : les gris restent exactement ceux de la photo, dans tous les navigateurs.
+ * Ce sont des images et non une vidéo : les gris sont exactement ceux de l'image fixe, dans tous les navigateurs.
  */
 export default function Balancier() {
   const toile = useRef<HTMLCanvasElement>(null);

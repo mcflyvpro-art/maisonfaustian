@@ -1,5 +1,4 @@
 import bpy, bmesh, math, os, sys
-ICI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '')
 from mathutils import Vector, Matrix
 from math import sin, cos, pi, radians, sqrt, hypot
 
@@ -373,8 +372,10 @@ def env(lobes, base=.2, w=1024, h=512, rot=0):
     u = (np.arange(w)+.5)/w; azb = -((u-.5)*360)-90+rot
     idx = np.clip((((azb+180) % 360)/360*w).astype(int), 0, w-1); px = px[:, idx]
     im.pixels.foreach_set(px.ravel()); im.update()
-    im.filepath_raw = ICI+'out/env.exr'; im.file_format = 'OPEN_EXR'; im.save()
-    bpy.data.images.remove(im); im = bpy.data.images.load(ICI+'out/env.exr', check_existing=False)
+    # un fichier par processus : partage, un rendu lance a cote changeait l'eclairage en cours de route
+    f = ICI+'out/env.exr'[:-4] + f'-{os.getpid()}.exr'
+    im.filepath_raw = f; im.file_format = 'OPEN_EXR'; im.save()
+    bpy.data.images.remove(im); im = bpy.data.images.load(f, check_existing=False)
     wd = bpy.data.worlds.new('w'); bpy.context.scene.world = wd; wd.use_nodes = True; nt = wd.node_tree
     t = nt.nodes.new('ShaderNodeTexEnvironment'); t.image = im; t.image.colorspace_settings.name = 'Non-Color'
     nt.links.new(t.outputs[0], nt.nodes['Background'].inputs[0]); return wd

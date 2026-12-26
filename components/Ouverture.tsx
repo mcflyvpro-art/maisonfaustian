@@ -1,5 +1,6 @@
 "use client";
 
+import { fichier3d } from "@/lib/version3d";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { preload } from "react-dom";
@@ -17,8 +18,8 @@ export default function Ouverture({ debut, nom, href }: { debut: ReactNode; nom:
   const atelier = useRef<Atelier | null>(null);
   const suivre = useRef(() => {});
   // les fichiers de la montre partent avec la page, sans attendre le reste
-  preload("/3d/commun.glb", { as: "fetch", crossOrigin: "anonymous" });
-  preload("/3d/instant.glb", { as: "fetch", crossOrigin: "anonymous" });
+  preload(fichier3d("commun"), { as: "fetch", crossOrigin: "anonymous" });
+  preload(fichier3d("instant"), { as: "fetch", crossOrigin: "anonymous" });
 
   useEffect(() => {
     let demande = 0, dernier = -1;

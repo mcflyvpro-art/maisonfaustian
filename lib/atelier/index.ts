@@ -1,3 +1,4 @@
+import { fichier3d } from "../version3d";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -65,7 +66,7 @@ function lire(nom: string) {
     const l = new GLTFLoader();
     l.setCrossOrigin("anonymous");
     l.setMeshoptDecoder(MeshoptDecoder);
-    p = l.loadAsync(`/3d/${nom}.glb`).then((g) => g.scene);
+    p = l.loadAsync(fichier3d(nom)).then((g) => g.scene);
     p.catch(() => fichiers.delete(nom));
     fichiers.set(nom, p);
   }

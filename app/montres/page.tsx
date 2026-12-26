@@ -3,19 +3,19 @@ import Link from "next/link";
 import Montre from "@/components/Montre";
 import Pan from "@/components/Pan";
 import Vue from "@/components/Vue";
-import { boites, bracelets, euros, modeles, prixMontre, type Modele } from "@/lib/catalogue";
+import { boites, bracelets, COTES, euros, METAL, mm, modeles, prixMontre, RESERVE, type Modele } from "@/lib/catalogue";
 
-export const metadata: Metadata = { title: "Montres", description: "L’Instant, Le Noir et La Séance : trois montres tirées d’un projecteur de cinéma." };
+export const metadata: Metadata = { title: "Montres", description: "L’Instant, Le Noir et La Séance : trois montres tirées d’un projecteur de cinéma." };
 
 const FOND: Record<Modele["id"], string> = { instant: "clair", noir: "noir", seance: "gris" };
 
 const comparer: [string, (m: Modele) => string][] = [
   ["Pièce de cinéma", (m) => m.piece],
   ["Affichage", (m) => m.fiche.cadran],
-  ["Secondes", (m) => ({ instant: "Le doigt", noir: "Le bord du disque", seance: "Trotteuse au centre" })[m.id]],
+  ["Secondes", (m) => m.fiche.secondes],
   ["Mouvement", (m) => m.fiche.mouvement],
-  ["Réserve", (m) => m.fiche.reserve],
-  ["Boîte", (m) => `${boites[m.choix.boite].nom}, 37, 39 ou 41 mm`],
+  ["Réserve", () => `${RESERVE} heures`],
+  ["Boîte", (m) => `${boites[METAL[m.id]]}, ${mm(COTES.diametre)}`],
   ["Bracelet", (m) => bracelets[m.choix.bracelet].nom],
   ["Prix", (m) => euros(prixMontre(m.choix))],
 ];
@@ -50,8 +50,8 @@ export default function Montres() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/3/porte/costume-plan-instant-acier-pellicule-39.webp" mobile="/images/3/porte/costume-large-instant-acier-pellicule-39.webp" alt="L’Instant en acier, sous la manchette d’une chemise blanche, avec un costume bleu" ratio="21 / 11" position="50% 18%" ratioMobile="4 / 5" sizes="100vw" />
-        <p className="panorama-texte">Toutes partagent la même boîte : un tambour sans cornes, que le bracelet traverse comme un film traverse sa machine.</p>
+        <Vue src="/images/4/porte/costume-plan.webp" mobile="/images/4/porte/costume-plan-tel.webp" alt="L’Instant en acier, sous la manchette d’une chemise blanche, avec un costume bleu" ratio="21 / 11" position="50% 18%" ratioMobile="4 / 5" sizes="100vw" />
+        <p className="panorama-texte">Toutes partagent la même boîte : 39 mm, quatre cornes biseautées, et la même épaisseur sous la manche. Seul le métal change.</p>
       </Pan>
 
       <Pan className="aere">
@@ -66,7 +66,7 @@ export default function Montres() {
             </tbody>
           </table>
         </div>
-        <p className="suite">Vous la voulez en noir, ou sur cuir marron ? <Link className="lien-texte" href="/composer">Composez votre montre</Link></p>
+        <p className="suite">Vous la voulez sur un autre bracelet ? <Link className="lien-texte" href="/composer">Composez votre montre</Link></p>
       </Pan>
     </>
   );

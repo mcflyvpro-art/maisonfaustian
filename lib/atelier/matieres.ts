@@ -4,10 +4,10 @@ import * as T from "three";
  * Les matières des montres. Les fichiers 3D ne contiennent que des formes et des noms de matière :
  * le poli, le satiné, les perles et les côtes sont dessinés ici, à la bonne échelle quel que soit le zoom.
  */
-type Grain = "aucun" | "droit" | "rond" | "rayon" | "grene" | "cotes" | "perle";
-type Reglage = { c: number | [number, number, number]; m: number; r: number; grain?: Grain; force?: number; aniso?: number; ech?: number; vernis?: number; clair?: number };
+type Grain = "aucun" | "droit" | "rond" | "rayon" | "grene" | "cotes" | "perle" | "faisceau";
+type Reglage = { c: number | [number, number, number]; m: number; r: number; grain?: Grain; force?: number; aniso?: number; ech?: number; vernis?: number; clair?: number; /** relève la pente vers la lumière : une lunette inclinée reflète la lampe, pas le fond de la pièce */ leve?: number };
 
-const GENRE: Record<Grain, number> = { aucun: 0, droit: 1, rond: 2, rayon: 3, grene: 4, cotes: 5, perle: 6 };
+const GENRE: Record<Grain, number> = { aucun: 0, droit: 1, rond: 2, rayon: 3, grene: 4, cotes: 5, perle: 6, faisceau: 7 };
 
 const REGLAGES: Record<string, Reglage> = {
   acier_poli: { c: 0.8, m: 1, r: 0.09 },
@@ -17,20 +17,35 @@ const REGLAGES: Record<string, Reglage> = {
   noir_miroir: { c: 0.004, m: 0, r: 0.06, vernis: 1 },
   noir_satin: { c: 0.02, m: 0.5, r: 0.46 },
   noir_mat: { c: 0.006, m: 0, r: 0.9 },
-  platine: { c: 0.13, m: 1, r: 0.4, grain: "grene", force: 0.2, ech: 15 },
-  platine_perlee: { c: 0.12, m: 1, r: 0.36, grain: "perle", force: 0.22 },
-  platine_claire: { c: 0.36, m: 1, r: 0.36, grain: "droit", force: 0.09, aniso: 0.55, ech: 30 },
-  pont_cotes: { c: 0.5, m: 1, r: 0.3, grain: "cotes", force: 0.2, aniso: 0.5, ech: 26 },
-  pont_radial: { c: 0.52, m: 1, r: 0.3, grain: "rayon", force: 0.09, aniso: 0.6, ech: 130 },
-  argent_clair: { c: 0.7, m: 0, r: 0.45, vernis: 0.1, clair: 2 },
-  argent_mat: { c: 0.82, m: 0, r: 0.5 },
+  noir_pont: { c: 0.03, m: 1, r: 0.38, grain: "droit", force: 0.1, aniso: 0.5, ech: 28 },
+  noir_anglage: { c: 0.3, m: 1, r: 0.12 },
+  miroir: { c: 0.78, m: 1, r: 0.06 },
+  croix: { c: 0.76, m: 1, r: 0.17, grain: "rayon", force: 0.035, aniso: 0.5, ech: 130 },
+  bleui: { c: [0.028, 0.07, 0.33], m: 1, r: 0.17 },
+  or_poli: { c: [0.86, 0.6, 0.3], m: 1, r: 0.1 },
+  or_rond: { c: [0.8, 0.56, 0.29], m: 1, r: 0.27, grain: "rond", force: 0.07, aniso: 0.55, ech: 26 },
+  roue: { c: 0.55, m: 1, r: 0.27, grain: "rond", force: 0.07, aniso: 0.55, ech: 26 },
+  ruthenium_perle: { c: [0.165, 0.17, 0.182], m: 1, r: 0.34, grain: "perle", force: 0.12 },
+  pont_cotes3: { c: [0.172, 0.178, 0.192], m: 1, r: 0.29, grain: "cotes", force: 0.17, aniso: 0.5, ech: 26 },
+  soleil: { c: 0.62, m: 1, r: 0.27, grain: "rayon", force: 0.08, aniso: 0.65, ech: 130 },
+  soleil_dore: { c: [0.74, 0.56, 0.34], m: 1, r: 0.29, grain: "rayon", force: 0.08, aniso: 0.65, ech: 130 },
+  soleil_noir: { c: 0.021, m: 1, r: 0.35, grain: "rond", force: 0.09, aniso: 0.6, ech: 9 },
+  ombre: { c: [0.12, 0.078, 0.047], m: 1, r: 0.36, grain: "faisceau", force: 0.3 },
+  champagne: { c: [0.72, 0.56, 0.37], m: 1, r: 0.33, grain: "faisceau", force: 0.26 },
+  champagne_lisse: { c: [0.6, 0.46, 0.3], m: 1, r: 0.36 },
   opalin: { c: 0.74, m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
+  opalin_chaud: { c: [0.74, 0.69, 0.6], m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
+  ivoire: { c: [0.72, 0.64, 0.48], m: 0, r: 0.55, clair: 1.9 },
+  blanc: { c: 0.8, m: 0, r: 0.5, clair: 1.8 },
+  saphir: { c: [0.02, 0.09, 0.34], m: 0, r: 0.04, vernis: 1 },
   encre: { c: 0.004, m: 0, r: 0.8 },
   marque: { c: 0.008, m: 0, r: 0.75 },
   rubis: { c: [0.36, 0.006, 0.02], m: 0, r: 0.05, vernis: 1 },
-  ruban: { c: 0.05, m: 1, r: 0.24, grain: "rond", force: 0.3, aniso: 0.5, ech: 7 },
+  film: { c: 0.03, m: 0.6, r: 0.3 },
+  ruban: { c: 0.05, m: 0.8, r: 0.28, grain: "rond", force: 0.34, aniso: 0.5, ech: 7 },
 };
-const HABIT: Record<"acier" | "noir", Record<string, Reglage>> = {
+export type Boite = "acier" | "noir" | "bronze";
+const HABIT: Record<Boite, Record<string, Reglage>> = {
   acier: {
     poli: { c: 0.78, m: 1, r: 0.1 },
     satin: { c: 0.56, m: 1, r: 0.32, grain: "rond", force: 0.09, aniso: 0.6, ech: 26 },
@@ -39,10 +54,17 @@ const HABIT: Record<"acier" | "noir", Record<string, Reglage>> = {
     poli: { c: 0.034, m: 1, r: 0.17, vernis: 0.55 },
     satin: { c: 0.026, m: 1, r: 0.4, grain: "rond", force: 0.09, aniso: 0.5, ech: 26, vernis: 0.12 },
   },
+  bronze: {
+    poli: { c: [0.66, 0.43, 0.215], m: 1, r: 0.12 },
+    satin: { c: [0.55, 0.355, 0.18], m: 1, r: 0.32, grain: "rond", force: 0.09, aniso: 0.6, ech: 26 },
+  },
 };
+/** `brosse` : le dessus des cornes, satiné dans la longueur */
+const FINIS = ["poli", "satin", "brosse"] as const;
+const habit = (b: Boite, fini: string) => HABIT[b][fini === "poli" ? "poli" : "satin"];
 
 const BRUIT = /* glsl */ `
-  uniform float uOmbre; uniform float uForce; uniform float uEch; uniform float uGenre;
+  uniform float uOmbre; uniform float uForce; uniform float uEch; uniform float uGenre; uniform float uLeve;
   varying vec3 vPlace; varying vec3 vNormale; varying vec3 vAxeX; varying vec3 vAxeY;
   float hasard(float n) { return fract(sin(n * 127.1) * 43758.5453); }
   float fil(float x) { float i = floor(x), f = fract(x); return mix(hasard(i), hasard(i + 1.0), f * f * (3.0 - 2.0 * f)) - 0.5; }
@@ -54,7 +76,7 @@ const BRUIT = /* glsl */ `
 `;
 
 function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value: number } }) {
-  const u = { uOmbre: com.uOmbre, uForce: { value: r.force ?? 0 }, uEch: { value: r.ech ?? 5 }, uGenre: { value: GENRE[r.grain ?? "aucun"] } };
+  const u = { uOmbre: com.uOmbre, uForce: { value: r.force ?? 0 }, uEch: { value: r.ech ?? 5 }, uGenre: { value: GENRE[r.grain ?? "aucun"] }, uLeve: { value: r.leve ?? 0 } };
   m.userData.u = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -88,9 +110,18 @@ function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value:
           vec2 q = mat2(0.883, 0.469, -0.469, 0.883) * vPlace.xy; float b = fract(q.x / 2.4) - 0.5; float dq = fwidth(q.x);
           sens = vec3(-0.469, 0.883, 0.0); trav = vec3(0.883, 0.469, 0.0);
           pli = trav * (b * 0.85 + brosse(q.x, dq) * 0.8);
-        } else if (uGenre > 5.5) { vec2 c = fract(vPlace.xy / 1.05) - 0.5; float d = length(c); float e = 1.0 - smoothstep(0.015, 0.06, fwidth(vPlace.x) + fwidth(vPlace.y)); pli = vec3(c / max(d, 0.02), 0.0) * (sin(d * 58.0) * 0.55 * e + d * 1.1 - 0.35); }
+        } else if (uGenre > 5.5 && uGenre < 6.5) {
+          // le perlage : des cercles posés rang après rang, chacun mord sur le précédent
+          vec2 g = vPlace.xy / vec2(1.05, 0.903), cc = vec2(9.0); float rang = -1e9;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { float J = floor(g.y) + float(j), pas = mod(J, 2.0) * 0.5, I = floor(g.x - pas) + float(i); vec2 c = vPlace.xy - vec2(I + pas + 0.5, J + 0.5) * vec2(1.05, 0.903); if (length(c) < 0.74 && J * 1000.0 + I > rang) { rang = J * 1000.0 + I; cc = c; } }
+          float d = length(cc), e = 1.0 - smoothstep(0.02, 0.07, fwidth(vPlace.x) + fwidth(vPlace.y)); pli = vec3(cc / max(d, 0.03), 0.0) * (sin(d * 62.0) * 0.5 * e + d * 1.25 - 0.35);
+        }
+        // les rayons gravés de La Séance partent tous de l'objectif
+        if (uGenre > 6.5) { vec2 c = vPlace.xy - vec2(-6.58, 3.8); float d = max(length(c), 0.01); float l = (fwidth(vPlace.x) + fwidth(vPlace.y)) * 28.65 / max(d, 0.4);
+          pli = vec3(-c.y, c.x, 0.0) / d * sin(atan(c.y, c.x) * 180.0) * (1.0 - smoothstep(0.25, 1.0, l)) * smoothstep(0.4, 5.0, d); }
         // une lampe de studio est proche : un plat n'est jamais éclairé pareil d'un bord à l'autre
         if (metalness > 0.5) normal = normalize(normal + repere * vec3(vPlace.xy, 0.0) * 0.0075 * clamp(abs(nObj.z), 0.0, 1.0));
+        normal = normalize(normal + repere * vec3(0.0, 0.0, 1.0) * uLeve * step(0.12, nObj.z));
         normal = normalize(normal + repere * pli * uForce * (gl_FrontFacing ? 1.0 : -1.0));
         #ifdef USE_ANISOTROPY
           vec3 tv = repere * sens; tv = normalize(tv - normal * dot(tv, normal) + vec3(1e-5)); tbn = mat3(tv, cross(normal, tv), normal);
@@ -109,8 +140,6 @@ function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value:
 
 const teinter = (m: T.MeshPhysicalMaterial, { c }: Reglage) => (typeof c === "number" ? m.color.setRGB(c, c, c) : m.color.setRGB(...c));
 
-export type Boite = "acier" | "noir";
-
 export class Matieres {
   readonly commun = { uOmbre: { value: 1 }, uSeul: { value: 0 } };
   private cache = new Map<string, T.Material>();
@@ -118,7 +147,7 @@ export class Matieres {
   constructor(private env: T.Texture) {}
 
   private creer(nom: string, r: Reglage) {
-    const m = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: r.clair ?? 1, metalness: r.m, roughness: r.r, vertexColors: true, side: /^(ruban|noir_satin|boite_.*)$/.test(nom) ? T.DoubleSide : T.FrontSide });
+    const m = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: r.clair ?? 1, metalness: r.m, roughness: r.r, vertexColors: true, side: /^(ruban|noir_satin|acier_satin|champagne_lisse|or_poli|saphir|boite_.*|lunette_.*)$/.test(nom) ? T.DoubleSide : T.FrontSide });
     teinter(m, r);
     if (r.aniso) m.anisotropy = r.aniso;
     if (r.vernis) { m.clearcoat = r.vernis; m.clearcoatRoughness = 0.06; }
@@ -152,21 +181,21 @@ export class Matieres {
       v.customProgramCacheKey = () => nom;
       m = v;
     } else {
-      const habit = /^(boite|bracelet)_(poli|satin)$/.exec(nom);
-      const r = habit ? { ...HABIT.acier[habit[2]], ...(habit[1] === "bracelet" && habit[2] === "satin" ? { grain: "droit" as const } : {}) } : (REGLAGES[nom] ?? REGLAGES.acier_poli);
+      const vu = /^(boite|lunette|bracelet)_(poli|satin|brosse)$/.exec(nom);
+      const r = vu ? { ...habit("acier", vu[2]), ...(vu[2] === "brosse" || (vu[1] === "bracelet" && vu[2] === "satin") ? { grain: "droit" as const } : {}), ...(vu[1] === "lunette" ? { leve: 1.1 } : {}) } : (REGLAGES[nom] ?? REGLAGES.acier_poli);
       m = this.creer(nom, r);
     }
     this.cache.set(nom, m);
     return m;
   }
 
-  /** Passe la boîte et le bracelet en acier clair ou noirci. Le nom et le signe gravés suivent : noirs sur l'acier, blancs sur l'acier noir. */
+  /** Donne à la boîte et au bracelet leur métal : acier, acier noirci ou bronze. Le nom et le signe gravés suivent : noirs sur l'acier, blancs sur l'acier noir. */
   boite(b: Boite) {
     teinter(this.prendre("marque") as T.MeshPhysicalMaterial, { c: b === "noir" ? 0.86 : 0.008 } as Reglage);
-    for (const piece of ["boite", "bracelet"])
-      for (const fini of ["poli", "satin"]) {
+    for (const piece of ["boite", "lunette", "bracelet"])
+      for (const fini of FINIS) {
         const m = this.prendre(`${piece}_${fini}`) as T.MeshPhysicalMaterial;
-        const r = HABIT[b][fini];
+        const r = habit(b, fini);
         teinter(m, r);
         m.roughness = r.r;
         m.clearcoat = r.vernis ?? 0;

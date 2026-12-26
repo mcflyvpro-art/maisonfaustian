@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Plateau from "./Plateau";
 import type { Atelier, Vue } from "@/lib/atelier";
 import { PIECES } from "@/lib/atelier/pieces";
-import type { Modele } from "@/lib/catalogue";
+import { habiller, type Modele } from "@/lib/catalogue";
 
 /**
  * La montre s'ouvre quand on arrive devant, puis chaque pièce vient au premier plan et s'explique.
@@ -132,8 +132,8 @@ export default function Pieces({ modele }: { modele: Modele }) {
     <div className="pieces" data-choix={piece ? "" : undefined} data-ouverte={ouverte || undefined}>
       <div className="pieces-cadre" ref={cadre} onPointerDownCapture={(e) => { depart.current = [e.clientX, e.clientY]; }} onClick={toucher}>
         <Plateau
-          habit={modele.choix} vue={FERMEE.large} borne={84} sizes="100vw"
-          affiche={{ pc: `/images/3/pieces-${modele.id}.webp`, tel: `/images/3/pieces-${modele.id}-tel.webp` }}
+          habit={habiller(modele.choix)} vue={FERMEE.large} borne={84} sizes="100vw"
+          affiche={{ pc: `/images/4/pieces-${modele.id}.webp`, tel: `/images/4/pieces-${modele.id}-tel.webp` }}
           alt={`La montre ${modele.nom}, qui s’ouvre pièce par pièce`}
           onAtelier={(a) => { atelier.current = a; if (a) { a.suivre = suivre; regler(true); } setPrete(!!a); }}
         >
@@ -150,7 +150,7 @@ export default function Pieces({ modele }: { modele: Modele }) {
       </div>
       <div className="bande" onPointerDownCapture={() => { pris.current = true; }} onClickCapture={() => { pris.current = true; }}>
         <div className="bande-film" ref={film}>
-          <ol style={{ "--n": pieces.length + 2, "--vues": `url(/images/3/bande-${modele.id}.webp)` } as React.CSSProperties}>
+          <ol style={{ "--n": pieces.length + 2, "--vues": `url(/images/4/bande-${modele.id}.webp)` } as React.CSSProperties}>
             {["La montre", "La montre ouverte", ...pieces.map((p) => p.nom)].map((nom, k) => (
               <li key={nom} style={{ "--k": k } as React.CSSProperties}><button type="button" aria-label={nom} aria-pressed={k === cran} onClick={() => aller(k)} /></li>
             ))}

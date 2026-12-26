@@ -241,8 +241,7 @@ img[src*="unsplash"] { filter: sepia(0.2) saturate(0.85); }
 .cotes-face, .cotes-profil { position: relative; }
 .cotes-face { aspect-ratio: 1; }
 .cotes-profil { aspect-ratio: 1600 / 700; }
-.cotes img { transform: scale(var(--echelle)); transition: transform 0.7s var(--doux); }
-.cote { position: absolute; display: grid; place-items: center; font-size: 16px; font-variant-numeric: tabular-nums; transition: width 0.7s var(--doux), height 0.7s var(--doux), top 0.7s var(--doux), left 0.7s var(--doux), bottom 0.7s var(--doux); }
+.cote { position: absolute; display: grid; place-items: center; font-size: 16px; font-variant-numeric: tabular-nums; }
 .cote::before { content: ""; position: absolute; background: #000; opacity: 0.45; }
 .cote span { position: relative; padding: 0 9px; background: #fff; white-space: nowrap; }
 .cote-diametre, .cote-entre { height: 13px; border-inline: 1px solid rgba(0, 0, 0, 0.55); left: 50%; transform: translateX(-50%); }
@@ -252,14 +251,12 @@ img[src*="unsplash"] { filter: sepia(0.2) saturate(0.85); }
 .cote-diametre span, .cote-entre span, .cote-corne span { position: absolute; top: 50%; left: 50%; translate: -50% -50%; line-height: 1.2; }
 .cote-corne span { padding: 9px 0; writing-mode: vertical-rl; transform: rotate(180deg); }
 .cote-epaisseur span { position: absolute; top: calc(100% + 6px); left: 0; padding: 0; }
-/* repères pris sur le modèle 3D : 5,4 unités de large, boîte de 3,81, cornes de 4,47 */
-.cote-diametre { width: calc(69.6% * var(--echelle)); bottom: calc(50% - 50% * var(--echelle) - 22px); }
-.cote-entre { width: calc(35.7% * var(--echelle)); top: calc(50% - 50% * var(--echelle) - 22px); }
-.cote-corne { height: calc(77% * var(--echelle)); top: 50%; left: calc(50% - 38% * var(--echelle) - 24px); }
-.cote-epaisseur { height: calc(38.6% * var(--echelle)); top: calc(50% - 3.6% * var(--echelle)); left: calc(50% - 50% * var(--echelle) - 22px); }
-.cotes-choix .segments { width: min(100%, 330px); display: flex; }
-.cotes-choix .segments label { flex: 1; }
-.cotes-choix { display: grid; justify-items: center; gap: 16px; margin-top: clamp(44px, 4vw, 70px); }
+/* repères pris sur les images : 56 mm de large pour la face, 28 mm de haut pour le profil */
+.cote-diametre { width: 69.6%; bottom: -22px; }
+.cote-entre { width: 35.7%; top: -22px; }
+.cote-corne { height: 83.9%; top: 50%; left: calc(12% - 24px); }
+.cote-epaisseur { height: 40.7%; top: 48%; left: -22px; }
+.cotes + .tableau { margin-top: clamp(72px, 7vw, 116px); }
 
 .fiche { display: grid; grid-template-columns: 1fr 1.35fr; gap: 34px var(--fossette); align-items: start; }
 details { border-top: 1px solid rgba(0, 0, 0, 0.16); }

@@ -1,19 +1,19 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { boites, bracelets, modeles, pieces, plus, prixMontre, tailles, type Boite, type Bracelet, type Choix, type Matiere, type Piece } from "./catalogue";
+import { boites, bracelets, braceletsDe, modeles, pieces, plus, prixMontre, type Boite, type Bracelet, type Choix, type Piece } from "./catalogue";
 
 export type Article =
   | { type: "montre"; choix: Choix; quantite: number }
   | { type: "bracelet"; bracelet: Bracelet; boite: Boite; quantite: number }
-  | { type: "piece"; piece: Piece; matiere: Matiere; quantite: number };
+  | { type: "piece"; piece: Piece; boite: Boite; quantite: number };
 
-const CLE = "maison-faustian-panier-3";
+const CLE = "maison-faustian-panier-4";
 export const cle = (a: Article) =>
-  a.type === "montre" ? ["m", a.choix.modele, a.choix.boite, a.choix.bracelet, a.choix.taille, ...plus(a.choix)].join("-")
-  : a.type === "bracelet" ? `b-${a.bracelet}-${a.boite}` : `p-${a.piece}-${a.matiere}`;
+  a.type === "montre" ? ["m", a.choix.modele, a.choix.bracelet, ...plus(a.choix)].join("-")
+  : a.type === "bracelet" ? `b-${a.bracelet}-${a.boite}` : `p-${a.piece}-${a.boite}`;
 export const prix = (a: Article) =>
-  a.type === "montre" ? prixMontre(a.choix) : a.type === "bracelet" ? bracelets[a.bracelet].seul : pieces[a.piece].prix[a.matiere] ?? NaN;
+  a.type === "montre" ? prixMontre(a.choix) : a.type === "bracelet" ? bracelets[a.bracelet].seul : pieces[a.piece].prix;
 
 type Etat = {
   articles: Article[];
@@ -34,10 +34,10 @@ function valide(a: unknown): a is Article {
   const x = a as Article;
   try {
     if (!(x.quantite > 0)) return false;
-    if (x.type === "bracelet") return x.bracelet in bracelets && x.boite in boites;
-    if (x.type === "piece") return x.piece in pieces && Number.isFinite(prix(x));
+    if (x.type === "bracelet") return x.bracelet in bracelets && x.boite in boites && !(x.bracelet === "pellicule" && x.boite === "bronze");
+    if (x.type === "piece") return x.piece in pieces && x.boite in boites;
     const c = x.choix;
-    return modeles.some((m) => m.id === c.modele) && c.boite in boites && c.bracelet in bracelets && c.taille in tailles && Array.isArray(c.plus) && Number.isFinite(prix(x));
+    return modeles.some((m) => m.id === c.modele) && braceletsDe(c.modele).includes(c.bracelet) && Array.isArray(c.plus) && Number.isFinite(prix(x));
   } catch {
     return false;
   }

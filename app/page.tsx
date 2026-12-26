@@ -28,7 +28,7 @@ export default function Page() {
       <Pan forme="vague" className="trois">
         <div className="tete">
           <h2 className="titre">Un projecteur, trois montres</h2>
-          <p>Démontez un projecteur : il reste une croix qui arrête l’image, un disque qui coupe la lumière et deux bobines qui portent le film. Nous avons fait une montre avec chacune de ces pièces.</p>
+          <p>Démontez un projecteur : il reste une croix qui arrête l’image, un disque qui coupe la lumière et deux bobines qui portent le film. Nous avons fait une montre avec chacune de ces pièces.</p>
         </div>
         <Tuiles />
       </Pan>
@@ -36,13 +36,13 @@ export default function Page() {
       <Pan className="portees">
         <div className="tete">
           <h2 className="titre">Au poignet</h2>
-          <p>La boîte n’a pas de cornes. Elle se pose à plat, le bracelet tourne tout de suite, et la manche passe par-dessus.</p>
+          <p>Les cornes descendent vers le poignet et la boîte se pose à plat. Trente-neuf millimètres, et la manche passe par-dessus.</p>
         </div>
         <Portees />
       </Pan>
 
       <Pan className="pan-envol">
-        <Envol modele={{ id: "instant", envol: { src: "/images/3/envol-noir-clair.webp", alt: "Le Noir suspendu, son bracelet en acier noir ouvert", texte: "Un tambour, et un bracelet qui le traverse de part en part." } }} />
+        <Envol modele={{ id: "instant", envol: { src: "/images/4/envol-noir-clair.webp", alt: "Le Noir suspendu, son bracelet en acier noir ouvert", texte: "Le premier maillon épouse la boîte. Les suivants sont autant d’images d’un film." } }} />
       </Pan>
 
       <Pan ton="sombre" className="pan-mecanisme">
@@ -73,9 +73,9 @@ export default function Page() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/3/trois-montres.webp" mobile="/images/3/trois-montres-tel.webp" alt="Le Noir sur cuir noir, L’Instant sur cuir marron et La Séance sur acier, debout côte à côte" ratio="2 / 1" ratioMobile="4 / 5" sizes="100vw" />
+        <Vue src="/images/4/trois-montres.webp" mobile="/images/4/trois-montres-tel.webp" alt="Le Noir sur acier noir, L’Instant sur cuir noir et La Séance sur cuir marron, debout côte à côte" ratio="2 / 1" ratioMobile="4 / 5" sizes="100vw" />
         <p className="panorama-texte">
-          Quatre bracelets, qui vont sur les trois montres. <Link className="lien-texte" href="/bracelets">Les voir un par un</Link>
+          Acier, acier noir, bronze : à chaque montre son métal. Les cuirs vont sur les trois. <Link className="lien-texte" href="/bracelets">Les voir un par un</Link>
         </p>
       </Pan>
 

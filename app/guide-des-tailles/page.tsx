@@ -4,15 +4,14 @@ import Cotes from "@/components/Cotes";
 import Page from "@/components/Page";
 import Pan from "@/components/Pan";
 import Regle from "@/components/Regle";
-import { tailles, TAILLES } from "@/lib/catalogue";
+import { COTES, mm } from "@/lib/catalogue";
 
-export const metadata: Metadata = { title: "Trouver sa taille", description: "Mesurer son poignet et voir la montre à sa taille réelle sur votre écran." };
-const mm = (n: number) => `${String(n).replace(".", ",")} mm`;
+export const metadata: Metadata = { title: "La taille", description: "Une seule taille, 39 mm. Voyez la montre en grandeur réelle sur votre écran et mesurez votre poignet." };
 
 export default function Guide() {
   return (
     <>
-      <Page titre="Trouver sa taille" chapeau="Voyez la montre à sa taille réelle, avec une pièce de 1 euro." large>
+      <Page titre="Une taille, 39&nbsp;mm" chapeau="Voyez la montre à sa taille réelle, avec une pièce de 1 euro." large>
         <Regle />
       </Page>
 
@@ -22,23 +21,24 @@ export default function Guide() {
           ["Un mètre de couturière", "Passez-le autour du poignet, juste derrière l’os, là où la montre se pose."],
           ["Ou une ficelle", "Faites le tour, marquez l’endroit où elle se rejoint, puis mesurez-la à plat."],
           ["Sans serrer", "Un doigt doit pouvoir passer dessous. Le poignet gonfle un peu en été."],
-          ["Lire la taille", "Jusqu’à 16 cm, la 37. De 15 à 18 cm, la 39. Au-delà de 17 cm, la 41."],
+          ["Lire la mesure", "À partir de 15 cm, les cornes restent dans la largeur du poignet. En dessous, voyez d’abord la montre à sa taille réelle, juste au-dessus."],
         ]} />
       </Pan>
 
       <Pan className="aere cotes-pan">
         <div className="tete">
-          <h2 className="titre">Les trois tailles</h2>
+          <h2 className="titre">Les cotes</h2>
           <p>La mesure la plus utile n’est pas le diamètre. C’est la distance de corne à corne : elle ne doit pas dépasser la largeur du poignet.</p>
         </div>
-        <Cotes />
+        <Cotes montre="instant" />
         <div className="tableau">
           <table>
-            <thead><tr><th scope="col">Boîte</th><th scope="col">Longueur</th><th scope="col">Épaisseur</th><th scope="col">Poignet</th></tr></thead>
+            <thead><tr><th scope="col">Cote</th><th scope="col">Mesure</th><th scope="col">À quoi elle sert</th></tr></thead>
             <tbody>
-              {TAILLES.map((t) => (
-                <tr key={t}><th scope="row">{t} mm</th><td>{mm(tailles[t].longueur)}</td><td>{mm(tailles[t].epaisseur)}</td><td>{tailles[t].texte.replace("Poignets ", "").replace(" cm", "\u00a0cm")}</td></tr>
-              ))}
+              <tr><th scope="row">Diamètre</th><td>{mm(COTES.diametre)}</td><td>La place du cadran, sans la couronne.</td></tr>
+              <tr><th scope="row">De corne à corne</th><td>{mm(COTES.longueur)}</td><td>La place sur le poignet.</td></tr>
+              <tr><th scope="row">Épaisseur</th><td>{mm(COTES.epaisseur)}</td><td>Le passage sous une manche, verre bombé compris.</td></tr>
+              <tr><th scope="row">Entre les cornes</th><td>{mm(COTES.bracelet)}</td><td>La largeur du bracelet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -47,12 +47,12 @@ export default function Guide() {
       <Pan className="aere serre">
         <div className="deux">
           <div>
-            <h3>Entre deux tailles</h3>
-            <p>Prenez la plus petite si vous portez souvent une chemise : elle passe mieux sous le poignet. Prenez la plus grande si vous aimez sentir la montre.</p>
+            <h3>Pourquoi une seule taille</h3>
+            <p>Le mécanisme est dessiné au dixième de millimètre pour ce cadran. Nous préférons soigner une boîte qui va à beaucoup de poignets, plutôt que trois à moitié.</p>
           </div>
           <div>
             <h3>Le poids</h3>
-            <p>Sur cuir, elles se font vite oublier. Le bracelet en acier ajoute du poids, mais il le répartit tout autour du poignet.</p>
+            <p>Sur cuir, elle se fait vite oublier. Le bracelet en acier ajoute du poids, mais il le répartit tout autour du poignet.</p>
           </div>
         </div>
       </Pan>

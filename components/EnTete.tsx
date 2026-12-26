@@ -19,7 +19,7 @@ const DROITE = [
 ];
 const SERVICE = [
   ["/inspirations", "Inspirations"],
-  ["/guide-des-tailles", "Trouver sa taille"],
+  ["/guide-des-tailles", "La taille"],
   ["/ateliers", "Les ateliers"],
   ["/lexique", "Le lexique"],
   ["/services", "Entretien et garantie"],

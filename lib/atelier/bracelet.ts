@@ -4,19 +4,22 @@ import * as T from "three";
 export const LARGE = 20;
 const E = LARGE / 35;
 export const PAS = 4.75 * E * 2;
-const DEBUT = 21.6;
 const N = 10;
+/** la barrette qui tient le cuir, entre les cornes */
+const BARRETTE = { y: 20.95, z: -3.95, r: 1.35 };
 
 type P2 = [number, number];
-const PORTE: P2[] = [[DEBUT - 0.3, -3.2], [31.5, -6.6], [33, -46.4], [0, -46.6]];
-const PLAT: P2[] = [[DEBUT - 0.3, -3.2], [27.5, -5.2], [45, -6.2], [98, -6.2]];
+type Trace = { porte: P2[]; plat: P2[] };
+/** Le dessous du bracelet, de la boîte au fermoir. L'acier part de son maillon d'attache, le cuir de sa barrette. */
+const ACIER: Trace = { porte: [[23.5, -5.12], [31.8, -9.3], [33.2, -47.2], [0, -47.6]], plat: [[23.5, -5.12], [28.5, -7.6], [42, -9.6], [98, -9.6]] };
+const CUIRS: Trace = { porte: [[20.95, -5.3], [31.5, -9.2], [33, -47], [0, -47.4]], plat: [[20.95, -5.3], [26.5, -7.6], [40, -9.6], [98, -9.6]] };
 
 /** Profil du bracelet (y, z), mesuré en longueur. `t` : 0 fermé autour du poignet, 1 déroulé à plat. */
 export class Chemin {
   private p: P2[] = [];
   private l: number[] = [0];
-  constructor(t: number) {
-    const C = PORTE.map((a, i) => [a[0] + (PLAT[i][0] - a[0]) * t, a[1] + (PLAT[i][1] - a[1]) * t] as P2);
+  constructor(t: number, { porte, plat }: Trace) {
+    const C = porte.map((a, i) => [a[0] + (plat[i][0] - a[0]) * t, a[1] + (plat[i][1] - a[1]) * t] as P2);
     const n = 160;
     for (let i = 0; i <= n; i++) {
       const u = i / n, a = 1 - u, q = [a * a * a, 3 * a * a * u, 3 * a * u * u, u * u * u];
@@ -62,13 +65,12 @@ export class Acier {
     });
     const autre = attache.clone();
     autre.rotation.z = Math.PI;
-    attache.position.z = autre.position.z = -0.35;
     this.fermoir = fermoir;
     this.groupe.add(attache, autre, fermoir);
     this.plier(0);
   }
   plier(t: number) {
-    const c = new Chemin(t);
+    const c = new Chemin(t, ACIER);
     let k = 0;
     for (const s of [1, -1])
       for (let i = 0; i < N; i++) {
@@ -193,13 +195,13 @@ export class Veau {
     this.u.uGrain.value = t.grain;
   }
   plier(t: number) {
-    const c = new Chemin(t), ferme = 1 - t, clos = ferme > 0.5, o = c.a(0), BASE = 0.6;
+    const c = new Chemin(t, CUIRS), ferme = 1 - t, clos = ferme > 0.5;
     for (const { geo, s, L } of this.brins) {
       const pos = geo.getAttribute("position") as T.BufferAttribute, plan = geo.getAttribute("plan") as T.BufferAttribute, I = pos.count / J - 1, monte = 2 * c.longueur - 62 - 10;
       for (let i = 0; i <= I; i++) {
-        const u = i / I, d = -5 + (L + 5) * (s < 0 ? 1 - (1 - u) ** 1.35 : u), dd = Math.max(0, d), bout = s < 0 && d > L - 9 ? Math.sqrt(Math.max(0.0006, 1 - ((d - L + 9) / 9) ** 2.4)) : 1;
+        const u = i / I, d = -4.4 + (L + 4.4) * (s < 0 ? 1 - (1 - u) ** 1.35 : u), dd = Math.max(0, d), bout = s < 0 && d > L - 9 ? Math.sqrt(Math.max(0.0006, 1 - ((d - L + 9) / 9) ** 2.4)) : 1;
         const W0 = largeur(dd) / 2, W = W0 * bout, e = epaisseur(dd), eb = Math.min(e, 1.65);
-        const q = d < 0 ? o : c.a(d, clos), ny = -q.tz, nz = q.ty, leve = s < 0 ? 2.7 * ferme * T.MathUtils.smoothstep(d, monte, monte + 12) : 0;
+        const q = c.a(dd, clos), ny = -q.tz, nz = q.ty, leve = s < 0 ? 2.7 * ferme * T.MathUtils.smoothstep(d, monte, monte + 12) : 0;
         for (let j = 0; j < J; j++) {
           let x: number, h: number, zone: number;
           if (j < HAUT) {
@@ -212,9 +214,9 @@ export class Veau {
             const k = (j - HAUT) / (BAS - 1);
             x = W * (1 - 2 * k); h = 0; zone = k === 0 || k === 1 ? 1 : 2;
           }
-          h += BASE + leve;
+          h += leve;
           let y: number, z: number;
-          if (d < 0) { const y0 = Math.sqrt(19.46 ** 2 - Math.min(x * x, 300)) - 0.5, v = 1 + d / 5; y = y0 + (q.y + ny * h - y0) * v; z = q.z + nz * h; }
+          if (d < 0) { const tour = (-d / 4.4) * (Math.PI / 2); y = BARRETTE.y - BARRETTE.r * Math.sin(tour); z = BARRETTE.z + ((h / 2.7) * 2 - 1) * BARRETTE.r * Math.cos(tour); }
           else { y = q.y + ny * h; z = q.z + nz * h; }
           pos.setXYZ(i * J + j, x * s, y * s, z);
           plan.setXYZW(i * J + j, x, d, W, zone);
@@ -224,9 +226,9 @@ export class Veau {
       geo.computeVertexNormals();
     }
     poser(M, c.a(66, false), 1, 1);
-    this.boucle.matrix.copy(M).multiply(new T.Matrix4().makeTranslation(0, 0, -0.6));
+    this.boucle.matrix.copy(M).multiply(new T.Matrix4().makeTranslation(0, 0, -1.2));
     for (const { m, d } of this.passants) {
-      const q = c.a(d, false), ny = -q.tz, nz = q.ty, h = 3.1;
+      const q = c.a(d, false), ny = -q.tz, nz = q.ty, h = 2.5;
       m.matrix.set(1, 0, 0, 0, 0, ny, q.ty, q.y + ny * h, 0, nz, q.tz, q.z + nz * h, 0, 0, 0, 1);
     }
   }

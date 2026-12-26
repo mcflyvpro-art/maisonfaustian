@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Fondu from "./Fondu";
 import { Segments } from "./Options";
-import { boites, boucles, bracelets, euros, matieres, pieces, type Boite, type Bracelet, type Matiere, type Piece } from "@/lib/catalogue";
+import { BOITES, boites, boucles, bracelets, euros, pieces, type Boite, type Bracelet, type Piece } from "@/lib/catalogue";
 import { detail } from "@/lib/galerie";
 import { usePanier } from "@/lib/panier";
 
-const COULEURS = (["acier", "noir"] as Boite[]).map((id) => ({ id, nom: boites[id].nom }));
-const BOUCLES = (["acier", "noir"] as Boite[]).map((id) => ({ id, nom: boucles[id] }));
+const COULEURS = (["acier", "noir"] as Boite[]).map((id) => ({ id, nom: boites[id] }));
+const BOUCLES = BOITES.map((id) => ({ id, nom: boucles[id] }));
+const METAUX = BOITES.map((id) => ({ id, nom: boites[id] }));
 
 /** Un bracelet vendu seul. En acier, on choisit la couleur des maillons ; en cuir, la couleur de la boucle. */
 export function BraceletSeul({ id, grand = false }: { id: Bracelet; grand?: boolean }) {
@@ -17,7 +18,7 @@ export function BraceletSeul({ id, grand = false }: { id: Bracelet; grand?: bool
   const b = bracelets[id], acier = id === "pellicule";
   return (
     <>
-      <div className="vue etal-photo"><div className="vue-corps"><Fondu src={detail({ boite, bracelet: id })} alt={`Bracelet en ${b.nom.toLowerCase()}, vu de près${acier ? "" : `, boucle ${boucles[boite].toLowerCase()}`}`} sizes={grand ? "(max-width: 760px) 100vw, 60vw" : "(max-width: 760px) 100vw, 33vw"} /></div></div>
+      <div className="vue etal-photo"><div className="vue-corps"><Fondu src={detail({ boite, bracelet: id })} alt={`Bracelet en ${b.nom.toLowerCase()}, vu de près${acier ? "" : `, boucle ${boite === "bronze" ? "en bronze" : boucles[boite].toLowerCase()}`}`} sizes={grand ? "(max-width: 760px) 100vw, 60vw" : "(max-width: 760px) 100vw, 33vw"} /></div></div>
       <div className="etal-texte">
         <h2>Bracelet en {b.nom.toLowerCase()}</h2>
         <p>{b.texte}</p>
@@ -29,20 +30,20 @@ export function BraceletSeul({ id, grand = false }: { id: Bracelet; grand?: bool
   );
 }
 
-/** Une couronne ou une boucle, dans chacune de ses matières. */
+/** Une couronne ou une boucle, dans chacun de nos trois métaux. */
 export function PieceSeule({ id }: { id: Piece }) {
-  const p = pieces[id], choix = Object.keys(p.prix) as Matiere[];
-  const [m, setM] = useState<Matiere>(choix[0]);
+  const p = pieces[id];
+  const [m, setM] = useState<Boite>("acier");
   const { ajouter } = usePanier();
   return (
     <>
-      <div className="vue etal-photo"><div className="vue-corps"><Fondu src={`/images/3/pieces/${id}-${m}.webp`} alt={`${p.nom} en ${matieres[m].toLowerCase()}`} sizes="(max-width: 760px) 100vw, 46vw" /></div></div>
+      <div className="vue etal-photo"><div className="vue-corps"><Fondu src={`/images/4/pieces/${id}-${m}.webp`} alt={`${p.nom} en ${boites[m].toLowerCase()}`} sizes="(max-width: 760px) 100vw, 46vw" /></div></div>
       <div className="etal-texte">
         <h3>{p.de}</h3>
         <p>{p.texte}</p>
         <p className="matiere-ligne">{p.detail}</p>
-        <Segments<Matiere> titre={id === "boucle" ? "Couleur" : "Matière"} valeur={m} options={choix.map((x) => ({ id: x, nom: id === "boucle" && x !== "titane" ? boucles[x] : matieres[x] }))} change={setM} />
-        <button type="button" className="bouton achat" onClick={() => ajouter({ type: "piece", piece: id, matiere: m, quantite: 1 })}>Ajouter, {euros(p.prix[m]!)}</button>
+        <Segments<Boite> titre={id === "boucle" ? "Couleur" : "Matière"} valeur={m} options={id === "boucle" ? BOUCLES : METAUX} change={setM} />
+        <button type="button" className="bouton achat" onClick={() => ajouter({ type: "piece", piece: id, boite: m, quantite: 1 })}>Ajouter, {euros(p.prix)}</button>
       </div>
     </>
   );

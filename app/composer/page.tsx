@@ -6,10 +6,10 @@ import Pan from "@/components/Pan";
 import { modeles } from "@/lib/catalogue";
 import { ChoixPartage } from "@/lib/choix";
 
-export const metadata: Metadata = { title: "Composer sa montre", description: "Modèle, boîte, bracelets et taille : composez votre montre en 3D et en photos." };
+export const metadata: Metadata = { title: "Composer sa montre", description: "Une montre et ses bracelets, à composer en 3D et en photos." };
 
 export default function Composer() {
-  const depart = { ...modeles[0].choix, bracelet: "cuir-marron" as const };
+  const depart = modeles[0].choix;
   return (
     <ChoixPartage depart={depart}>
       <Pan className="pan-produit">

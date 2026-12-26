@@ -93,9 +93,9 @@ export default async function Page({ params }: Props) {
       <Pan className="aere cotes-pan">
         <div className="tete">
           <h2 className="titre">Ses dimensions</h2>
-          <p>Sans cornes, une montre de 39&nbsp;mm se porte comme une plus petite. <Link className="lien-texte" href="/guide-des-tailles">Trouver sa taille</Link></p>
+          <p>La mesure qui compte est celle des cornes : 47&nbsp;mm de pointe à pointe. <Link className="lien-texte" href="/guide-des-tailles">La voir à sa taille réelle</Link></p>
         </div>
-        <Cotes depart={m.choix.taille} montre={m.id} />
+        <Cotes montre={m.id} />
       </Pan>
 
       <Pan className="aere">

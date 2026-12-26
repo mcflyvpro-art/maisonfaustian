@@ -6,18 +6,18 @@ import Fondu from "./Fondu";
 import { image } from "./Montre";
 import Plateau from "./Plateau";
 import type { Atelier, Vue } from "@/lib/atelier";
-import { nommer, type Choix } from "@/lib/catalogue";
-import { cliches, POIGNETS, type Poignet } from "@/lib/galerie";
+import { habiller, nommer, type Choix } from "@/lib/catalogue";
+import { cliches, type Poignet } from "@/lib/galerie";
 
 const FACE: Vue = { yaw: 0, pitch: 0, taille: 60, cible: [0, 0, 0] };
 const BIAIS: Vue = { yaw: -32, pitch: 32, taille: 70, cible: [0, -1, -12] };
 
 /** `montrer` : va à la photo qui montre le mieux ce que l'on vient de changer. */
-export type Commande = { montrer: (quoi: "bracelet" | "taille") => void };
+export type Commande = { montrer: () => void };
 
 /**
  * La montre en 3D, puis en photos, sur un même ruban. On le fait glisser au doigt, ou l'on touche une vignette.
- * Les photos suivent les choix : boîte, bracelet, et taille sur les photos portées.
+ * Les photos suivent le bracelet choisi.
  */
 export default function Galerie({ choix: c, depart, premier, ref }: { choix: Choix; depart: Choix; premier?: Poignet; ref?: Ref<Commande> }) {
   const photos = cliches(c, premier), total = photos.length + 1;
@@ -60,11 +60,8 @@ export default function Galerie({ choix: c, depart, premier, ref }: { choix: Cho
   }, []);
 
   useImperativeHandle(ref, () => ({
-    montrer(quoi) {
-      // la taille se voit au poignet : on reste sur la photo portée si l'on y est déjà
-      const portee = (id?: string) => POIGNETS.some((p) => p === id);
-      if (quoi === "taille") { if (!portee(photos[ici.current - 1]?.id)) aller(photos.findIndex((p) => portee(p.id)) + 1); }
-      else if (ici.current === 0) { atelier.current?.raideur(13); atelier.current?.viser(BIAIS); }
+    montrer() {
+      if (ici.current === 0) { atelier.current?.raideur(13); atelier.current?.viser(BIAIS); }
       else if (photos[ici.current - 1].id === "macro") aller(photos.findIndex((p) => p.id === "trois-quarts") + 1);
     },
   }));
@@ -75,7 +72,7 @@ export default function Galerie({ choix: c, depart, premier, ref }: { choix: Cho
         <div className="galerie-ruban" ref={ruban} tabIndex={0} aria-label={`${nommer(c)}, en 3D et en photos`}>
           <div className="galerie-vue galerie-3d">
             <Plateau
-              className="vitrine-plateau" habit={c} vue={FACE} preload sizes="(max-width: 760px) 100vw, 50vw"
+              className="vitrine-plateau" habit={habiller(c)} vue={FACE} preload sizes="(max-width: 760px) 100vw, 50vw"
               affiche={{ pc: image(depart) }} alt={`${nommer(c)}, en trois dimensions`}
               onAtelier={(a) => { atelier.current = a; }}
             />

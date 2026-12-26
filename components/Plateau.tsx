@@ -30,6 +30,7 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
 }) {
   const cadre = useRef<HTMLDivElement>(null);
   const atelier = useRef<Atelier | null>(null);
+  const { modele, boite, bracelet } = habit;
   const cours = useRef({ habit, vue, onAtelier });
   cours.current = { habit, vue, onAtelier };
 
@@ -103,9 +104,10 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
   useEffect(() => {
     const a = atelier.current;
     if (!a) return;
-    if (a.habit.modele !== habit.modele) a.charger(habit).catch(() => {});
-    else a.vetir(habit);
-  }, [habit]);
+    const h = { modele, boite, bracelet };
+    if (a.habit.modele !== modele) a.charger(h).catch(() => {});
+    else a.vetir(h);
+  }, [modele, boite, bracelet]);
 
   // tourner : à la souris dans tous les sens ; au doigt de gauche à droite, pour laisser la page défiler
   const geste = useRef<{ id: number; x: number; y: number; vx: number; vy: number; t: number; bouge: boolean } | null>(null);

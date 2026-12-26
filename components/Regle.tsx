@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Montre from "./Montre";
-import { modeles, tailles, TAILLES, type Taille } from "@/lib/catalogue";
+import { COTES, mm, modeles } from "@/lib/catalogue";
 
 const PIECE = 23.25; // diamètre d'une pièce de 1 euro, en millimètres
 
 /** Voir la montre à sa taille réelle : on cale l'écran avec une pièce de 1 euro. */
 export default function Regle() {
   const [pxmm, setPxmm] = useState(6);
-  const [taille, setTaille] = useState<Taille>(39);
   const [cale, setCale] = useState(false);
   useEffect(() => {
     // bon point de départ : téléphones autour de 6 px par mm, écrans d'ordinateur autour de 4
@@ -19,9 +18,9 @@ export default function Regle() {
     <div className="regle">
       <div className="regle-scene">
         {cale ? (
-          // l'image couvre 60 mm pour une boîte de 39
-          <div className="regle-montre" style={{ width: `${(taille * pxmm * 60) / 39}px` }}>
-            <Montre choix={modeles[0].choix} nom={`Montre de ${taille} mm à taille réelle`} sizes="600px" />
+          // l'image couvre 60 mm
+          <div className="regle-montre" style={{ width: `${pxmm * 60}px` }}>
+            <Montre choix={modeles[0].choix} nom={"L’Instant à sa taille réelle"} sizes="600px" />
           </div>
         ) : (
           <div className="regle-piece" style={{ width: `${PIECE * pxmm}px`, fontSize: `${PIECE * pxmm * 0.216}px` }}>1&nbsp;€</div>
@@ -29,15 +28,7 @@ export default function Regle() {
       </div>
       {cale ? (
         <div className="regle-commandes">
-          <div className="segments">
-            {TAILLES.map((t) => (
-              <label key={t}>
-                <input type="radio" name="taille-reelle" checked={taille === t} onChange={() => setTaille(t)} />
-                <span>{t}&nbsp;mm</span>
-              </label>
-            ))}
-          </div>
-          <p>{tailles[taille].texte}. Sur le poignet, elle occupe {String(tailles[taille].longueur).replace(".", ",")}&nbsp;mm de long.</p>
+          <p>Elle fait {mm(COTES.diametre)} de large. Sur le poignet, elle occupe {mm(COTES.longueur)} de long, d’une corne à l’autre.</p>
           <button type="button" className="lien" onClick={() => setCale(false)}>Régler à nouveau</button>
         </div>
       ) : (

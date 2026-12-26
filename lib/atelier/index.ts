@@ -5,7 +5,7 @@ import { Acier, Veau, type Cuir } from "./bracelet";
 import { Matieres, type Boite } from "./matieres";
 import { moteur, type Moteur } from "./moteur";
 import { PIECES, type Piece, type Slug } from "./pieces";
-import { Ruban } from "./ruban";
+import { PLEIN, Ruban } from "./ruban";
 import { maintenant, pose } from "./temps";
 
 /**
@@ -17,7 +17,7 @@ import { maintenant, pose } from "./temps";
 export type Habit = { modele: Slug; boite: Boite; bracelet: "pellicule" | `cuir-${Cuir}` };
 export type Vue = { yaw: number; pitch: number; taille: number; cible?: [number, number, number]; x?: number; y?: number };
 export const VUES = {
-  face: { yaw: 0, pitch: 0, taille: 60 },
+  face: { yaw: 0, pitch: 0, taille: 64 },
   trois: { yaw: -30, pitch: 34, taille: 66, cible: [0, -1, -9] },
   profil: { yaw: -78, pitch: 10, taille: 66, cible: [0, 0, -20] },
   fond: { yaw: 180 - 14, pitch: 10, taille: 52, cible: [0, 0, -4] },
@@ -39,10 +39,10 @@ class Ressort {
 }
 
 const RAD = Math.PI / 180;
-/** 10 h 09 min 33 s : l'heure des photos */
-export const PHOTO = 10 * 3600 + 9 * 60 + 33;
+/** l'heure des photos : pour chaque montre, celle où les aiguilles cachent le moins le mécanisme */
+export const PHOTO: Record<Slug, number> = { instant: 2 * 3600 + 2 * 60 + 49.7, noir: 10 * 3600 + 9 * 60 + 33, seance: 12 * 3600 + 32 * 60 };
 /** ce qui tourne : l'ombre de contact cuite dans le fichier n'y a pas de sens, elle tournerait avec la pièce */
-const TOURNE = /^(heure|minute|seconde|obturateur|doigt|croix|renvoi|balancier|rotor|roue\d|bobine\d)$/;
+const TOURNE = /^(heure|minute|obturateur|doigt|croix|renvoi|ressort|balancier|rotor|roue\d|bobine\d)$/;
 const pretes = new WeakMap<T.Mesh, T.BufferGeometry>();
 /** Les cotes sont rangées en entiers dans le fichier ; on les remet en millimètres, une fois pour toutes les scènes. */
 function preparer(m: T.Mesh, inv: T.Matrix4, tourne: boolean) {
@@ -53,7 +53,7 @@ function preparer(m: T.Mesh, inv: T.Matrix4, tourne: boolean) {
   for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(M).toArray(f, i * 3);
   geo.setAttribute("position", new T.BufferAttribute(f, 3));
   // pas d'ombre cuite non plus sur les grandes surfaces claires
-  if (tourne || /opalin|argent|encre|miroir|noir_satin|rubis/.test((m.material as T.Material).name)) geo.setAttribute("color", new T.BufferAttribute(new Uint8Array(p.count * 3).fill(255), 3, true));
+  if (tourne || /opalin|ivoire|blanc|encre|miroir|noir_satin|rubis|saphir/.test((m.material as T.Material).name)) geo.setAttribute("color", new T.BufferAttribute(new Uint8Array(p.count * 3).fill(255), 3, true));
   geo.computeBoundingSphere();
   pretes.set(m, geo);
   return geo;
@@ -88,7 +88,7 @@ export class Atelier {
   private cuir: Veau | null = null;
   private ruban: Ruban | null = null;
   private yaw = new Ressort(0); private pitch = new Ressort(0); private taille = new Ressort(Math.log(60)); private cible = [0, 0, 0].map((x) => new Ressort(x)); private dec = [0, 0].map((x) => new Ressort(x));
-  private ouvert = new Ressort(0, 0, 14); private plat = new Ressort(0, 0, 12); private places = new Map<string, Ressort>(); private pli = -1; private plein = new Ressort(0.62, 0.62, 10); private pleinVu = -1;
+  private ouvert = new Ressort(0, 0, 14); private plat = new Ressort(0, 0, 12); private places = new Map<string, Ressort>(); private pli = -1; private plein = new Ressort(PLEIN, PLEIN, 10); private pleinVu = -1;
   private decalage = 0; private vitesse = new Ressort(1, 1, 16);
   private boucle = 0; private avant = 0; private visible = true; private tourne = true; private impair = false;
   private w = 1; private h = 1; private rayon = new T.Raycaster();
@@ -157,8 +157,9 @@ export class Atelier {
       this.montre.add(g);
     }
     if (this.modele !== habit.modele) {
-      if (this.modele) PIECES[this.modele].flatMap((x) => x.formes).forEach((f) => { if (!["verre", "lunette", "boite", "couronne", "bracelet", "mouvement", "rotor", "rotor_axe", "fond", "verre_fond"].includes(f)) { this.formes.get(f)?.removeFromParent(); this.formes.delete(f); } });
+      if (this.modele) PIECES[this.modele].flatMap((x) => x.formes).forEach((f) => { if (!["verre", "boite", "couronne", "bracelet", "mouvement", "rotor", "rotor_axe", "fond", "verre_fond"].includes(f)) { this.formes.get(f)?.removeFromParent(); this.formes.delete(f); } });
       this.modele = habit.modele;
+      this.regler();
       this.choisie = null;
       face.children.forEach((o) => this.poserForme(o));
       if (habit.modele === "seance") {
@@ -275,7 +276,7 @@ export class Atelier {
     this.reveiller();
   }
   accelerer(v: number) { this.vitesse.but = v; this.reveiller(); }
-  remplir(p: number | null) { this.plein.but = p ?? 0.62; this.reveiller(); }
+  remplir(p: number | null) { this.plein.but = p ?? PLEIN; this.reveiller(); }
   get pleinBut() { return this.plein.but; }
 
   private placer(net = this.calme) {
@@ -294,12 +295,14 @@ export class Atelier {
   /** Heure figée, pour les images de référence. */
   heureFixe: number | null = null;
   /** La montre part de dix heures neuf, comme sur les photos, puis marche. `alheure` la règle sur la vôtre. */
-  private depart = PHOTO - maintenant();
+  private depart = 0;
+  private juste = false;
+  private regler() { if (!this.juste) this.depart = PHOTO[this.habit.modele] - maintenant(); }
   get heure() { return this.heureFixe ?? maintenant() + this.depart + this.decalage; }
   alheure() {
     // les aiguilles ne font jamais plus d'un demi-tour de cadran
     const T12 = 43200, e = ((((this.depart + this.decalage) % T12) + T12 * 1.5) % T12) - T12 / 2;
-    this.depart = 0; this.decalage = e; this.reveiller();
+    this.depart = 0; this.juste = true; this.decalage = e; this.reveiller();
   }
 
   // ---------- image ----------
@@ -375,11 +378,13 @@ export class Atelier {
 
     // mécanisme
     const q = pose(this.heure, this.modele === "instant"), z = (n: string, a: number) => { const o = this.formes.get(n); if (o) o.rotation.z = a; };
-    z("heure", -q.heure); z("minute", -q.minute); z("seconde", -q.seconde); z("obturateur", -q.seconde);
-    z("doigt", -(Math.PI * 0.75 + q.doigt)); z("croix", q.croix + Math.PI / 4); z("renvoi", -q.croix * 2.4);
-    z("balancier", q.battement);
-    z("roue0", -q.minute * 0.2); z("roue1", q.minute); z("roue2", -q.minute * 7.5); z("roue3", q.seconde); z("roue4", -q.minute * 3); z("roue5", -q.seconde * 6);
-    z("bobine1", -(1 - this.plein.x) * 90); z("bobine2", -(1 - this.plein.x) * 90);
+    z("heure", -q.heure); z("minute", -q.minute); z("obturateur", -q.seconde); z("balancier", q.battement);
+    // L'Instant : le doigt tourne à l'envers des aiguilles, la croix et les roues suivent leurs dents
+    z("doigt", REPOS + q.doigt); z("croix", -(q.croix + Math.PI / 4)); z("renvoi", -q.doigt); z("ressort", q.doigt * (90 / 66));
+    if (this.modele === "instant") { z("roue1", q.doigt * (90 / 66)); z("roue2", -q.doigt * (90 / 32)); z("roue3", -q.doigt * (90 / 32)); }
+    // Le Noir : la roue du centre porte l'obturateur, chacune entraîne la suivante
+    if (this.modele === "noir") ROUES.forEach((k, i) => z(`roue${i}`, q.seconde * k));
+    z("bobine1", (1 - this.plein.x) * 90); z("bobine2", (1 - this.plein.x) * 90);
     z("rotor", (this.heureFixe === null ? Math.sin(performance.now() / 2600) * 0.12 : 0) + this.yaw.x * RAD * 0.9);
 
     // la montre tourne, pas la caméra
@@ -434,9 +439,13 @@ export class Atelier {
     }, 6000);
   }
 }
+/** le doigt est dessiné à 62 degrés de la croix */
+const REPOS = 62 * RAD;
+/** vitesses des six roues du Noir, en tours d'obturateur : 48 dents au centre, puis 76, 67, 87, 34 et 46 */
+const ROUES = [48 / 76, -48 / 67, 48 / 87, -1, -48 / 34, 48 / 46];
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), QY = new T.Quaternion(), V = new T.Vector3();
 
 /** Les pièces en anneau se montrent par leur bord, les autres par leur centre. */
 const ANCRES: Record<string, [number, number, number]> = {
-  verre: [0, 0, 5.4], lunette: [18.4, 0, 3.8], rehaut: [16.4, 0, 2], tour: [14.9, 0, 2], platine: [13.6, 7, 0.4], boite: [19.4, 0, -1], bracelet: [0, -30, -8], mouvement: [12.6, 0, -2], rotor: [12.4, 0, -4], fond: [17, 0, -5], rouage: [8, 4, 0],
+  verre: [0, 0, 5.2], lunette: [18.4, 0, 2], rehaut: [16.6, 0, 2.4], tour: [14.9, 0, 2.2], platine: [-12, -9, 0], boite: [14, 18, -1.5], bracelet: [0, -30, -8], mouvement: [12.6, 0, -4], rotor: [12.4, 0, -4.7], fond: [17, 0, -6], ponts: [-4, -11, 1.3], rouage: [6, 7, 0.3], aiguilles: [0, 9, 3], obturateur: [-7, 6, 2], secondes: [-12.4, 6.6, 2.2],
 };

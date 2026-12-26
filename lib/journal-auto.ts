@@ -18,27 +18,27 @@ const s = (rubrique: Rubrique, titre: string, angle: string, pages: string[], de
 
 export const SUJETS: Sujet[] = [
   s("Horlogerie", "Abraham-Louis Breguet et la gravité", "Pourquoi il a inventé le tourbillon, et à quoi il servait dans une montre de poche.", ["Tourbillon (horlogerie)", "Abraham-Louis Breguet"], "balancier", "Un balancier et son pont, dessinés au crayon"),
-  s("Cinéma", "Mon oncle, une maison contre un homme", "La villa Arpel, les bruits, et ce que Tati fait dire aux objets.", ["Mon oncle", "Jacques Tati"], "ecran", "Un petit cadran blanc cerclé d’acier, au crayon"),
+  s("Cinéma", "Mon oncle, une maison contre un homme", "La villa Arpel, les bruits, et ce que Tati fait dire aux objets.", ["Mon oncle", "Jacques Tati"], "cartouche", "Un petit carton de film muet, au crayon"),
   s("Le Sud", "Marcel Pagnol tourne dehors", "Un auteur de théâtre qui emmène sa caméra dans les collines d’Aubagne et de Marseille.", ["Marcel Pagnol", "La Femme du boulanger (film)"], "bobine-haut", "Une bobine de film vue de trois quarts, au crayon"),
   s("Horlogerie", "John Harrison et la longitude", "Un charpentier cherche une horloge qui ne se trompe pas en mer.", ["John Harrison (horloger)", "Longitude"], "platine", "La platine d’une montre, dessinée au crayon"),
   s("Cinéma", "Cléo attend jusqu’à sept heures", "Un film d’Agnès Varda qui se passe presque en temps réel dans Paris.", ["Cléo de 5 à 7", "Agnès Varda"], "aiguilles", "Deux aiguilles de montre, au crayon"),
   s("Horlogerie", "Le quartz et les années noires", "Comment une montre à pile a failli faire disparaître les autres.", ["Crise du quartz", "Montre à quartz"], "rouage", "Un train d’engrenages, dessiné au crayon"),
   s("Cinéma", "Charlot dans les engrenages", "Les Temps modernes, l’usine, et l’horloge du générique.", ["Les Temps modernes", "Charlie Chaplin"], "croix-seule", "Une croix de Malte en acier, au crayon"),
   s("Le Sud", "Les roues de L’Isle-sur-la-Sorgue", "Une ville bâtie sur l’eau, et des roues qui faisaient tourner ses ateliers.", ["L'Isle-sur-la-Sorgue", "Sorgue (rivière)"], "roue", "Une roue dentée ajourée, au crayon"),
-  s("Horlogerie", "Gérald Genta, une nuit pour dessiner une montre", "Le dessinateur derrière des montres en acier que tout le monde reconnaît.", ["Gérald Genta", "Audemars Piguet"], "lunette", "Une lunette de montre crantée, au crayon"),
+  s("Horlogerie", "Gérald Genta, une nuit pour dessiner une montre", "Le dessinateur derrière des montres en acier que tout le monde reconnaît.", ["Gérald Genta", "Audemars Piguet"], "lunette", "Une lunette de montre polie, au crayon"),
   s("Cinéma", "Kurosawa et la pluie", "Rashōmon, la forêt, la lumière qui passe entre les feuilles.", ["Rashōmon (film)", "Akira Kurosawa"], "obturateur", "Le demi-disque d’un obturateur, au crayon"),
-  s("Horlogerie", "L’échappement, le tic-tac", "La pièce qui laisse passer le temps une dent après l’autre.", ["Échappement (horlogerie)", "Échappement à ancre"], "echappement", "Une petite roue d’échappement, au crayon"),
-  s("Le Sud", "Cannes, premier festival", "Un festival prévu en 1939, et qui n’ouvre pour de bon qu’en 1946.", ["Festival de Cannes", "Festival de Cannes 1939"], "bobine-bas", "Une bobine de film presque pleine, au crayon"),
+  s("Horlogerie", "L’échappement, le tic-tac", "La pièce qui laisse passer le temps une dent après l’autre.", ["Échappement (horlogerie)", "Échappement à ancre"], "roue-seconde", "Une petite roue ajourée, au crayon"),
+  s("Le Sud", "Cannes, premier festival", "Un festival prévu en 1939, et qui n’ouvre pour de bon qu’en 1946.", ["Festival de Cannes", "Festival de Cannes 1939"], "bobine-bas", "La seconde bobine d’un projecteur, au crayon"),
   s("Horlogerie", "Le verre saphir", "D’où vient ce cristal, et pourquoi on le met sur les montres.", ["Saphir synthétique", "Procédé Verneuil"], "verre", "Un verre de montre bombé, au crayon"),
-  s("Cinéma", "Jean Cocteau passe à travers les miroirs", "Les trucages d’Orphée et de La Belle et la Bête.", ["Orphée (film, 1950)", "La Belle et la Bête (film, 1946)"], "gradins", "Les gradins noirs d’un rehaut, au crayon"),
+  s("Cinéma", "Jean Cocteau passe à travers les miroirs", "Les trucages d’Orphée et de La Belle et la Bête.", ["Orphée (film, 1950)", "La Belle et la Bête (film, 1946)"], "rehaut", "Le rehaut d’une montre, au crayon"),
   s("Horlogerie", "Antoine LeCoultre et le millionième de mètre", "Un horloger du Jura mesure plus petit que tout le monde.", ["Antoine LeCoultre", "Jaeger-LeCoultre"], "couronne", "Une couronne de montre cannelée, au crayon"),
   s("Le Sud", "Le mistral", "Un vent qui a dessiné les villages, les cyprès et le caractère des gens.", ["Mistral (vent)", "Vallée du Rhône"], "masse", "La masse d’une montre en forme de bobine, au crayon"),
   s("Cinéma", "Georges Méliès, magicien", "Un homme de théâtre découvre qu’une caméra qui s’arrête fait disparaître les gens.", ["Georges Méliès", "Le Voyage dans la Lune (film, 1902)"], "doigt", "Le doigt qui pousse la croix de Malte, au crayon"),
-  s("Horlogerie", "Christian Huygens et le pendule", "En 1656, l’heure devient enfin précise.", ["Christian Huygens", "Horloge à pendule"], "coq", "Le pont d’un balancier, au crayon"),
+  s("Horlogerie", "Christian Huygens et le pendule", "En 1656, l’heure devient enfin précise.", ["Christian Huygens", "Horloge à pendule"], "ponts", "Les ponts d’un mouvement, au crayon"),
   s("Cinéma", "Metropolis et l’horloge à dix heures", "Fritz Lang invente une ville où les ouvriers se battent avec un cadran.", ["Metropolis (film, 1927)", "Fritz Lang"], "tour", "Un anneau des heures, au crayon"),
-  s("Le Sud", "Bastia et ses tours", "Des tours rondes tout le long du cap Corse, pour voir venir les bateaux.", ["Tours génoises en Corse", "Bastia"], "boite", "Une boîte de montre ronde, sans cornes, au crayon"),
+  s("Le Sud", "Bastia et ses tours", "Des tours rondes tout le long du cap Corse, pour voir venir les bateaux.", ["Tours génoises en Corse", "Bastia"], "boite", "Une boîte de montre ronde et ses quatre cornes, au crayon"),
   s("Horlogerie", "La montre passe au poignet", "D’un bijou de femme à un outil de pilote.", ["Montre-bracelet", "Alberto Santos-Dumont"], "bracelet", "Un bracelet en forme de pellicule, au crayon"),
-  s("Cinéma", "La Haine, vingt-quatre heures", "Une journée en noir et blanc, et une montre qui s’affiche entre les scènes.", ["La Haine (film)", "Mathieu Kassovitz"], "fenetre", "La petite fenêtre où passe un ruban d’acier, au crayon"),
+  s("Cinéma", "La Haine, vingt-quatre heures", "Une journée en noir et blanc, et une montre qui s’affiche entre les scènes.", ["La Haine (film)", "Mathieu Kassovitz"], "objectif", "Un petit objectif cannelé, au crayon"),
   s("Horlogerie", "Besançon, capitale de la montre", "Des Suisses, une école, puis une usine occupée.", ["Horlogerie à Besançon", "Lip"], "mouvement", "Le mouvement d’une montre, au crayon"),
   s("Cinéma", "L’ombre du troisième homme", "Vienne la nuit, des pavés mouillés, et une caméra penchée.", ["Le Troisième Homme", "Carol Reed"], "fond", "Le fond d’une montre et ses six vis, au crayon"),
 ];
@@ -101,7 +101,7 @@ export async function ecrire(date: string, dejaParus: string[]): Promise<Article
   if (!propre(relu.titre) || corps.length < 6 || mots < 240) throw new Error(`article trop mince (${mots} mots)`);
   return {
     slug: slugifier(sujet.titre), date, rubrique: sujet.rubrique, titre: propre(relu.titre), resume: propre(relu.resume), minutes: Math.max(2, Math.round(mots / 190)),
-    image: `/images/3/dessin/piece-${sujet.dessin}.webp`, alt: sujet.alt, dessin: true, corps: corps as Article["corps"], auto: true,
+    image: `/images/4/dessin/piece-${sujet.dessin}.webp`, alt: sujet.alt, dessin: true, corps: corps as Article["corps"], auto: true,
     source: { nom: `${pages[0].titre}, Wikipédia`, href: `${WIKI}/wiki/${encodeURIComponent(pages[0].titre.replace(/ /g, "_"))}` },
   };
 }

@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import Plateau from "./Plateau";
 import type { Atelier, Vue } from "@/lib/atelier";
-import type { Modele } from "@/lib/catalogue";
+import { habiller, RESERVE, type Modele } from "@/lib/catalogue";
 
 const nombre = (n: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: n < 10 ? 1 : 0 }).format(n);
 
@@ -24,9 +24,9 @@ const JEUX: Record<Modele["id"], { vue: Vue; nom: string; depart: number; dire: 
   },
   seance: {
     vue: { yaw: -18, pitch: 40, taille: 45, cible: [0, 0, 0] },
-    nom: "Ruban restant sur la bobine du haut",
-    depart: 0.38,
-    dire: (v) => { const h = Math.round(48 * (1 - v)); return h > 47 ? "La montre vient d’être remontée" : h < 1 ? "Tout le ruban est passé en bas" : `Il reste ${h} heure${h > 1 ? "s" : ""}`; },
+    nom: "Film restant sur la bobine du haut",
+    depart: 0.21,
+    dire: (v) => { const h = Math.round(RESERVE * (1 - v)); return h > RESERVE - 1 ? "La montre vient d’être remontée" : h < 1 ? "Tout le film est passé en bas" : `Il reste ${h} heure${h > 1 ? "s" : ""}`; },
     agir: (a, v) => a.remplir(1 - v),
   },
 };
@@ -41,8 +41,8 @@ export default function Mecanisme({ modele, children }: { modele: Modele; childr
   return (
     <div className="mecanisme">
       <Plateau
-        className="mecanisme-plateau" habit={modele.choix} vue={jeu.vue} borne={70}
-        affiche={{ pc: `/images/3/mecanisme-${modele.id}.webp`, tel: `/images/3/mecanisme-${modele.id}-tel.webp` }}
+        className="mecanisme-plateau" habit={habiller(modele.choix)} vue={jeu.vue} borne={70}
+        affiche={{ pc: `/images/4/mecanisme-${modele.id}.webp`, tel: `/images/4/mecanisme-${modele.id}-tel.webp` }}
         alt={`Le mécanisme de la montre ${modele.nom}`}
         onAtelier={(a) => { atelier.current = a; if (a) jeu.agir(a, valeur.current); }}
       />

@@ -10,7 +10,7 @@ import { VICTOIRE } from "@/lib/photos";
 export const metadata: Metadata = { title: "Nos inspirations", description: "Le cinéma, le Luberon, la Corse et l’horlogerie : d’où viennent les montres de Maison Faustian." };
 
 const planches: [string, string, string, string][] = [
-  ["planche-cadre", "Le cadre", "Un écran blanc, et tout le reste en dessous. Dans L’Instant, on lit l’heure en haut. La machine travaille en bas, comme dans une cabine.", "Le petit écran de L’Instant, dessiné au crayon et coupé par le bord du cadre"],
+  ["planche-boucle", "La boucle", "Une bande de film collée bout à bout passe et repasse sans fin. Le tour d’heures de L’Instant est cette boucle : soixante perforations, une par minute.", "Le tour d’heures de L’Instant et ses perforations, dessinés au crayon et coupés par le bord du cadre"],
   ["planche-ombre", "L’ombre", "Les films noirs ont appris à montrer peu. Une moitié de visage suffit, l’autre se devine. Le Noir fait cela toute la journée.", "Le Noir, une moitié du mécanisme cachée par l’obturateur, au crayon"],
   ["planche-duree", "La durée", "Au début, tout le film est d’un côté. À la fin, il est passé de l’autre. C’est ce que raconte La Séance.", "Les deux bobines de La Séance, au crayon"],
 ];
@@ -34,7 +34,7 @@ export default function Inspirations() {
   return (
     <>
       <Pan ton="sombre" className="generique">
-        <Vue src="/images/3/bobine-instant.webp" mobile="/images/3/bobine-instant-tel.webp" alt="L’Instant posée sur une bobine de film ; sur la pellicule qui se déroule, chaque image montre la montre" ratio="2200 / 920" ratioMobile="4 / 5" sizes="100vw" preload />
+        <Vue src="/images/4/bobine-instant.webp" mobile="/images/4/bobine-instant-tel.webp" alt="L’Instant posée sur une bobine de film ; sur la pellicule qui se déroule, chaque image montre la montre" ratio="2200 / 920" ratioMobile="4 / 5" sizes="100vw" preload />
         <div className="generique-texte">
           <h1 className="titre grand">Nos inspirations</h1>
           <p>Le cinéma d’abord. Puis les villages où nous avons grandi, et quelques montres que nous regardons depuis longtemps.</p>

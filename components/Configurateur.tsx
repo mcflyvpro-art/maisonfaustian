@@ -20,7 +20,7 @@ export default function Configurateur({ depart, libre = false, texte }: { depart
 
   return (
     <div className="configurateur">
-      <Galerie choix={c} depart={depart} sans={libre ? undefined : SCENES[c.modele].poignet} ref={galerie} />
+      <Galerie choix={c} depart={depart} premier={libre ? undefined : SCENES[depart.modele].poignet} ref={galerie} />
 
       <div className="options">
         <div className="options-tete">

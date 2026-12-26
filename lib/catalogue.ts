@@ -105,6 +105,8 @@ export type Modele = {
   piece: string;
   /** l'idée, en paragraphes courts */
   recit: string[];
+  /** la pièce de cinéma, photographiée seule : /images/3/piece-{id}.webp et sa version téléphone */
+  seule: string;
   portrait: { src: string; alt: string };
   /** la montre en l'air, sur fond transparent */
   envol: { src: string; alt: string; texte: string };
@@ -132,6 +134,7 @@ export const modeles: Modele[] = [
       "Nous avons mis cette croix dans une montre. Un doigt fait le tour en une minute, comme une trotteuse. À la fin du tour, il pousse la croix, et l’aiguille des minutes avance d’un cran. Entre deux crans, elle attend.",
       "Faust promet son âme au diable le jour où il dira à l’instant qui passe : « Arrête-toi, tu es si beau. » Dans cette montre, l’instant s’arrête pour de bon, quarante-cinq secondes par minute.",
     ],
+    seule: "La croix de Malte et son doigt, en acier brossé, posés sur la pierre",
     portrait: { src: "/images/3/instant-croix.webp", alt: "La croix de Malte de L’Instant, son doigt et le petit écran blanc, vus de près" },
     envol: { src: "/images/3/envol-instant.webp", alt: "L’Instant suspendue, son bracelet en cuir marron ouvert", texte: "Dehors, un veau marron. Dedans, un veau clair, et la même couture qui traverse les deux." },
     jeu: {
@@ -163,6 +166,7 @@ export const modeles: Modele[] = [
       "Le Noir porte ce disque sur son cadran. Une moitié de cercle, laquée, fait le tour en une minute. D’un côté, on voit les roues tourner. De l’autre, rien. Trente secondes plus tard, c’est l’inverse.",
       "Le bord blanc du disque donne les secondes. Les heures sont autour, sur un anneau, et les deux aiguilles passent au-dessus de tout.",
     ],
+    seule: "L’obturateur debout devant une lampe, qui en cache la moitié",
     portrait: { src: "/images/3/noir-macro.webp", alt: "Le Noir de près, le rouage d’un côté, l’obturateur de l’autre" },
     envol: { src: "/images/3/envol-noir.webp", alt: "Le Noir suspendu dans le faisceau d’un projecteur", texte: "Le faisceau d’un projecteur, et rien d’autre autour." },
     jeu: {
@@ -193,6 +197,7 @@ export const modeles: Modele[] = [
       "Le ruban est sur la bobine du haut quand la montre vient d’être remontée. Il descend, passe devant une petite fenêtre, et s’enroule en bas. On voit d’un coup d’œil ce qui reste et ce qui est passé, comme dans un sablier.",
       "En cabine, on appelle ces bobines la débitrice et la réceptrice. L’une donne, l’autre reçoit. Quand celle du bas est pleine, il faut remonter la montre, ou changer de film.",
     ],
+    seule: "Les deux bobines de La Séance et le ruban qui les relie, posés sur la pierre",
     portrait: { src: "/images/3/seance-cuir.webp", alt: "La Séance debout, sur son bracelet en cuir noir" },
     envol: { src: "/images/3/envol-seance.webp", alt: "La Séance suspendue, son bracelet en acier ouvert", texte: "Un maillon par image. Vingt-quatre maillons, une seconde de film." },
     jeu: {

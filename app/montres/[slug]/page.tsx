@@ -44,7 +44,7 @@ export default async function Page({ params }: Props) {
       </Pan>
 
       <Pan ton={sombre ? "sombre" : "clair"} className={`pan-portrait portrait-${scene.texte}`}>
-        <Portrait depart={m.choix}>
+        <Portrait modele={m}>
           <h2 className="titre">{m.piece}</h2>
           <p>{debut}</p>
         </Portrait>

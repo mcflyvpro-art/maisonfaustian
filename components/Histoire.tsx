@@ -1,20 +1,15 @@
-"use client";
-
 import Image from "next/image";
 import type { ReactNode } from "react";
-import Fondu from "./Fondu";
-import { nommer, type Choix, type Modele } from "@/lib/catalogue";
-import { useChoix } from "@/lib/choix";
-import { habit, large, plan, SCENES } from "@/lib/galerie";
+import type { Modele } from "@/lib/catalogue";
+import { SCENES } from "@/lib/galerie";
 
-/** La montre portée, en grand. La photo s'efface dans la page là où commence le texte, et suit les choix du visiteur. */
-export function Portrait({ depart, children }: { depart: Choix; children: ReactNode }) {
-  const [c] = useChoix(depart);
-  const s = SCENES[c.modele], alt = `${nommer(c)} au poignet, ${habit(c)}`;
+/** La pièce de cinéma de la montre, seule et en grand. La photo s'efface dans la page là où commence le texte. */
+export function Portrait({ modele: m, children }: { modele: Pick<Modele, "id" | "seule">; children: ReactNode }) {
+  const D = `/images/3/piece-${m.id}`;
   return (
-    <div className="portrait" data-poignet={s.poignet} data-texte={s.texte}>
-      <div className="portrait-photo portrait-pc"><Fondu src={plan(s.poignet, c)} alt={alt} sizes="80vw" /></div>
-      <div className="portrait-photo portrait-tel"><Fondu src={large(s.poignet, c)} alt={alt} sizes="100vw" /></div>
+    <div className="portrait" data-texte={SCENES[m.id].texte}>
+      <div className="portrait-photo portrait-pc"><Image src={`${D}.webp`} alt={m.seule} fill sizes="80vw" /></div>
+      <div className="portrait-photo portrait-tel"><Image src={`${D}-tel.webp`} alt={m.seule} fill sizes="100vw" /></div>
       <div className="portrait-texte">{children}</div>
     </div>
   );

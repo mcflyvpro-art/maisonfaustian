@@ -21,7 +21,7 @@ for f in sorted(glob.glob(G+'*.png')):
 NOM={'dos-seance':'dos','cuirs':'cuirs'}
 for f in sorted(glob.glob(E+'*.png')):
     b=os.path.basename(f)[:-4]; d=D+('pieces/' if b.startswith(('couronne-','boucle-')) else '')+NOM.get(b,b)+'.webp'
-    if neuf(f,d): ecrire(d,tirage(cv2.imread(f),**(MACRO if b in CLAIR else ACIER if b in POLI or '-' in b and b.split('-')[0] in ('couronne','boucle') else {})),86); n+=1
+    if neuf(f,d): ecrire(d,tirage(cv2.imread(f),**(dict(noir=.012,blanc=.95,gam=.82,k=.10,sat=1.0) if b.startswith('piece-noir') else dict(noir=.05,blanc=.84,gam=1.0,k=.34) if b.startswith('piece-') else MACRO if b in CLAIR else ACIER if b in POLI or '-' in b and b.split('-')[0] in ('couronne','boucle') else {})),86); n+=1
 # les matières des bracelets, pour les pastilles
 for t,s,(x,y,c) in (('acier','detail-acier-pellicule',(.60,.55,.34)),('noir','detail-noir-pellicule',(.60,.55,.34)),*[(k,'detail-acier-'+k,(.70,.80,.23)) for k in('cuir-noir','cuir-marron','cuir-blanc')]):
     f=D+'studio/'+s+'.webp'; d=D+'matiere/'+t+'.webp'

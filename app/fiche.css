@@ -1,18 +1,17 @@
 /* La fiche d'une montre : les photos et les textes se tiennent. Une image s'efface là où le texte commence,
    une carte de texte mord sur sa photo, et la montre suspendue fait passer la page du jour à la nuit. */
 
-/* ---------- Au poignet, en grand ---------- */
+/* ---------- La pièce de cinéma, en grand ---------- */
 .pan-portrait > .pan-corps { background: linear-gradient(#d6d0c9, #ebe7e2 26%, var(--papier) 60%); }
 .pan-portrait[data-ton="sombre"] > .pan-corps { background: linear-gradient(#17120f, #0b0807 40%, #080504); }
 .portrait { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: min(104svh, 66vw); }
 .portrait-photo { position: absolute; top: 0; bottom: 0; width: 76%; }
 .portrait-tel { display: none; }
-.portrait .fondu { background: none; }
+.portrait-photo img { object-fit: cover; }
 .portrait[data-texte="gauche"] .portrait-photo { right: 0; }
 .portrait[data-texte="droite"] .portrait-photo { left: 0; }
 .portrait[data-texte="gauche"] .portrait-photo { --cote: linear-gradient(to right, transparent 2%, rgba(0, 0, 0, 0.5) 20%, #000 42%); }
 .portrait[data-texte="droite"] .portrait-photo { --cote: linear-gradient(to left, transparent 2%, rgba(0, 0, 0, 0.5) 20%, #000 42%); }
-.portrait[data-poignet="soie"] .portrait-photo { --cote: linear-gradient(to left, transparent 12%, rgba(0, 0, 0, 0.28) 26%, rgba(0, 0, 0, 0.72) 36%, #000 46%); }
 .portrait-photo { --bas: linear-gradient(transparent, #000 13%, #000 76%, transparent); -webkit-mask-image: var(--cote), var(--bas); -webkit-mask-composite: source-in; mask-image: var(--cote), var(--bas); mask-composite: intersect; }
 .portrait-texte { position: relative; z-index: 1; align-self: center; padding: 12svh 0; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.6; text-wrap: pretty; }
 .portrait[data-texte="gauche"] .portrait-texte { grid-column: 1 / 6; padding-left: var(--bord); }

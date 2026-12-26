@@ -18,14 +18,14 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - Titres en Antic Didone, textes en Jost. Pas d'autre police visible.
 - Positionnement : des montres de deux passionnés d’horlogerie et de cinéma, l’élégance française avant tout. Trois montres, trois pièces d’un même projecteur : L’Instant (la croix de Malte), Le Noir (l’obturateur), La Séance (les deux bobines). Toute nouvelle idée doit partir d’une vraie pièce de cinéma et tenir en une phrase.
 - La montre est en 3D en direct (`lib/atelier/`). L’image qui l’attend (`outils/banc/images.py`) doit avoir exactement la même vue.
-- Fiche produit : la 3D d’abord, puis les photos (`components/Galerie.tsx`). Une nouvelle photo doit exister pour chaque boîte et chaque bracelet.
+- Fiche produit : la 3D d’abord, puis les trois photos portées, puis le studio (`components/Galerie.tsx`). Le grand portrait qui suit montre la pièce de cinéma seule (`piece-{id}.webp`). Une nouvelle photo doit exister pour chaque boîte et chaque bracelet.
 - L’en-tête ne bouge jamais au défilement : une seule position, deux états. Une scène collée en haut commence sous lui (`--tete`), rien ne passe derrière.
 - Sur une pièce qui tourne, les vis, les rubis et le moyeu ne tournent pas : ils sont dans une forme à part (`…_axe`).
 - Au téléphone, une image montre son sujet en entier. Si le cadrage large le coupe, faire une vraie image verticale (`mobile` dans `Vue`), pas un recadrage.
 - La croix de Malte est la pièce de cinéma, jamais le logo : c’est l’emblème déposé de Vacheron Constantin.
 - Le signe se prend dans `components/Signe.tsx`, jamais redessiné. Sur le cadran, le nom seul.
 - Une image sert à un seul endroit, sauf les photos de produit. Quatre sortes d’images : les rendus de studio sur pierre claire ou sur nuit brune, les photos portées en couleurs, les photos du Sud, du cinéma et de l’atelier en noir et blanc réchauffé, les dessins au crayon.
-- La montre au poignet (`outils/porte/`) : trois photos de poignets, dans leurs vraies couleurs, assez larges pour voir la personne. Chaque photo n’est qu’une seule fois dans la galerie, jamais un recadrage plus serré de la même. Une image par version et par taille.
+- La montre au poignet (`outils/porte/`) : trois photos de poignets, dans leurs vraies couleurs, assez larges pour voir la personne. Les trois sont dans la galerie de chaque montre et de chaque version, juste après la 3D, et nulle part ailleurs dans la page. Jamais un recadrage plus serré de la même photo. Une image par version et par taille.
 - Au poignet, rien n’est agrandi ni réduit : la 37, la 39 et la 41 sont trois calculs, aux cotes des plans (les hauteurs, la couronne et le bracelet ne changent pas). Le bracelet suit la section du poignet relevée sur la photo (`poignets.py`), il touche la peau et passe derrière elle. Une même matière a la même couleur sur les trois photos (`calibre.py`).
 - Le signe du fermoir et le nom gravé au dos se lisent à l’endroit quand midi est en haut : noirs sur l’acier, blancs sur l’acier noir (matière `marque`).
 - Sur téléphone, une image est toujours centrée : soit d’un bord à l’autre, soit dans les marges du texte.

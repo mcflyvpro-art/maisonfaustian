@@ -19,8 +19,8 @@ export type Commande = { montrer: (quoi: "bracelet" | "taille") => void };
  * La montre en 3D, puis en photos, sur un même ruban. On le fait glisser au doigt, ou l'on touche une vignette.
  * Les photos suivent les choix : boîte, bracelet, et taille sur les photos portées.
  */
-export default function Galerie({ choix: c, depart, sans, ref }: { choix: Choix; depart: Choix; sans?: Poignet; ref?: Ref<Commande> }) {
-  const photos = cliches(c, sans), total = photos.length + 1;
+export default function Galerie({ choix: c, depart, premier, ref }: { choix: Choix; depart: Choix; premier?: Poignet; ref?: Ref<Commande> }) {
+  const photos = cliches(c, premier), total = photos.length + 1;
   const [rang, setRang] = useState(0);
   const [alheure, setAlheure] = useState(false);
   const ruban = useRef<HTMLDivElement>(null);

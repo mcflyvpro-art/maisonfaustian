@@ -121,6 +121,35 @@ def couronne():
 def finition_satin():
     o=montre('instant',h=10,m=9,s=33); groupe(o); nuit(-60); lampe([(168,30,10,40,8,2.6),(232,34,8,46,8,2.2),(200,16,40,10,8,.7)],.05); W.sun((.75,.25,-.6),2.2,1.0)
     cam((-96,-34,22),(-17.6,-6.6,-1.5),205,1.6,(-18.6,-6.4,-1.6))
+# les pièces de cinéma, seules : le grand portrait de chaque fiche. Une version large, une version téléphone.
+def seules(n,garde,b='acier'):
+    matieres.regler(b); o=FACES[n](); g=vide('pieces')
+    for k,v in o.items():
+        if k in garde: v.parent=g
+        else: v.hide_render=True
+    return o,g
+def p_instant(tel):
+    o,g=seules('instant',('croix','croix_axe','doigt','doigt_axe')); o['doigt'].rotation_euler.z=o['doigt_axe'].rotation_euler.z=radians(16); g.rotation_euler.z=radians(-20); studio(.26,.42)
+    lampe([(84,26,30,18,12,4.6),(150,34,12,40,10,2.4),(-36,30,8,50,10,2.0)],.06); W.sun((-.74,-.46,-.36),3.0,.9)
+    if tel: cam((-13,-58,30),(-3.4,-3.9,.4),86,1.5,(-1,-9,.8))
+    else: cam((-17,-54,25),(-6.9,-3.6,.2),72,1.5,(-1,-9,.8))
+def p_noir(tel):
+    o,g=seules('noir',('obturateur',),'noir'); g.rotation_euler=(radians(84),radians(-34),radians(-16)); g.location=(0,0,13.35); sol(.012,.20,0); teinte('nuit',.012)
+    f=maille('fond_noir',[(-900,150,-20),(900,150,-20),(900,150,600),(-900,150,600)],[(0,1,2,3)],'noir_mat',None,None)
+    def disque(r,y,z,x,v,c):
+        bpy.ops.mesh.primitive_circle_add(vertices=160,radius=r,fill_type='NGON',location=(x,y,z),rotation=(radians(90),0,0)); l=bpy.context.object
+        m=bpy.data.materials.new('lampe_'); m.use_nodes=True; e=m.node_tree.nodes['Principled BSDF']; e.inputs['Emission Color'].default_value=(*c,1); e.inputs['Emission Strength'].default_value=v; e.inputs['Base Color'].default_value=(0,0,0,1); l.data.materials.append(m)
+    [disque(15.5*(1-k/9),62-k*.02,17,5,.55+1.15*(k/8)**1.2,(1,.76+.14*k/8,.48+.26*k/8)) for k in range(9)]
+    lampe([(-120,7,26,7,16,.55),(-74,40,12,16,16,.5)],.006); W.sun((.4,.5,-.6),.5,1.4)
+    if tel: cam((-10,-120,20),(0,0,13),96,1.9,(0,-2,14))
+    else: cam((-10,-120,20),(7.4,0,13.4),94,1.9,(0,-2,14))
+def p_seance(tel):
+    o,g=seules('seance',('bobine1','bobine2','ruban1','ruban2','ruban','bobine1_axe','bobine2_axe','fenetre')); g.rotation_euler.z=radians(58); studio(.26,.42)
+    lampe([(96,26,30,18,12,4.6),(30,34,12,40,10,2.4),(216,30,8,50,10,2.0)],.06); W.sun((.74,-.46,-.36),3.0,.9)
+    if tel: cam((14,-76,40),(1.8,-.4,.6),80,1.6,(1,-7,1.6))
+    else: cam((20,-66,31),(8.4,.6,.4),70,1.6,(1,-7,1.6))
+for n_,f_ in (('instant',p_instant),('noir',p_noir),('seance',p_seance)):
+    E['piece-'+n_]=((lambda f_:(lambda:f_(False)))(f_),2100,1700); E['piece-'+n_+'-tel']=((lambda f_:(lambda:f_(True)))(f_),1540,1925)
 OUT_E=LAB+'montres/out/e/'; os.makedirs(OUT_E,exist_ok=True)
 if __name__=='__main__':
     essai=bool(A_ARG) and A_ARG[0]=='essai'

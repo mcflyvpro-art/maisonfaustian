@@ -92,7 +92,7 @@ def plaque(nom, poly, z0, z1, m, parent=None, biseau=.1, bord=None, res=1, pas=N
                 co = [0, 0, 0]; no = [0, 0, 0]; co[ax] = a+k*pas; no[ax] = 1
                 bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=co, plane_no=no, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
-    for fa in bm.faces: fa.material_index = 0 if abs(fa.normal.z) > .9995 else 1; fa.smooth = True
+    for fa in bm.faces: fa.material_index = 0 if abs(fa.normal.z) > .9995 else 1; fa.smooth = bool(bombe) or fa.material_index == 1   # le dessus reste plan : aucun reflet ondulé près du bord
     if bombe:
         for ve in bm.verts: ve.co.z += bombe(ve.co.x, ve.co.y)
     bm.to_mesh(me); bm.free(); me.set_sharp_from_angle(angle=radians(32))

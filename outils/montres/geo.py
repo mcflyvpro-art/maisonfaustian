@@ -92,7 +92,7 @@ def plaque(nom, poly, z0, z1, m, parent=None, biseau=.1, bord=None, res=1, pas=N
                 co = [0, 0, 0]; no = [0, 0, 0]; co[ax] = a+k*pas; no[ax] = 1
                 bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=co, plane_no=no, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
-    for fa in bm.faces: fa.material_index = 0 if abs(fa.normal.z) > .9995 else 1; fa.smooth = bool(bombe) or fa.material_index == 1   # le dessus reste plan : aucun reflet ondulé près du bord
+    for fa in bm.faces: fa.material_index = 0 if abs(fa.normal.z) > .9995 else 1; fa.smooth = True
     if bombe:
         for ve in bm.verts: ve.co.z += bombe(ve.co.x, ve.co.y)
     bm.to_mesh(me); bm.free(); me.set_sharp_from_angle(angle=radians(32))
@@ -358,7 +358,9 @@ def rotor():
         x, y = pol(1.05, 2*pi*k/3)
         for q in vis(0, 0, 0, .3, fente=50*k): q.matrix_world = Matrix.Translation((x, y, -4.6)) @ Matrix.Rotation(pi, 4, 'Y'); m.append(q)
     # une seule gravure au dos : le nom, sur l'anneau du fond
-    a = joindre('rotor_axe', m); return joindre('rotor', o), a
+    a = joindre('rotor_axe', m); r = joindre('rotor', o)
+    for p in r.data.polygons: p.use_smooth = r.data.materials[p.material_index].name != 'pont_radial'      # le plat reste plan : aucun reflet ondulé près des bords
+    return r, a
 
 # ---------- bracelet pellicule, à l'échelle du 35 mm ----------
 LB = 20.; HB = LB/2; E35 = LB/35; PERF = (2.79*E35, 1.98*E35); PASP = 4.75*E35; XPERF = HB-2.01*E35-PERF[0]/2; LI = 22.*E35; YB = 21.6

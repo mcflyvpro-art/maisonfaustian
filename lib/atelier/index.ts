@@ -208,7 +208,9 @@ export class Atelier {
     for (const nom of noms) {
       const g = this.formes.get(nom);
       if (!g) continue;
-      const z = g.position.z;
+      // une pièce écartée est cachée : on la montre le temps de la mesurer
+      const z = g.position.z, vue = g.visible;
+      g.visible = true;
       g.position.z = g.userData.z0 ?? z;
       g.updateMatrixWorld(true);
       const inv = this.montre.matrixWorld.clone().invert();
@@ -222,6 +224,7 @@ export class Atelier {
         }
       });
       g.position.z = z;
+      g.visible = vue;
     }
     return P;
   }
@@ -248,6 +251,8 @@ export class Atelier {
       c.x += cx; c.y += cy;
       haut = Math.max(9, ly / place.h, lx / (a * place.l));
     }
+    // on peut la retourner dans tous les sens : elle ne sort jamais du cadre
+    haut = Math.max(haut, (2 * Math.sqrt(P.reduce((m, v) => Math.max(m, v.distanceToSquared(c)), 0))) / 0.97);
     c.applyQuaternion(R.invert());
     this.viser({ yaw: p.vue.yaw, pitch: p.vue.pitch, taille: a >= 1 ? haut : haut * a, cible: [c.x, c.y, c.z], x: place.x, y: place.y }, net);
   }
@@ -364,6 +369,7 @@ export class Atelier {
       p.formes.forEach((f) => { const o = this.formes.get(f); if (!o) return; o.userData.z0 ??= o.position.z; o.position.z = o.userData.z0 + z; o.visible = !loin; });
     });
     this.matieres.commun.uOmbre.value = 1 - 0.65 * this.ouvert.x;
+    this.matieres.commun.uSeul.value = this.ouvert.x;
     if (Math.abs(this.plat.x - this.pli) > 1e-4) { this.pli = this.plat.x; if (this.acier?.groupe.visible) this.acier.plier(this.pli); if (this.cuir?.groupe.visible) this.cuir.plier(this.pli); }
     if (this.ruban && Math.abs(this.plein.x - this.pleinVu) > 1e-4) { this.pleinVu = this.plein.x; this.ruban.remplir(this.pleinVu); }
 

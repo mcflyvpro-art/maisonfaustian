@@ -58,7 +58,7 @@ if __name__=='__main__':
         geo.reset(); o={'boite':boite(),'lunette':lunette(),'couronne':couronne_remontoir(),'fond':fond(),'mouvement':mouvement(),}; o['rotor'],o['rotor_axe']=rotor()
         for m in bpy.data.materials: m.use_nodes=True
         L=objets(o); cuire(L)
-        o['verre']=geo.verre(); a={'maillon':maillon(),'attache':attache(),'fermoir':fermoir()}
+        o['verre']=geo.verre(True); a={'maillon':maillon(),'attache':attache(),'fermoir':fermoir()}
         for x in L: x.hide_render=True
         for m in bpy.data.materials: m.use_nodes=True
         for k,x in a.items():

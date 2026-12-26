@@ -16,7 +16,13 @@ cd outils/montres && npm install          # gltfpack et esbuild
 | `montres/cuirs.py` | Le bracelet en cuir : grain, couture, tranche, boucle, passants |
 | `montres/exporter.py` | Le tirage de toutes ces photos, en couleurs, vers `public/images/3/` |
 | `montres/teinter.py` | La pointe de chaleur donnée aux anciennes images en noir et blanc |
-| `porte-large/porte3.py tout chemise 39` | La montre sur trois poignets (`chemise`, `costume`, `soie`), avec la lumière et les couleurs de chaque photo. `porte3.py essai costume seance acier cuir-noir` fait un petit essai. `compose3.py` pose le rendu sur la photo, sous la manche. `fond_chemise.py` et `fond_costume.py` effacent l’ancienne montre. La géométrie du poignet et des bracelets vient de `porte/porte2.py` |
+| `porte/poignets.py` | La forme de chaque poignet, relevée sur la photo : bords de la peau, axe du bras, section |
+| `porte/sangle.py` | Le bracelet, en cuir ou en acier, tendu sur cette section |
+| `porte/fonds4.py`, `large.py` | La peau, le fond et la manche refaits là où était l’ancienne montre |
+| `porte/porte4.py tout chemise 37 39 41` | Les montres portées, à la vraie cote de chaque taille. `porte4.py essai costume seance acier cuir-noir 41` en fait une petite |
+| `porte/calibre.py` | Mesure chaque matière sur les trois photos et règle sa teinte pour qu’elle soit partout la même (`cal.json`) |
+| `porte/compose4.py`, `export4.py` | Pose la montre sur la photo, sous la manche, et écrit `public/images/3/porte/` |
+| `porte-lumiere/porte3.py`, `porte-base/porte2.py` | La lumière et les réglages d’origine de ces trois photos, repris par `porte4.py` |
 | `montres/vol.py tout` | La montre en l’air (fond transparent) et le bracelet en acier ouvert sur sa boucle |
 | `montres/faisceau.py` | Le faisceau du projecteur, derrière et devant Le Noir |
 | `montres/exporter2.py` | Le tirage de ces photos vers `public/images/3/` |

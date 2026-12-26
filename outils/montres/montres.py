@@ -48,8 +48,8 @@ def instant():
     o['doigt'] = joindre('doigt', d); o['doigt'].location = (*D, 0); o['doigt'].rotation_euler.z = -zero
     o['balancier'] = balancier(5.35, .76, B, .35); o['coq'] = coq(B, (13.05, 3.3), 0, 1.62, 1.0)
     # l'écran
-    e = [plaque('ecran', cercle(RE-.28, q=60), 2.1, 2.42, 'opalin', None, .04, pas=1.1), tour('cadre', [(RE-.3, 2.36), (RE-.28, 2.62), (RE-.1, 2.72), (RE+.12, 2.62), (RE+.18, 2.3), (RE+.08, 1.95), (RE-.6, 1.9)], 'acier_poli', seg=160)]
-    for k in range(3): x, y = pol(RE-.9, radians((0, 105, 265)[k])); q = tour('pilier', [(.5, 1.95), (.5, .3)], 'acier_poli', seg=20); q.location = (x, y, 0); e.append(q)
+    e = [plaque('ecran', cercle(RE-.28, q=60), 2.1, 2.42, 'opalin', None, .04, pas=1.1), tour('cadre', [(RE-.3, 2.36), (RE-.28, 2.62), (RE-.1, 2.72), (RE+.12, 2.62), (RE+.18, 2.3), (RE+.08, 1.95), (RE-.05, 1.86), (0, 1.86)], 'acier_poli', seg=160), tour('dos', [(RE-.3, 1.85), (0, 1.85)], 'platine_claire', seg=160)]
+    for k in range(3): x, y = pol(RE-.9, radians((0, 105, 265)[k])); q = tour('pilier', [(.5, 1.95), (.5, .36), (.44, .3), (0, .3)], 'acier_poli', seg=28); q.location = (x, y, 0); e.append(q)
     for i in range(60): e.append(trait(RE-.72, RE-.46, .045 if i % 5 else .09, 2.42, 2*pi*i/60, 'encre'))
     for h in range(12):
         a = pi*h/6

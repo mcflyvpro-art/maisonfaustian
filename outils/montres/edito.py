@@ -6,7 +6,7 @@ E={}
 def ed(w,h):
     def d(f): E[f.__name__.replace('_','-')]=(f,w,h); return f
     return d
-def nuit(z=-60,c=.03): sol(c,.34,z); teinte('nuit',c)
+def nuit(z=-60,c=.03,r=.34): sol(c,r,z); teinte('nuit',c)
 def pierre(c=.42,r=.5,z=0): studio(c,r); bpy.data.objects['sol'].location.z=z
 def garde(suf):
     """les matières de ce bracelet gardent leur couleur quand on en fabrique un autre"""
@@ -42,12 +42,12 @@ def seance_ruban():
     cam((50,-20,28),(6.4,1.4,1),118,1.3,(8,.6,1.4))
 @ed(1600,1600)
 def masse():
-    o=montre('instant',brac=None); groupe(o,(0,0,0),(180,0,0)); nuit(); o['rotor'].rotation_euler.z=radians(40); lampe([(140,46,20,40,16,2.4),(-30,34,8,50,10,2.3),(75,18,46,7,8,.8)],.05); W.sun((.55,-.35,-.8),2.0,1.2)
-    cam((-34,-56,58),(-.6,-1.2,4),74,1.6,(0,-4,4.4))
+    o=montre('instant',brac=None); o['bracelet']=cuirs.cuir('marron','plat'); groupe(o,(0,0,0),(180,0,180)); nuit(-6.2,.03,.62); o['rotor'].rotation_euler.z=radians(40); lampe([(140,46,20,40,16,2.4),(-30,34,8,50,10,2.3),(75,18,46,7,8,.8)],.05); W.sun((.55,-.35,-.8),2.0,1.2)
+    cam((-35.6,-55,58),(-2.2,-.2,4),67,1.15,(0,3,4.4))
 @ed(2000,1125)
 def dos_seance():
-    o=montre('seance',brac=None); groupe(o,(0,0,0),(180,0,0)); studio(.36); bpy.data.objects['sol'].location.z=-6.2; o['rotor'].rotation_euler.z=radians(200); lampe([(150,46,22,34,16,2.2),(-20,30,10,50,12,1.9)],.10); W.sun((.5,-.45,-.7),2.6,1.0)
-    cam((36,-78,78),(7,1,2),70,1.7,(2,-6,4.4))
+    o=montre('seance',brac=None); o['bracelet']=cuirs.cuir('noir','plat'); groupe(o,(0,0,0),(180,0,180)); studio(.36); bpy.data.objects['sol'].location.z=-6.2; o['rotor'].rotation_euler.z=radians(200); lampe([(150,46,22,34,16,2.2),(-20,30,10,50,12,1.9)],.10); W.sun((.5,-.45,-.7),2.6,1.0)
+    cam((33.4,-79,78),(4.4,0,2),70,1.2,(2,3,4.4))
 @ed(2000,1500)
 def cuirs_():
     matieres.regler('acier'); studio(.42)
@@ -117,6 +117,10 @@ def trois_montres_tel():
 def couronne():
     o=montre('noir','noir',h=10,m=9,s=33); o['couronne'].data.transform(Matrix.Rotation(radians(90),4,'X')); groupe(o); nuit(-60,.04); lampe([(8,26,16,30,12,3.4),(110,46,24,30,16,3.0),(-50,34,12,50,10,3.2)],.08); W.sun((-.5,-.2,-.8),2.0,1.2)
     cam((74,-34,18),(19.4,-.4,-2.4),118,1.8,(23,0,-2.6))
+@ed(1000,1000)
+def finition_satin():
+    o=montre('instant',h=10,m=9,s=33); groupe(o); nuit(-60); lampe([(168,30,10,40,8,2.6),(232,34,8,46,8,2.2),(200,16,40,10,8,.7)],.05); W.sun((.75,.25,-.6),2.2,1.0)
+    cam((-96,-34,22),(-17.6,-6.6,-1.5),205,1.6,(-18.6,-6.4,-1.6))
 OUT_E=LAB+'montres/out/e/'; os.makedirs(OUT_E,exist_ok=True)
 if __name__=='__main__':
     essai=bool(A_ARG) and A_ARG[0]=='essai'

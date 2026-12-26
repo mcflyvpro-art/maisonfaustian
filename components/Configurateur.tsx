@@ -7,6 +7,7 @@ import Montre from "./Montre";
 import { EnPlus, Pastilles, Segments } from "./Options";
 import { boites, bracelets, euros, modeles, nommer, parId, prixMontre, tailles, TAILLES, type Boite, type Choix, type Taille } from "@/lib/catalogue";
 import { useChoix } from "@/lib/choix";
+import { SCENES } from "@/lib/galerie";
 import { usePanier } from "@/lib/panier";
 
 /** La montre en 3D et en photos, avec ses options. Avec `libre`, on choisit aussi le modèle. */
@@ -19,7 +20,7 @@ export default function Configurateur({ depart, libre = false, texte }: { depart
 
   return (
     <div className="configurateur">
-      <Galerie choix={c} depart={depart} ref={galerie} />
+      <Galerie choix={c} depart={depart} sans={libre ? undefined : SCENES[c.modele].poignet} ref={galerie} />
 
       <div className="options">
         <div className="options-tete">

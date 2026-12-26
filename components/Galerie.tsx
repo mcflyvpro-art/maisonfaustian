@@ -7,7 +7,7 @@ import { image } from "./Montre";
 import Plateau from "./Plateau";
 import type { Atelier, Vue } from "@/lib/atelier";
 import { nommer, type Choix } from "@/lib/catalogue";
-import { cliches } from "@/lib/galerie";
+import { cliches, POIGNETS, type Poignet } from "@/lib/galerie";
 
 const FACE: Vue = { yaw: 0, pitch: 0, taille: 60, cible: [0, 0, 0] };
 const BIAIS: Vue = { yaw: -32, pitch: 32, taille: 70, cible: [0, -1, -12] };
@@ -17,10 +17,10 @@ export type Commande = { montrer: (quoi: "bracelet" | "taille") => void };
 
 /**
  * La montre en 3D, puis en photos, sur un même ruban. On le fait glisser au doigt, ou l'on touche une vignette.
- * Les photos suivent les choix : boîte, bracelet, et taille pour la photo de près.
+ * Les photos suivent les choix : boîte, bracelet, et taille sur les photos portées.
  */
-export default function Galerie({ choix: c, depart, ref }: { choix: Choix; depart: Choix; ref?: Ref<Commande> }) {
-  const photos = cliches(c), total = photos.length + 1;
+export default function Galerie({ choix: c, depart, sans, ref }: { choix: Choix; depart: Choix; sans?: Poignet; ref?: Ref<Commande> }) {
+  const photos = cliches(c, sans), total = photos.length + 1;
   const [rang, setRang] = useState(0);
   const [alheure, setAlheure] = useState(false);
   const ruban = useRef<HTMLDivElement>(null);
@@ -61,7 +61,9 @@ export default function Galerie({ choix: c, depart, ref }: { choix: Choix; depar
 
   useImperativeHandle(ref, () => ({
     montrer(quoi) {
-      if (quoi === "taille") aller(photos.findIndex((p) => p.id === "pres") + 1);
+      // la taille se voit au poignet : on reste sur la photo portée si l'on y est déjà
+      const portee = (id?: string) => POIGNETS.some((p) => p === id);
+      if (quoi === "taille") { if (!portee(photos[ici.current - 1]?.id)) aller(photos.findIndex((p) => portee(p.id)) + 1); }
       else if (ici.current === 0) { atelier.current?.raideur(13); atelier.current?.viser(BIAIS); }
       else if (photos[ici.current - 1].id === "macro") aller(photos.findIndex((p) => p.id === "trois-quarts") + 1);
     },

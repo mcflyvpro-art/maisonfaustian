@@ -26,6 +26,7 @@ const REGLAGES: Record<string, Reglage> = {
   argent_mat: { c: 0.82, m: 0, r: 0.5 },
   opalin: { c: 0.74, m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
   encre: { c: 0.004, m: 0, r: 0.8 },
+  marque: { c: 0.008, m: 0, r: 0.75 },
   rubis: { c: [0.36, 0.006, 0.02], m: 0, r: 0.05, vernis: 1 },
   ruban: { c: 0.05, m: 1, r: 0.24, grain: "rond", force: 0.3, aniso: 0.5, ech: 7 },
 };
@@ -95,7 +96,13 @@ function habiller(m: T.MeshPhysicalMaterial, r: Reglage, com: { uOmbre: { value:
           vec3 tv = repere * sens; tv = normalize(tv - normal * dot(tv, normal) + vec3(1e-5)); tbn = mat3(tv, cross(normal, tv), normal);
         #endif
         `,
-      );
+      )
+      // la lampe directe ne sert qu'aux ombres : sur une surface polie elle ferait un petit point brillant qui se promène
+      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+        reflectedLight.directSpecular *= smoothstep(0.2, 0.4, material.roughness);
+        #ifdef USE_CLEARCOAT
+          clearcoatSpecularDirect = vec3(0.0);
+        #endif`);
   };
   m.customProgramCacheKey = () => `mf${m.anisotropy > 0 ? 1 : 0}${m.clearcoat > 0 ? 1 : 0}`;
 }
@@ -105,7 +112,7 @@ const teinter = (m: T.MeshPhysicalMaterial, { c }: Reglage) => (typeof c === "nu
 export type Boite = "acier" | "noir";
 
 export class Matieres {
-  readonly commun = { uOmbre: { value: 1 } };
+  readonly commun = { uOmbre: { value: 1 }, uSeul: { value: 0 } };
   private cache = new Map<string, T.Material>();
   /** `env` : le studio, déjà préparé pour les reflets */
   constructor(private env: T.Texture) {}
@@ -123,14 +130,26 @@ export class Matieres {
   prendre(nom: string): T.Material {
     let m = this.cache.get(nom);
     if (m) return m;
-    if (nom === "verre") {
-      // un verre antireflet : on n'en voit que les reflets, et un mince trait sombre au bord
-      const v = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: 0.8, color: 0x000000, roughness: 0.03, metalness: 0, ior: 1.3, transparent: true, depthWrite: false });
+    if (nom === "verre" || nom === "verre_bord") {
+      // un verre antireflet : on n'en voit que les reflets, et un mince trait sombre au bord. Sorti de la montre, il prend un peu de corps
+      const bord = nom === "verre_bord";
+      const v = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: bord ? 1.1 : 0.8, color: bord ? 0x5c6468 : 0x000000, roughness: bord ? 0.34 : 0.03, metalness: 0, ior: bord ? 1.5 : 1.3, transparent: true, depthWrite: false });
       v.onBeforeCompile = (s) => {
-        s.fragmentShader = s.fragmentShader.replace("#include <dithering_fragment>", /* glsl */ `#include <dithering_fragment>
+        s.uniforms.uSeul = this.commun.uSeul;
+        s.fragmentShader = s.fragmentShader
+          .replace("#include <common>", "#include <common>\nuniform float uSeul;")
+          .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.directSpecular = vec3(0.0); reflectedLight.directDiffuse *= 0.4;")
+          .replace("#include <dithering_fragment>", bord ? `#include <dithering_fragment>
+          gl_FragColor.a = 0.62;` : /* glsl */ `#include <dithering_fragment>
           float rasant = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0); float eclat = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
-          gl_FragColor.a = clamp(smoothstep(0.16, 1.0, eclat) * 0.8 + rasant * 0.55 + 0.02, 0.0, 0.9);`);
+          // seul devant un fond clair, un verre se lit à ses reflets doux et à la lumière qu'il assombrit vers le bord
+          vec3 oeil = normalize(vViewPosition); float t = fract((normal.x * 1.5 + normal.y * 3.2) / 1.9 - 0.2);
+          float fenetre = smoothstep(0.18, 0.34, t) * (1.0 - smoothstep(0.40, 0.62, t));
+          float corps = uSeul * (0.03 + 0.05 * (1.0 - abs(dot(oeil, normal))) + 0.15 * fenetre);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(4.2, 4.25, 4.3), uSeul * fenetre);
+          gl_FragColor.a = clamp(smoothstep(0.16, 1.0, eclat) * 0.8 + rasant * (0.55 - 0.42 * uSeul) + 0.02 + corps, 0.0, 0.9);`);
       };
+      v.customProgramCacheKey = () => nom;
       m = v;
     } else {
       const habit = /^(boite|bracelet)_(poli|satin)$/.exec(nom);
@@ -141,8 +160,9 @@ export class Matieres {
     return m;
   }
 
-  /** Passe la boîte et le bracelet en acier clair ou noirci. */
+  /** Passe la boîte et le bracelet en acier clair ou noirci. Le nom et le signe gravés suivent : noirs sur l'acier, blancs sur l'acier noir. */
   boite(b: Boite) {
+    teinter(this.prendre("marque") as T.MeshPhysicalMaterial, { c: b === "noir" ? 0.86 : 0.008 } as Reglage);
     for (const piece of ["boite", "bracelet"])
       for (const fini of ["poli", "satin"]) {
         const m = this.prendre(`${piece}_${fini}`) as T.MeshPhysicalMaterial;

@@ -183,7 +183,7 @@ def aiguille(nom, L, W, queue, base, h, z, m, moyeu, parent=None, blanc=None, pi
     v = [(0, -queue, 0), (W/2, base, 0), (0, L, 0), (-W/2, base, 0), (0, -queue, h*.5), (W/2, base, h*.3), (0, L, h*.4), (-W/2, base, h*.3), (0, base, h)]
     f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8), (0, 3, 2, 1)]
     o = [maille(nom, [(x, y, zz+z) for x, y, zz in v], f, m, None, None),
-         tour('moyeu', [(0, z+h*1.15), (moyeu*.8, z+h*1.12), (moyeu, z+h*.9), (moyeu, z-.15)], m, seg=40)]
+         tour('moyeu', [(0, z+h*1.15), (moyeu*.8, z+h*1.12), (moyeu, z+h*.9), (moyeu, z-.15), (0, z-.15)], m, seg=40)]
     if blanc: o.append(maille('lume', [(-W*.17, base+L*.12, z+h*.86), (W*.17, base+L*.12, z+h*.86), (W*.05, L*.8, z+h*.52), (-W*.05, L*.8, z+h*.52)], [(0, 1, 2, 3)], blanc, None, None))
     j = joindre(nom, o, parent=parent); j.location = (*pivot, 0); return j
 
@@ -277,9 +277,17 @@ def rehaut(rint=15.7, bas=0.):
     if c.normal.dot(Vector((c.center.x, c.center.y, 0))) > 0: m.flip_normals()
     return o
 
-def verre():
+def verre(plein=False):
+    """le verre bombé. plein : un vrai volume, avec sa tranche et sa face du dessous (pour la 3D du site, où on peut le retourner)"""
     p = [(17.02, 4.4), (17.0, 4.52)]+[(16.9*(1-k/18), 4.56+.75*(1-(1-k/18)**2)) for k in range(19)]
-    return joindre('verre', [tour('verre', p, 'verre', seg=120, lisse=60)])
+    o = [tour('verre', p, 'verre', seg=120, lisse=60)]
+    if plein:
+        o.append(tour('tranche', [(17.02, 3.9), (17.02, 4.4)], 'verre_bord', seg=120, lisse=60)); o.append(tour('chanfrein', [(16.8, 3.72), (17.02, 3.9)], 'verre_bord', seg=120, lisse=60))
+        o.append(tour('dessous', [(16.8*k/18, 3.72+.62*(1-(k/18)**2)) for k in range(19)], 'verre', seg=120, lisse=60))
+        for q, haut in ((o[1], None), (o[2], None), (o[3], False)):       # les faces regardent vers l'extérieur du verre
+            c = q.data.polygons[0]; n = c.normal; d = -n.z if haut is False else n.x*c.center.x+n.y*c.center.y
+            if d < 0: q.data.flip_normals()
+    return joindre('verre', o)
 
 def couronne_remontoir():
     N = 24
@@ -296,13 +304,14 @@ def couronne_remontoir():
 def fond(phrase=None):
     o = [tour('fond', [(18.2, -4.60), (18.16, -5.25), (17.95, -5.62), (17.3, -5.85)], 'boite_poli', seg=200), tour('fond2', [(17.3, -5.85), (14.6, -5.95)], 'boite_satin', seg=200),
          tour('fond3', [(14.6, -5.95), (14.35, -5.9), (14.2, -5.7), (14.2, -4.55), (17.55, -4.5)], 'boite_poli', seg=200)]
-    t = lettres('MAISON FAUSTIAN', 1.35, 'noir_mat', 0, arc=(15.95, 0), espace=.18); t.rotation_euler = (0, pi, 0); t.location.z = -5.235+DF; o.append(t)
+    t = lettres('MAISON FAUSTIAN', 1.35, 'marque', 0, arc=(15.95, 0), espace=.18); t.rotation_euler = (0, pi, 0); t.location.z = -5.235+DF; o.append(t)
     if phrase: t = lettres(phrase, 1.05, 'noir_mat', 0, arc=(15.95, pi), espace=.16, bas=True); t.rotation_euler = (0, pi, 0); t.location.z = -5.235+DF; o.append(t)
     for k in range(6):
         a = radians((50, 90, 130, 230, 270, 310)[k]); x, y = pol(16.0, a)
         for q in vis(0, 0, 0, .62, 'boite_poli', 40*k): q.matrix_world = Matrix.Translation((x, y, -5.12+DF)) @ Matrix.Rotation(pi, 4, 'Y'); o.append(q)
     j = joindre('fond', o)
     v = joindre('verre_fond', [tour('v', [(0, -5.02+DF), (7, -5.02+DF), (14.2, -4.98+DF)], 'verre', seg=80)]); v.parent = j
+    if v.data.polygons[0].normal.z > 0: v.data.flip_normals()      # il regarde vers le poignet
     return j
 
 def mouvement():
@@ -378,5 +387,5 @@ def fermoir():
     c = rr(16.4, 17.0, 1.0); o = [plaque('fermoir', c, -1.9, 0, 'bracelet_satin', None, .28, 'bracelet_poli', 2, pas=1.6, bombe=lambda x, y: -.0068*x*x-.006*y*y)]
     sys.path.insert(0, LAB+'signe'); import signe as SG
     for pts in SG.contours(4.2, 13):
-        p = Polygon([(x*3.0/50, -y*3.0/50) for x, y in pts]).buffer(0); o.append(plaque('signe', p, -.02, .05, 'noir_mat', None, .01))
+        p = Polygon([(-x*3.0/50, y*3.0/50) for x, y in pts]).buffer(0); o.append(plaque('signe', p, -.02, .05, 'marque', None, .01))   # tête en haut quand on tient la montre midi vers le haut
     return joindre('fermoir', o)

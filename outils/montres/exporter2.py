@@ -1,21 +1,10 @@
-"""les photos de cette série : poignets, montres en l'air, bracelets ouverts. Ne refait que ce qui a changé."""
+"""les photos de cette série : montres en l'air, bracelets ouverts. Ne refait que ce qui a changé."""
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys,os,glob,cv2,numpy as np; from PIL import Image
-sys.path.insert(0,LAB+'porte-large'); import compose3 as C
 exec(open(LAB+'montres/exporter.py').read().split("n=0\nfor f in")[0])
-V=LAB+'montres/out/v/'; P=LAB+'porte-large/out/'; n=0; REFAIRE='-f' in sys.argv
+V=LAB+'montres/out/v/'; n=0; REFAIRE='-f' in sys.argv
 def a_faire(s,d): return REFAIRE or neuf(s,d)
 def garde(d,bgr,q=84): global n; ecrire(d,bgr,q); n+=1
-for f in sorted(glob.glob(P+'*.npy')):
-    p,reste=os.path.basename(f)[:-4].split('-',1); c,t=reste.rsplit('-',1); b=D+'porte/'
-    if p=='chemise' and a_faire(f,b+f'chemise-pres-{c}-{t}.webp'): garde(b+f'chemise-pres-{c}-{t}.webp',C.poser(p,f,'pres',1200),84)
-    if t=='39' and p=='chemise':
-        for x in (37,41):
-            if a_faire(f,b+f'chemise-pres-{c}-{x}.webp'): garde(b+f'chemise-pres-{c}-{x}.webp',C.poser(p,f,'pres',1200,k_=x/39),84)
-    if t=='39':
-        if a_faire(f,b+f'{p}-large-{c}.webp'): garde(b+f'{p}-large-{c}.webp',C.poser(p,f,'large',1280),84)
-        m={'chemise':'instant','costume':'noir','soie':'seance'}[p]
-        if (c.startswith(m) or (p,c)==('costume','instant-acier-pellicule')) and a_faire(f,b+f'{p}-plan-{c}.webp'): garde(b+f'{p}-plan-{c}.webp',C.poser(p,f,'pano',{'chemise':1900,'costume':2300,'soie':1900}[p]),84)
 def lire16(f): a=cv2.imread(f,-1); return a.astype(np.float32)/65535 if a.dtype==np.uint16 else a.astype(np.float32)/255
 def courbe_(y,noir,blanc,gam,k): y=np.clip((y-noir)/(blanc-noir),0,1)**gam; return y+k*(y*y*(3-2*y)-y)
 for n_,dst in (('vol-instant','envol-instant'),('noir-faisceau','envol-noir'),('vol-seance','envol-seance'),('vol-noir','envol-noir-clair')):

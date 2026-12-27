@@ -13,7 +13,12 @@ _lien=geo.lien
 def _l(o,parent=None): o['forme']=FO['n']; return _lien(o,parent)
 geo.lien=lien=_l
 IMP=dict(on=False)
-def RO(N,r,h,moy,jante,bras,larg): return roue(max(12,round(N*.42)),r,h*1.4,moy,jante,bras,max(larg,.6)) if IMP['on'] else roue(N,r,h,moy,jante,bras,larg)
+import dents as DE
+def ENG(N,m,moy,jante,bras,larg,phase=0.,rot=0.):
+    """une roue : N dents de module m. À l'impression, deux fois moins de dents, deux fois plus grosses, même diamètre primitif"""
+    if IMP['on']: assert N%2==0,N; g=DE.denture(N//2,2*m,phase,.13,.80,1.15); return DE.evider(g,moy,min(jante,m*N/2-2.3*m-.62),bras,max(larg,.8),rot) if min(jante,m*N/2-2.3*m-.62)-moy>1.0 else g
+    return DE.evider(DE.denture(N,m,phase,.016),moy,jante,bras,larg,rot)
+def NB(N): return N//2 if IMP['on'] else N
 def LA(w): return max(w,.17) if IMP['on'] else w
 def T(p,at=(0,0),rot=0): return af.translate(af.rotate(p,-degrees(rot),origin=(0,0)),*at)
 def PL(nom,poly,z0,z1,m,bord='acier_poli',b=.1,res=2,pas=None,at=(0,0),rot=0,note=True,grp=None):
@@ -60,7 +65,7 @@ def corne_sections(y0=9.4):
     ys=[y0+(YL-.75-y0)*i/20 for i in range(21)]+[YL-.75+.75*sin(pi/2*i/8) for i in range(1,9)]
     for y in ys:
         xo=np.interp(y,[p[0] for p in xo_],[p[1] for p in xo_]); t=max(0,(y-13.6)/(YL-13.6)); zt=ZB[1]-.02-2.75*t**1.7; zb=ZB[0]+.02-1.07*t**1.5
-        u=max(0,(y-(YL-.75))/.75); k=1-sqrt(max(0,1-u*u)); zt-=.62*k; zb+=.62*k; xi=max(ENT/2,sqrt(max(0,17.35**2-y*y))); e=.45*k; xo-=e; xi+=min(.12,e*.4)
+        u=max(0,(y-(YL-.75))/.75); k=1-sqrt(max(0,1-u*u)); zt-=.62*k; zb+=.62*k; xi=max(ENT/2+.1*IMP['on'],sqrt(max(0,17.35**2-y*y))); e=.45*k; xo-=e; xi+=min(.12,e*.4)
         bv=.34+.42*lisse3((y-12.5)/8); bz=bv*.95; bz=min(bz,(zt-zb)*.4)
         S.append([(xi+.14,y,zt),(xi,y,zt-.14),(xi,y,zb+.14),(xi+.14,y,zb),(xo-.34,y,zb),(xo,y,zb+.34),(xo,y,zt-bz),(xo-bv,y,zt)])
     return S

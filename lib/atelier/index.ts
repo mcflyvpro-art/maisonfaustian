@@ -420,8 +420,9 @@ export class Atelier {
     const q = pose(this.heure, this.modele === "instant"), z = (n: string, a: number) => { const o = this.formes.get(n); if (o) o.rotation.z = a; };
     z("heure", -q.heure); z("minute", -q.minute); z("obturateur", -q.seconde); z("balancier", q.battement);
     // L'Instant : le doigt tourne à l'envers des aiguilles, la croix et les roues suivent leurs dents
-    z("doigt", REPOS + q.doigt); z("croix", -(q.croix + Math.PI / 4)); z("renvoi", -q.doigt); z("ressort", q.doigt * (90 / 66));
-    if (this.modele === "instant") { z("roue1", q.doigt * (90 / 66)); z("roue2", -q.doigt * (90 / 32)); z("roue3", -q.doigt * (90 / 32)); }
+    const tr = REPOS + q.doigt;      // tout le train part du doigt, tel qu’il est dessiné : les dents restent toujours dans leurs creux
+    z("doigt", tr); z("croix", -(q.croix + Math.PI / 4)); z("renvoi", -tr); z("ressort", tr * (90 / 66));
+    if (this.modele === "instant") { z("roue1", tr * (90 / 66)); z("roue2", -tr * (90 / 32)); z("roue3", -tr * (90 / 32)); }
     // Le Noir : la roue du centre porte l'obturateur, chacune entraîne la suivante
     if (this.modele === "noir") ROUES.forEach((k, i) => z(`roue${i}`, q.seconde * k));
     z("bobine1", (1 - this.plein.x) * 90); z("bobine2", (1 - this.plein.x) * 90);
@@ -481,8 +482,8 @@ export class Atelier {
 }
 /** le doigt est dessiné à 62 degrés de la croix */
 const REPOS = 62 * RAD;
-/** vitesses des six roues du Noir, en tours d'obturateur : 48 dents au centre, puis 76, 67, 87, 34 et 46 */
-const ROUES = [48 / 76, -48 / 67, 48 / 87, -1, -48 / 34, 48 / 46];
+/** vitesses des six roues du Noir, en tours d'obturateur : 48 dents au centre, puis 76, 68, 88, 34 et 46 */
+const ROUES = [48 / 76, -48 / 68, 48 / 88, -1, -48 / 34, 48 / 46];
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), QY = new T.Quaternion(), V = new T.Vector3();
 
 /** Les pièces en anneau se montrent par leur bord, les autres par leur centre. */

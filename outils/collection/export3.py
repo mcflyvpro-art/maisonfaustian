@@ -8,11 +8,9 @@ import os,subprocess; S=LAB+'collection/out/glb/'; os.makedirs(S,exist_ok=True)
 GP=LAB+'montres/node_modules/gltfpack/cli.js'
 if not os.path.exists(GP): GP=subprocess.run('find / -path "*gltfpack/cli.js" -not -path "/proc/*" 2>/dev/null | head -1',shell=True,capture_output=True,text=True).stdout.strip()
 exec(src[a:b].replace("LAB+'montres/node_modules/gltfpack/cli.js'","GP"))
-C_=7.6; u_=Vector(B).normalized(); F_xy=(-u_.x*C_,-u_.y*C_)
-def refl(q): d=q[0]*u_.x+q[1]*u_.y; return (2*d*u_.x-q[0],2*d*u_.y-q[1])
-W1=(5.9,6.9); W2=(-.12,9.14)
-PIV={'instant':{'doigt':F_xy,'roue1':W1,'roue2':W2,'roue3':refl(W2),'ressort':refl(W1),'balancier':B},
- 'noir':{'roue0':(-6.35,4.55),'roue1':(1.9,8.35),'roue2':(-4.75,-7.1),'roue4':(2.2,-10.4),'roue5':(8.35,5.3),'balancier':B},
+F_xy,W1,W2,V1,V2=DE.instant_train(7.6,Vector(B).normalized(),(5.9,6.9),(-.12,9.14)); NR=DE.noir_train()
+PIV={'instant':{'doigt':F_xy,'roue1':W1,'roue2':W2,'roue3':V2,'ressort':V1,'balancier':B},
+ 'noir':{**{f'roue{i}':NR[i] for i in (0,1,2,4,5)},'balancier':B},
  'seance':{'bobine1':P1,'bobine2':P2,'balancier':B}}
 def ranger(piv,sauf=()):
     G={}

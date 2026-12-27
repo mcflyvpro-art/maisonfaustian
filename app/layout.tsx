@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://maisonfaustian.vercel.app"),
   title: { default: "Maison Faustian", template: "%s, Maison Faustian" },
   description: "Maison Faustian, la marque de montres de Charles et Samuel, deux amis d’Avignon.",
-  openGraph: { images: ["/images/4/partage.jpg"], locale: "fr_FR", type: "website", siteName: "Maison Faustian" },
+  openGraph: { images: ["/images/5/partage.jpg"], locale: "fr_FR", type: "website", siteName: "Maison Faustian" },
   // Site provisoire : à retirer le jour du lancement pour apparaître dans Google.
   robots: { index: false, follow: false },
 };

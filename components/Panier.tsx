@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Ligne from "./Ligne";
 import { Matiere } from "./Options";
-import { bracelets, braceletsDe, euros, METAL, plus } from "@/lib/catalogue";
+import { bracelets, BRACELETS, euros, METAL, nomBracelet, plus } from "@/lib/catalogue";
 import { cle, usePanier } from "@/lib/panier";
 
 export default function Panier() {
@@ -31,14 +31,14 @@ export default function Panier() {
                   <button type="button" className="lien petit" onClick={() => changer(c, 0)}>Supprimer</button>
                 </div>
               </Ligne>
-              {a.type === "montre" && plus(a.choix).length < braceletsDe(a.choix.modele).length - 1 && (
+              {a.type === "montre" && plus(a.choix).length < BRACELETS.length - 1 && (
                 <div className="ligne-plus">
                   <p>Un bracelet de plus, au prix réservé à la montre</p>
                   <ul>
-                    {braceletsDe(a.choix.modele).filter((b) => b !== a.choix.bracelet && !a.choix.plus.includes(b)).map((b) => (
+                    {BRACELETS.filter((b) => b !== a.choix.bracelet && !a.choix.plus.includes(b)).map((b) => (
                       <li key={b}>
-                        <button type="button" onClick={() => completer(c, b)} aria-label={`Ajouter le bracelet en ${bracelets[b].nom.toLowerCase()}, ${euros(bracelets[b].avec)}`}>
-                          <Matiere bracelet={b} boite={METAL[a.choix.modele]} /> {bracelets[b].nom}, {euros(bracelets[b].avec)}
+                        <button type="button" onClick={() => completer(c, b)} aria-label={`Ajouter le bracelet en ${nomBracelet(b, METAL[a.choix.modele]).toLowerCase()}, ${euros(bracelets[b].avec)}`}>
+                          <Matiere bracelet={b} boite={METAL[a.choix.modele]} /> {nomBracelet(b, METAL[a.choix.modele])}, {euros(bracelets[b].avec)}
                         </button>
                       </li>
                     ))}

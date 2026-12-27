@@ -2,12 +2,13 @@
 
 Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisation du code.
 
-- Site en français. Monochrome, mais jamais froid : blanc cassé, gris pierre, noir chaud. Les couleurs viennent seulement des matières : le rubis et le spiral bleui du mécanisme, le cuir marron, la peau sur les photos portées, qui restent en couleurs.
+- Site en français. Monochrome, mais jamais froid : blanc cassé, gris pierre, noir chaud. Les couleurs viennent seulement des matières : l’or rose de la croix, le bronze, le cuir marron, la peau sur les photos portées, qui restent en couleurs.
 - Une seule couleur d’interface, le rubis (`--rubis`) : ce qui s’achète et ce qui est choisi. Rien d’autre.
 - Trois montres, trois noms. Un bracelet ne reçoit jamais de nom à lui : on dit « L’Instant, cuir marron ».
+- Les montres sont sobres : aucun rouge, aucun bleu. Pierres incolores, vis et aiguilles en acier poli ou noirci, roues rhodiées, spiral gris. Une seule matière chaude par montre : la croix et sa goupille dorées à l’or rose pour L’Instant, la plaque ivoire pour Le Noir, le bronze pour La Séance.
 - Une montre, un métal : L’Instant est en acier, Le Noir en acier noir, La Séance en bronze. On ne choisit que le bracelet.
 - Une seule taille, 39 mm (47 de corne à corne, 11,4 d’épaisseur, 20 entre les cornes). Les cotes sont dans `COTES`, nulle part ailleurs.
-- Bracelets : acier (dans la couleur de la boîte, pour L’Instant et Le Noir seulement), cuir noir, cuir marron, cuir blanc. Ils tiennent par des barrettes. Le cuir est un veau bombé et cousu, un point par perforation du film. Pas de cuir gris, pas de cuir percé. L’intérieur est un veau naturel, jamais un aplat : grain, pores, teinte qui varie, couture visible.
+- Bracelets : les quatre vont sur les trois montres. Le métal prend celui de la boîte et son nom (acier, acier noir, bronze : `nomBracelet`), puis cuir noir, cuir marron, cuir blanc. Ils tiennent par des barrettes. Le cuir est un veau bombé et cousu, un point par perforation du film. Pas de cuir gris, pas de cuir percé. L’intérieur est un veau naturel, jamais un aplat : grain, pores, teinte qui varie, couture visible.
 - Sur la couronne, le signe est au milieu, en acier poli sur un fond noir, que la couronne soit en acier, en acier noir ou en bronze.
 - Un bracelet en cuir ne s’appelle jamais « acier » : sa boucle est « argentée », « noire » ou « en bronze ».
 - Au dos, une seule gravure : le nom de la maison. Pas de citation, pas de gravure personnelle.
@@ -28,6 +29,8 @@ Boutique d'une marque de montres indépendante. Lire `README.md` pour l'organisa
 - Le signe se prend dans `components/Signe.tsx`, jamais redessiné. Sur le cadran, le nom seul.
 - Une image sert à un seul endroit, sauf les photos de produit. Quatre sortes d’images : les rendus de studio sur pierre claire ou sur nuit brune, les photos portées en couleurs, les photos du Sud, du cinéma et de l’atelier en noir et blanc réchauffé, les dessins au crayon.
 - La montre au poignet (`outils/poignet/`, sur les photos relevées dans `outils/porte/`) : trois photos de poignets, dans leurs vraies couleurs, assez larges pour voir la personne. Les trois sont dans la galerie de chaque montre et de chaque bracelet, juste après la 3D, et nulle part ailleurs dans la page. Jamais un recadrage plus serré de la même photo. Une image par version.
+- Une plaque se fabrique avec `plaque()` dans `outils/collection/geo.py`, qui refuse un dessus incomplet. Après un changement de forme, lancer `trous.py` et `envers.py` : une face manquante se voit au travers sur le site.
+- Après un nouvel export de la 3D, changer `VERSION_3D` dans `lib/version3d.ts`.
 - Au poignet, rien n’est agrandi ni réduit : la montre est calculée à sa vraie cote. Le bracelet suit la section du poignet relevée sur la photo (`poignets.py`), il touche la peau et passe derrière elle. Une même matière a la même couleur sur les trois photos (`outils/poignet/regle5.py`).
 - Le signe du fermoir et le nom gravé au dos se lisent à l’endroit quand midi est en haut : noirs sur l’acier, blancs sur l’acier noir (matière `marque`).
 - Sur téléphone, une image est toujours centrée : soit d’un bord à l’autre, soit dans les marges du texte.

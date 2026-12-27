@@ -78,7 +78,7 @@ export default function CroixDeMalte() {
     const croix = tracerCroix();
     const arret = tracerArret();
     const montre = new window.Image();
-    montre.src = "/images/4/minute.webp";
+    montre.src = "/images/5/minute.webp";
     let anime = 0;
     let visible = false;
     let avant = 0;
@@ -167,12 +167,12 @@ export default function CroixDeMalte() {
       x.shadowBlur = u * 0.12;
       x.shadowOffsetX = u * 0.05;
       x.shadowOffsetY = u * 0.09;
-      x.fillStyle = acier(1.4, -2.2 - Math.PI + beta, "#fff", "#c9cacb", "#77797b");
+      x.fillStyle = acier(1.4, -2.2 - Math.PI + beta, "#f3d3bd", "#c39273", "#7d5540");
       x.fill(croix, "evenodd");
       x.shadowColor = "transparent";
       x.restore();
-      // le doigt et les axes
-      x.fillStyle = "#fff";
+      // le doigt et les axes : la goupille est dorée, comme la croix
+      x.fillStyle = "#eec4a8";
       x.beginPath();
       x.arc(R * Math.cos(phi), R * Math.sin(phi), 0.1, 0, TAU);
       x.fill();

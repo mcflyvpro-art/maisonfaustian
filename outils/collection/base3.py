@@ -27,8 +27,8 @@ def TR(nom,prof,m,at=(0,0),seg=64,note=True,lisse=35,grp=None):
 def HU(nom,o,pts,m,grp=None): REG.append(dict(t='hu',nom=nom,pts=pts,m=m,g=grp)); return o
 def VIS(x,y,z,r,m='acier_poli',fente=0.):
     REG.append(dict(t='vis',nom='vis',at=(x,y),z=z,r=r,m=m,f=fente)); return vis(x,y,z,r,m,fente)
-def RUB(x,y,z,r,ch='or_poli'):
-    o=[tour('rubis',[(r*.22,z-.12),(r*.26,z),(r*.6,z+.07),(r*.92,z+.02),(r,z-.05)],'rubis',seg=56),tour('trou',[(0,z-.06),(r*.24,z-.06)],'noir_mat',seg=12)]
+def RUB(x,y,z,r,ch='rhodium_poli'):
+    o=[tour('rubis',[(r*.22,z-.12),(r*.26,z),(r*.6,z+.07),(r*.92,z+.02),(r,z-.05)],'pierre',seg=56),tour('trou',[(0,z-.06),(r*.24,z-.06)],'noir_mat',seg=12)]
     if ch: o.append(tour('chaton',[(r,z-.05),(r*1.05,z+.06),(r*1.42,z+.06),(r*1.55,z-.02),(r*1.55,z-.12)],ch,seg=56))
     for q in o: q.location=(x,y,0)
     REG.append(dict(t='rub',nom='rubis',at=(x,y),z=z,r=r,ch=ch)); return o
@@ -56,12 +56,12 @@ ZC=-2.75; ZB=(-5.10,-.40); RC=19.5; ENT=20.1; YB_=21.6; YL=23.5
 def lisse3(t): t=max(0,min(1,t)); return t*t*(3-2*t)
 def corne_sections(y0=9.4):
     """une corne : sections successives, du corps de boîte à la pointe. Dessus tendu, grand biseau poli qui s'ouvre vers la pointe"""
-    S=[]; xo_=[(8.5,16.0),(9.4,15.9),(11.5,15.3),(13.0,15.05),(15.2,14.62),(17.4,14.0),(19.6,13.42),(21.5,13.0),(YL,12.72)]
+    S=[]; xo_=[(8.5,16.0),(9.4,15.9),(11.5,15.25),(13.0,14.92),(15.2,14.36),(17.4,13.70),(19.6,13.08),(21.5,12.66),(YL,12.42)]
     ys=[y0+(YL-.75-y0)*i/20 for i in range(21)]+[YL-.75+.75*sin(pi/2*i/8) for i in range(1,9)]
     for y in ys:
         xo=np.interp(y,[p[0] for p in xo_],[p[1] for p in xo_]); t=max(0,(y-13.6)/(YL-13.6)); zt=ZB[1]-.02-2.75*t**1.7; zb=ZB[0]+.02-1.07*t**1.5
         u=max(0,(y-(YL-.75))/.75); k=1-sqrt(max(0,1-u*u)); zt-=.62*k; zb+=.62*k; xi=max(ENT/2,sqrt(max(0,17.35**2-y*y))); e=.45*k; xo-=e; xi+=min(.12,e*.4)
-        bv=.42+.95*lisse3((y-12.5)/9); bz=bv*.92; bz=min(bz,(zt-zb)*.4)
+        bv=.34+.42*lisse3((y-12.5)/8); bz=bv*.95; bz=min(bz,(zt-zb)*.4)
         S.append([(xi+.14,y,zt),(xi,y,zt-.14),(xi,y,zb+.14),(xi+.14,y,zb),(xo-.34,y,zb),(xo,y,zb+.34),(xo,y,zt-bz),(xo-bv,y,zt)])
     return S
 def corne_mesh():
@@ -89,19 +89,19 @@ def depuis(man,nom,m,ang=24):
 def cour3(sat='boite_satin',pol='boite_poli'):
     j=couronne_remontoir(); j.data.transform(Matrix.Diagonal((.98,.94,.94,1))); j.location=(RC+.12,0,ZC); return j
 def lun_instant():
-    p=[(18.95,-.42),(19.0,-.12),(19.28,-.02),(19.32,.22),(19.2,.42)]+[(19.2-1.75*t,.42+2.75*(t**1.9*.55+t*.45)) for t in [i/14 for i in range(1,15)]]+[(17.3,3.34),(17.08,3.38),(16.92,3.3),(16.88,3.05),(16.88,2.5)]
+    p=[(18.95,-.42),(19.0,-.12),(19.24,-.04),(19.34,.08),(19.34,.92),(19.27,1.10),(19.10,1.17),(18.80,1.19),(18.72,1.25),(18.68,1.38)]+[(18.68-1.30*t,1.38+1.86*(t*.72+.28*sin(pi/2*t))) for t in [i/12 for i in range(1,13)]]+[(17.24,3.33),(17.05,3.36),(16.92,3.29),(16.88,3.05),(16.88,2.5)]
     return tour('lunette',p,'boite_poli',seg=300,lisse=24),p
 def lun_noir(N=96):
     """bague de mise au point : moletage droit, puis un gradin"""
     p=[(18.9,-.42),(18.95,-.14),(19.2,-.04),(19.38,.12),(19.38,1.42),(19.2,1.6),(18.7,1.66),(18.62,1.74),(18.62,1.9),(18.4,2.08),(17.35,3.2),(17.12,3.34),(16.94,3.28),(16.88,3.05),(16.88,2.5)]
     def mod(r,z,a): return r-.26*(.5+.5*cos(N*a))**2.2 if .1<z<1.45 and r>19.3 else r
     o=tour('lunette',p,['boite_satin','boite_poli'],seg=N*10,mod=mod,lisse=30,mi=lambda s,i:0 if i in (3,9) else 1); return o,p
-PROF=.5; NO=None
+PROF=.30; NO=None; PF=(1.45,1.02,.28)
 PS=[(16.88,-.42),(18.95,-.42),(19.0,-.12),(19.3,-.02),(19.36,.3),(19.24,.52),(17.62,3.02),(17.38,3.26),(17.1,3.36),(16.93,3.28),(16.88,3.05)]
 def solide_seance(N=24,seg=720):
     import manifold3d as m3
     c=m3.CrossSection([[(r,z) for r,z in PS]]); L_=m3.Manifold.revolve(c,seg); T_=[]
-    p=m3.CrossSection([list(rr(1.75,1.25,.32,q=8).exterior.coords)[:-1][::-1]]); d=Vector((17.62-19.24,3.02-.52)).normalized(); no=Vector((d.y,-d.x))      # d : montée du cône ; no : vers l'extérieur
+    p=m3.CrossSection([list(rr(*PF,q=8).exterior.coords)[:-1][::-1]]); d=Vector((17.62-19.24,3.02-.52)).normalized(); no=Vector((d.y,-d.x))      # d : montée du cône ; no : vers l'extérieur
     mil=Vector((18.43,1.77))
     for k in range(N):
         an=2*pi*(k+.5)/N; er=Vector((sin(an),cos(an),0)); et=Vector((cos(an),-sin(an),0)); ez=Vector((0,0,1)); D=er*d.x+ez*d.y; NO=er*no.x+ez*no.y; O=er*mil.x+ez*mil.y-NO*PROF
@@ -110,7 +110,7 @@ def solide_seance(N=24,seg=720):
         T_.append(e.transform(M))
     return L_-m3.Manifold.batch_boolean(T_,m3.OpType.Add)
 def lun_seance():
-    o=depuis(solide_seance(),'lunette',['boite_satin','film'])
+    o=depuis(solide_seance(),'lunette',['boite_satin','perf_fond'])
     d=Vector((17.62-19.24,3.02-.52)).normalized(); no=Vector((d.y,-d.x))
     for q in o.data.polygons:
         c=q.center; r=hypot(c.x,c.y); h=(r-18.43)*no.x+(c.z-1.77)*no.y
@@ -135,30 +135,34 @@ def fond3():
     j=joindre('fond',o); v=joindre('verre_fond',[tour('v',[(0,-5.98),(7,-5.97),(14.0,-5.92)],'verre',seg=80)]); v.parent=j
     if v.data.polygons[0].normal.z>0: v.data.flip_normals()
     return j
-def coeur(z=-.55,serge='or_poli',rot=0.):
+def coeur(z=-.55,serge='rhodium',rot=0.):
     """le balancier du calibre, vu par l'ouverture : 9 mm de cage, serge lisse, trois bras, spiral"""
     s=couronne(3.75,3.0).union(cercle(.7))
     for k in range(3): s=s.union(LineString([(0,0),pol(3.3,2*pi*k/3)]).buffer(.34 if IMP['on'] else .21,cap_style='flat'))
     F_('balancier'); o=[PL('serge',s,z-.42,z-.08,serge,serge,.07,at=B,rot=rot)]
     for k in range(6):
         a=rot+2*pi*(k+.5)/6; x,y=pol(3.4,a); o.append(TR('vis_serge',[(0,z+.02),(.2,z+.02),(.25,z-.04),(.25,z-.1)],'acier_poli',(B[0]+x,B[1]+y),seg=20))
-    F_('spiral'); q=spirale(.62,2.5,*((5.5,z-.78,z-.56,.15) if IMP['on'] else (9.5,z-.78,z-.56,.045)),'acier_bleui',44); q.location=(*B,0); o.append(q)
-    REG.append(dict(t='pl',nom='spiral',p=T(couronne(2.55,.6),B),z0=z-1.2,z1=z-.62,b=.01,m='spiral_bleu',bord='spiral_bleu',g=None))
+    F_('spiral'); q=spirale(.62,2.5,*((5.5,z-.78,z-.56,.15) if IMP['on'] else (9.5,z-.78,z-.56,.045)),'spiral_gris',44); q.location=(*B,0); o.append(q)
+    REG.append(dict(t='pl',nom='spiral',p=T(couronne(2.55,.6),B),z0=z-1.2,z1=z-.62,b=.01,m='spiral_gris',bord='spiral_gris',g=None))
     F_('platine'); o.append(PL('cage',cercle(4.9),-1.6,-1.45,'noir_mat','noir_mat',.01,at=B,note=False)); return o
 def regler(boite='acier',chaud=False):
     matieres.regler('noir' if boite=='noir' else 'acier'); C=lambda n,c:matieres.mat(n).node_tree.nodes['Principled BSDF'].inputs.__getitem__('Base Color').__setattr__('default_value',(*c,1))
     M=matieres
     M.base('or_poli',.7,1,.09); C('or_poli',(.86,.60,.30)); M.brosse('or_satin',.7,.26,'rayon',.12,.7,2.); C('or_satin',(.78,.54,.27)); M.brosse('or_rond',.7,.26,'rond',.1,.7,2.); C('or_rond',(.80,.56,.29))
-    M.base('spiral_bleu',.1,1,.3); C('spiral_bleu',(.045,.095,.36)); M.base('bleui',.2,1,.14); C('bleui',(.018,.045,.20)); M.base('miroir',.70,1,.03)
-    M.base('ivoire',.8,0,.55); C('ivoire',(.80,.72,.55)); M.base('opalin_chaud',.86,0,.4,Coat_Weight=.3,Coat_Roughness=.12); C('opalin_chaud',(.84,.79,.69))
+    M.base('spiral_gris',.36,1,.30); M.base('miroir',.66,1,.035); M.brosse('rhodium',.60,.24,'rond',.06,.6,2.); C('rhodium',(.60,.595,.58)); M.base('rhodium_poli',.70,1,.09); C('rhodium_poli',(.70,.69,.675))
+    M.base('pierre',.5,0,.02,Coat_Weight=1.); C('pierre',(.16,.16,.165)); M.base('or_rose',.7,1,.09); C('or_rose',(.76,.50,.355)); M.brosse('or_rose_satin',.7,.23,'rayon',.06,.7,1.6); C('or_rose_satin',(.72,.475,.34))
+    M.base('noir_poli_aig',.030,1,.10); M.base('perf_fond',.3,1,.42)
+    rc={'acier':((.58,.575,.56),(.70,.69,.675)),'noir':((.030,.030,.031),(.09,.09,.092)),'bronze':((.53,.40,.27),(.60,.455,.31))}[boite]; M.brosse('rotor_satin',.5,.28,'rayon',.08,.7,1.6); C('rotor_satin',rc[0]); M.base('rotor_poli',.6,1,.10); C('rotor_poli',rc[1])
+    M.base('ivoire',.8,0,.55); C('ivoire',(.80,.72,.55)); M.base('opalin_chaud',.86,0,.4,Coat_Weight=.3,Coat_Roughness=.12); C('opalin_chaud',(.78,.715,.60))
     M.brosse('soleil',.62,.24,'rayon',.14,.8,1.2); M.brosse('soleil_noir',.02,.34,'rond',.35,.8,6.); M.grene('ruthenium',.105,.40,34,.45); M.brosse('roue',.6,.25,'rond',.12,.7,2.)
     M.base('film',.012,.2,.32); M.base('blanc',.86,0,.5); M.base('noir_anglage',.30,1,.10); M.brosse('noir_pont',.03,.38,'y',.2,.75,2.4)
     if boite=='bronze':
-        for n,c,r in (('boite_poli',(.62,.40,.20),.11),('boite_satin',(.52,.33,.165),.31)): matieres.base(n,.6,1,r) if n=='boite_poli' else matieres.brosse(n,.5,.31,'rond',.1,.78,2.); C(n,c)
+        for n,c,r in (('boite_poli',(.53,.385,.255),.12),('boite_satin',(.425,.308,.20),.33)): matieres.base(n,.6,1,r) if n=='boite_poli' else matieres.brosse(n,.5,.31,'rond',.1,.78,2.); C(n,c)
     q=mat('boite_satin').node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3]; matieres.brosse('boite_brosse',.5,.30 if boite!='noir' else .36,'y',.12,.7,2.); C('boite_brosse',q)
     for f in ('poli','satin'):                 # le bracelet en acier prend la couleur de la boîte
         c=mat('boite_'+f).node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3]; r_=mat('boite_'+f).node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value
         M.base('bracelet_poli',.6,1,r_) if f=='poli' else M.brosse('bracelet_satin',.5,r_,'y',.10,.75,2.); C('bracelet_'+f,c)
+    q=mat('boite_satin').node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3]; C('perf_fond',[x*.38 for x in q])
     M.base('marque',.82 if boite=='noir' else .02,0,.5)
 def relief(nom,img,force,dist,larg=44.):
     """un relief gravé, lu dans une image posée à plat sur la montre"""
@@ -176,8 +180,8 @@ def dos3():
     pl=cercle(13.7,q=96).difference(cercle(4.6,*Bd,q=48)); o.append(PL('pont_dos',pl,-.5,0,'pont_cotes3','acier_poli',.16,3))
     o.append(PL('cage_dos',cercle(4.9,*Bd),-1.0,-.49,'noir_mat','noir_mat',.02)); s=couronne(3.75,3.0).union(cercle(.7))
     for k in range(3): s=s.union(LineString([(0,0),pol(3.3,2*pi*k/3)]).buffer(.34 if IMP['on'] else .21,cap_style='flat'))
-    o.append(PL('serge_dos',s,-.42,-.12,'or_poli','or_poli',.07,at=Bd,rot=.3)); o.append(PL('coq_dos',LineString([(Bd[0]-3.4,Bd[1]-3.6),(Bd[0]*1.0,Bd[1]),(Bd[0]+1.2,Bd[1]+5.4)]).buffer(.95,quad_segs=12).intersection(cercle(13.4,q=96)),-.08,.12,'acier_satin','acier_poli',.09,3)); o+=RUB(*Bd,.13,.42)
-    for x,y in ((-8.6,6.8),(8.9,-6.6),(2.2,-11.2),(10.4,4.6)): o+=VIS(x,y,0,.62,'bleui',50*x)
+    o.append(PL('serge_dos',s,-.42,-.12,'rhodium','rhodium_poli',.07,at=Bd,rot=.3)); o.append(PL('coq_dos',LineString([(Bd[0]-3.4,Bd[1]-3.6),(Bd[0]*1.0,Bd[1]),(Bd[0]+1.2,Bd[1]+5.4)]).buffer(.95,quad_segs=12).intersection(cercle(13.4,q=96)),-.08,.12,'acier_satin','acier_poli',.09,3)); o+=RUB(*Bd,.13,.42)
+    for x,y in ((-8.6,6.8),(8.9,-6.6),(2.2,-11.2),(10.4,4.6)): o+=VIS(x,y,0,.62,'acier_poli',50*x)
     for x,y in ((6.2,-7.9),(3.4,-9.9)): o+=RUB(x,y,.02,.5)
     F_('rotor')
     # bobine : couronne pleine en bas, jante fine en haut, cinq bras
@@ -185,14 +189,14 @@ def dos3():
     for k in range(5): ro=ro.union(T(box(-.62,0,.62,R_-.5),(0,0),2*pi*k/5))
     ro=ro.buffer(.55,quad_segs=10).buffer(-1.1,quad_segs=10).buffer(.55,quad_segs=10)
     for k in range(-4,5): ro=ro.difference(cercle(.95,*pol(R_-2.35,pi+k*radians(18)),q=24))
-    o.append(PL('masse',ro,.42,.98,'soleil_dore','or_poli',.16,3)); F_('rotor_axe'); o.append(TR('roulement',[(0,1.12),(.9,1.12),(1.15,1.06),(1.6,1.06),(1.75,.98),(1.75,.4)],'acier_poli',seg=64)); o+=RUB(0,0,1.13,.5,None)
+    o.append(PL('masse',ro,.42,.98,'rotor_satin','rotor_poli',.16,3)); F_('rotor_axe'); o.append(TR('roulement',[(0,1.12),(.9,1.12),(1.15,1.06),(1.6,1.06),(1.75,.98),(1.75,.4)],'acier_poli',seg=64)); o+=RUB(0,0,1.13,.5,None)
     for r in REG[n0:]: r['dos']=True
     M=Matrix.Translation((0,0,ZD_))@Matrix.Rotation(pi,4,'Y')
     for q in o: q.matrix_world=M@q.matrix_world
     if not IMP['on']:                      # sa face, côté cadran : on ne la voit que montre ouverte
-        F_('mouvement'); f=[PL('face_mvt',cercle(13.3,q=96).difference(cercle(4.6,*B,q=48)).difference(cercle(1.1)),-1.86,-1.70,'ruthenium_perle','acier_poli',.07,2,note=False),TR('chaussee',[(0,-1.2),(.45,-1.2),(.6,-1.3),(.6,-1.6),(1.5,-1.62),(1.6,-1.7),(1.6,-1.85)],'or_poli',note=False,seg=40),PL('creux_mvt',cercle(4.7,*B),-1.9,-1.8,'noir_mat','noir_mat',.01,note=False)]
+        F_('mouvement'); f=[PL('face_mvt',cercle(13.3,q=96).difference(cercle(4.6,*B,q=48)).difference(cercle(1.1)),-1.86,-1.70,'ruthenium_perle','acier_poli',.07,2,note=False),TR('chaussee',[(0,-1.2),(.45,-1.2),(.6,-1.3),(.6,-1.6),(1.5,-1.62),(1.6,-1.7),(1.6,-1.85)],'rhodium_poli',note=False,seg=40),PL('creux_mvt',cercle(4.7,*B),-1.9,-1.8,'noir_mat','noir_mat',.01,note=False)]
         n1=len(REG)
-        for x,y in ((-9.5,5.5),(3.2,10.6),(-4.4,-10.2)): f+=VIS(x,y,-1.70,.8,'bleui',40*x)
+        for x,y in ((-9.5,5.5),(3.2,10.6),(-4.4,-10.2)): f+=VIS(x,y,-1.70,.8,'acier_poli',40*x)
         for x,y in ((-5.2,-3.4),(-2.6,6.3),(4.9,4.4),(-8.4,-1.2)): f+=RUB(x,y,-1.62,.55)
         del REG[n1:]; o+=f
     return o

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { boites, bracelets, braceletsDe, modeles, pieces, plus, prixMontre, type Boite, type Bracelet, type Choix, type Piece } from "./catalogue";
+import { boites, bracelets, modeles, pieces, plus, prixMontre, type Boite, type Bracelet, type Choix, type Piece } from "./catalogue";
 
 export type Article =
   | { type: "montre"; choix: Choix; quantite: number }
@@ -34,10 +34,10 @@ function valide(a: unknown): a is Article {
   const x = a as Article;
   try {
     if (!(x.quantite > 0)) return false;
-    if (x.type === "bracelet") return x.bracelet in bracelets && x.boite in boites && !(x.bracelet === "pellicule" && x.boite === "bronze");
+    if (x.type === "bracelet") return x.bracelet in bracelets && x.boite in boites;
     if (x.type === "piece") return x.piece in pieces && x.boite in boites;
     const c = x.choix;
-    return modeles.some((m) => m.id === c.modele) && braceletsDe(c.modele).includes(c.bracelet) && Array.isArray(c.plus) && Number.isFinite(prix(x));
+    return modeles.some((m) => m.id === c.modele) && c.bracelet in bracelets && Array.isArray(c.plus) && Number.isFinite(prix(x));
   } catch {
     return false;
   }

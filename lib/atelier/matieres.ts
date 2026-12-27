@@ -12,7 +12,6 @@ const GENRE: Record<Grain, number> = { aucun: 0, droit: 1, rond: 2, rayon: 3, gr
 const REGLAGES: Record<string, Reglage> = {
   acier_poli: { c: 0.8, m: 1, r: 0.09 },
   acier_satin: { c: 0.58, m: 1, r: 0.3, grain: "droit", force: 0.1, aniso: 0.6, ech: 28 },
-  acier_bleui: { c: [0.05, 0.1, 0.34], m: 1, r: 0.22 },
   noir_poli: { c: 0.022, m: 1, r: 0.14, vernis: 0.8 },
   noir_miroir: { c: 0.004, m: 0, r: 0.06, vernis: 1 },
   noir_satin: { c: 0.02, m: 0.5, r: 0.46 },
@@ -20,27 +19,41 @@ const REGLAGES: Record<string, Reglage> = {
   noir_pont: { c: 0.03, m: 1, r: 0.38, grain: "droit", force: 0.1, aniso: 0.5, ech: 28 },
   noir_anglage: { c: 0.3, m: 1, r: 0.12 },
   miroir: { c: 0.78, m: 1, r: 0.06 },
-  croix: { c: 0.76, m: 1, r: 0.17, grain: "rayon", force: 0.035, aniso: 0.5, ech: 130 },
-  bleui: { c: [0.028, 0.07, 0.33], m: 1, r: 0.17 },
-  or_poli: { c: [0.86, 0.6, 0.3], m: 1, r: 0.1 },
-  or_rond: { c: [0.8, 0.56, 0.29], m: 1, r: 0.27, grain: "rond", force: 0.07, aniso: 0.55, ech: 26 },
-  roue: { c: 0.55, m: 1, r: 0.27, grain: "rond", force: 0.07, aniso: 0.55, ech: 26 },
+  // une seule matière chaude par montre : la croix de L'Instant est en or rose, tout le reste est gris
+  or_rose: { c: [0.77, 0.505, 0.36], m: 1, r: 0.1 },
+  or_rose_satin: { c: [0.73, 0.48, 0.345], m: 1, r: 0.24, grain: "rayon", force: 0.035, aniso: 0.5, ech: 130 },
+  rhodium: { c: [0.6, 0.595, 0.58], m: 1, r: 0.27, grain: "rond", force: 0.06, aniso: 0.55, ech: 26 },
+  rhodium_poli: { c: [0.73, 0.72, 0.705], m: 1, r: 0.1 },
+  rhodium_noir: { c: [0.2, 0.2, 0.203], m: 1, r: 0.26, grain: "rond", force: 0.06, aniso: 0.55, ech: 26 },
+  spiral_gris: { c: 0.38, m: 1, r: 0.28 },
+  pierre: { c: [0.12, 0.12, 0.124], m: 0, r: 0.04, vernis: 1 },
+  noir_poli_aig: { c: 0.03, m: 1, r: 0.13, vernis: 0.7 },
+  gris_mat: { c: 0.2, m: 0, r: 0.6, clair: 1.6 },
+  platine_perle: { c: [0.2, 0.2, 0.203], m: 1, r: 0.34, grain: "perle", force: 0.12 },
+  pont_clair: { c: [0.52, 0.515, 0.505], m: 1, r: 0.29, grain: "cotes", force: 0.11, aniso: 0.5, ech: 26 },
   ruthenium_perle: { c: [0.165, 0.17, 0.182], m: 1, r: 0.34, grain: "perle", force: 0.12 },
   pont_cotes3: { c: [0.172, 0.178, 0.192], m: 1, r: 0.29, grain: "cotes", force: 0.17, aniso: 0.5, ech: 26 },
+  laiton: { c: [0.62, 0.48, 0.33], m: 1, r: 0.13 },
+  laiton_fonce: { c: [0.044, 0.029, 0.019], m: 1, r: 0.14, vernis: 0.6 },
+  encre_brune: { c: [0.055, 0.034, 0.02], m: 0, r: 0.7 },
+  ivoire_encre: { c: [0.72, 0.66, 0.54], m: 0, r: 0.55, clair: 1.8 },
+  carton: { c: [0.036, 0.024, 0.016], m: 0.4, r: 0.44 },
+  perf_fond: { c: [0.2, 0.148, 0.102], m: 1, r: 0.44 },
   soleil: { c: 0.62, m: 1, r: 0.27, grain: "rayon", force: 0.08, aniso: 0.65, ech: 130 },
-  soleil_dore: { c: [0.74, 0.56, 0.34], m: 1, r: 0.29, grain: "rayon", force: 0.08, aniso: 0.65, ech: 130 },
+  rotor_poli: { c: 0.71, m: 1, r: 0.11 },
+  rotor_satin: { c: 0.58, m: 1, r: 0.29, grain: "rayon", force: 0.08, aniso: 0.65, ech: 130 },
   soleil_noir: { c: 0.021, m: 1, r: 0.35, grain: "rond", force: 0.09, aniso: 0.6, ech: 9 },
-  ombre: { c: [0.12, 0.078, 0.047], m: 1, r: 0.36, grain: "faisceau", force: 0.3 },
-  champagne: { c: [0.72, 0.56, 0.37], m: 1, r: 0.33, grain: "faisceau", force: 0.26 },
-  champagne_lisse: { c: [0.6, 0.46, 0.3], m: 1, r: 0.36 },
+  ombre: { c: [0.215, 0.156, 0.113], m: 1, r: 0.38, grain: "faisceau", force: 0.14 },
+  champagne: { c: [0.54, 0.425, 0.305], m: 1, r: 0.35, grain: "faisceau", force: 0.13 },
+  champagne_lisse: { c: [0.46, 0.35, 0.245], m: 1, r: 0.36 },
   opalin: { c: 0.74, m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
-  opalin_chaud: { c: [0.74, 0.69, 0.6], m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
+  opalin_chaud: { c: [0.7, 0.635, 0.525], m: 0, r: 0.42, vernis: 0.12, clair: 2.1 },
   ivoire: { c: [0.72, 0.64, 0.48], m: 0, r: 0.55, clair: 1.9 },
   blanc: { c: 0.8, m: 0, r: 0.5, clair: 1.8 },
-  saphir: { c: [0.02, 0.09, 0.34], m: 0, r: 0.04, vernis: 1 },
+  saphir: { c: [0.03, 0.031, 0.033], m: 0, r: 0.04, vernis: 1 },
   encre: { c: 0.004, m: 0, r: 0.8 },
+  roue: { c: 0.55, m: 1, r: 0.27, grain: "rond", force: 0.07, aniso: 0.55, ech: 26 },
   marque: { c: 0.008, m: 0, r: 0.75 },
-  rubis: { c: [0.36, 0.006, 0.02], m: 0, r: 0.05, vernis: 1 },
   film: { c: 0.03, m: 0.6, r: 0.3 },
   ruban: { c: 0.05, m: 0.8, r: 0.28, grain: "rond", force: 0.34, aniso: 0.5, ech: 7 },
 };
@@ -55,13 +68,15 @@ const HABIT: Record<Boite, Record<string, Reglage>> = {
     satin: { c: 0.026, m: 1, r: 0.4, grain: "rond", force: 0.09, aniso: 0.5, ech: 26, vernis: 0.12 },
   },
   bronze: {
-    poli: { c: [0.66, 0.43, 0.215], m: 1, r: 0.12 },
-    satin: { c: [0.55, 0.355, 0.18], m: 1, r: 0.32, grain: "rond", force: 0.09, aniso: 0.6, ech: 26 },
+    poli: { c: [0.55, 0.412, 0.285], m: 1, r: 0.12 },
+    satin: { c: [0.46, 0.343, 0.237], m: 1, r: 0.32, grain: "rond", force: 0.09, aniso: 0.6, ech: 26 },
   },
 };
 /** `brosse` : le dessus des cornes, satiné dans la longueur */
 const FINIS = ["poli", "satin", "brosse"] as const;
 const habit = (b: Boite, fini: string) => HABIT[b][fini === "poli" ? "poli" : "satin"];
+/** La masse suit le métal de la montre : grise, noire ou bronze. */
+const MASSE: Record<Boite, { poli: Reglage["c"]; satin: Reglage["c"] }> = { acier: { poli: [0.72, 0.71, 0.695], satin: [0.58, 0.575, 0.56] }, noir: { poli: 0.1, satin: 0.032 }, bronze: { poli: [0.62, 0.48, 0.34], satin: [0.53, 0.405, 0.285] } };
 
 const BRUIT = /* glsl */ `
   uniform float uOmbre; uniform float uForce; uniform float uEch; uniform float uGenre; uniform float uLeve;
@@ -147,7 +162,7 @@ export class Matieres {
   constructor(private env: T.Texture) {}
 
   private creer(nom: string, r: Reglage) {
-    const m = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: r.clair ?? 1, metalness: r.m, roughness: r.r, vertexColors: true, side: /^(ruban|noir_satin|acier_satin|champagne_lisse|or_poli|saphir|boite_.*|lunette_.*)$/.test(nom) ? T.DoubleSide : T.FrontSide });
+    const m = new T.MeshPhysicalMaterial({ name: nom, envMap: this.env, envMapIntensity: r.clair ?? 1, metalness: r.m, roughness: r.r, vertexColors: true, side: /^(ruban|noir_satin|acier_satin|champagne_lisse|or_rose|laiton|rhodium_poli|perf_fond|saphir|boite_.*|lunette_.*)$/.test(nom) ? T.DoubleSide : T.FrontSide });
     teinter(m, r);
     if (r.aniso) m.anisotropy = r.aniso;
     if (r.vernis) { m.clearcoat = r.vernis; m.clearcoatRoughness = 0.06; }
@@ -191,6 +206,7 @@ export class Matieres {
 
   /** Donne à la boîte et au bracelet leur métal : acier, acier noirci ou bronze. Le nom et le signe gravés suivent : noirs sur l'acier, blancs sur l'acier noir. */
   boite(b: Boite) {
+    for (const fini of ["poli", "satin"] as const) teinter(this.prendre(`rotor_${fini}`) as T.MeshPhysicalMaterial, { c: MASSE[b][fini] } as Reglage);
     teinter(this.prendre("marque") as T.MeshPhysicalMaterial, { c: b === "noir" ? 0.86 : 0.008 } as Reglage);
     for (const piece of ["boite", "lunette", "bracelet"])
       for (const fini of FINIS) {

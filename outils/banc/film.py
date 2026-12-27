@@ -9,5 +9,5 @@ with sync_playwright() as pw:
         for _ in range(2 if k==0 else 1): g.evaluate(JS,o); g.wait_for_timeout(60)
         g.evaluate(JS,o); u=g.evaluate("()=>{A.formes.get('bracelet').visible=false;A.dessiner(0);return document.getElementById('c').toDataURL('image/png')}"); im=Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA').resize((S,S),Image.LANCZOS); pl.paste(im,((k%6)*S,(k//6)*S))
     b.close()
-d=LAB+'../public/images/4/minute.webp'; pl.save(d,quality=78,method=6); print(os.path.getsize(d)//1024,'Ko')
+d=LAB+'../public/images/5/minute.webp'; pl.save(d,quality=78,method=6); print(os.path.getsize(d)//1024,'Ko')
 f=Image.new('RGB',pl.size,(238,238,238)); f.paste(pl,(0,0),pl); f.resize((1140,760)).save('/tmp/v.jpg')

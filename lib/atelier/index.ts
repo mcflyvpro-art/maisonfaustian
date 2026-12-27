@@ -54,7 +54,7 @@ function preparer(m: T.Mesh, inv: T.Matrix4, tourne: boolean) {
   for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(M).toArray(f, i * 3);
   geo.setAttribute("position", new T.BufferAttribute(f, 3));
   // pas d'ombre cuite non plus sur les grandes surfaces claires
-  if (tourne || /opalin|ivoire|blanc|encre|miroir|noir_satin|rubis|saphir/.test((m.material as T.Material).name)) geo.setAttribute("color", new T.BufferAttribute(new Uint8Array(p.count * 3).fill(255), 3, true));
+  if (tourne || /opalin|ivoire|blanc|encre|miroir|noir_satin|gris_mat|pierre|saphir/.test((m.material as T.Material).name)) geo.setAttribute("color", new T.BufferAttribute(new Uint8Array(p.count * 3).fill(255), 3, true));
   geo.computeBoundingSphere();
   pretes.set(m, geo);
   return geo;

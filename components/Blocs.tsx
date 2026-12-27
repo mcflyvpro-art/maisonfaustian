@@ -86,7 +86,7 @@ export async function Journal({ nombre = 4 }: { nombre?: number }) {
 /** Ce que l'on trouve en ouvrant le coffret. */
 export function Coffret() {
   return (
-    <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/4/ecrin-ouvert.webp" alt="La montre dans son écrin, une boîte de pellicule ronde" ratio="10 / 7" forme="droit" />}>
+    <Edito titre="Dans l’écrin" sens="droite" image={<Vue src="/images/5/ecrin-ouvert.webp" alt="La montre dans son écrin, une boîte de pellicule ronde" ratio="10 / 7" forme="droit" />}>
       <p>Une boîte de pellicule, ronde, en métal noirci. À l’intérieur, du velours et une bobine sur laquelle le bracelet s’enroule. Les bracelets ajoutés se rangent dessous, à plat.</p>
       <ul className="liste">
         <li>La montre, réglée à l’heure de Paris</li>

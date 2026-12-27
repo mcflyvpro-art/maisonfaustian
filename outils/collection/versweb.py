@@ -2,7 +2,7 @@
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import cv2,numpy as np,os,sys,glob
 from PIL import Image
-S=LAB+'collection/out/s/'; D=LAB+'../public/images/4/'; F=sys.argv[1:]
+S=LAB+'collection/out/s/'; D=LAB+'../public/images/5/'; F=sys.argv[1:]
 BO=dict(instant='acier',noir='noir',seance='bronze')
 STUDIO=('trois-quarts','couche','dos-','macro','detail','ouvert-')
 def tirage(a,noir=.03,blanc=.90,gam=1.0,k=.24,vig=.10,chaud=.0,sat=1.0):

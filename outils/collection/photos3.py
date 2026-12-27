@@ -7,7 +7,7 @@ D=LAB+'collection/out/s/'; os.makedirs(D,exist_ok=True); E={}
 def ph(w,h,k=1.,alpha=False):
     def d(f): E[f.__name__.strip('_').replace('_','-')]=(f,w,h,k,alpha); return f
     return d
-BO=dict(instant='acier',noir='noir',seance='bronze'); SA=dict(instant=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),noir=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),seance=('cuir-noir','cuir-marron','cuir-blanc')); DEP=dict(instant='cuir-noir',noir='pellicule',seance='cuir-marron')
+BO=dict(instant='acier',noir='noir',seance='bronze'); SA=dict(instant=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),noir=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),seance=('pellicule','cuir-noir','cuir-marron','cuir-blanc')); DEP=dict(instant='cuir-noir',noir='pellicule',seance='cuir-marron')
 TEINTES={'pierre':(1.045,1.0,.935),'nuit':(1.9,1.15,.72)}
 def fond_(c,r,z,t='pierre'): s=sol(c,r,z,[min(1,c*x) for x in TEINTES[t]]); m=mat('sol'); m.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value=.12 if t=='pierre' else 0; m.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value=.25; return s
 def studio(c=.42,r=.5,z=0): return fond_(c,r,z)
@@ -67,7 +67,7 @@ def G(a,n,br):
         geo.reset(); al=br=='pellicule'
         if al: B3.bracelet3('plat')
         else: B3.sangle(br[5:],'plat'); TONC[0]=br[5:]; mater()
-        B3.regler(BO[n]); g=groupe(objets()); g.location=(0,0,9.8); studio(.38); q=(.30 if n=='instant' else .95) if al else 1; lampe([(128,42,9,22,4,3.4*q),(150,42,9,22,4,3.1*q),(-24,26,8,46,8,1.8*q),(60,62,14,12,8,.03)],.10); soleil((.45,-.5,-.66),2.2*(.8 if al else 1),1.6); y=62 if al else 60; cam((-46,y-112,76),(-1.5,y+(0 if al else 2),5),106,1.3,(0,y-4,8.6))
+        B3.regler(BO[n]); g=groupe(objets()); g.location=(0,0,9.8); studio(.38); q=dict(instant=.30,noir=.95,seance=.52)[n] if al else 1; lampe([(128,42,9,22,4,3.4*q),(150,42,9,22,4,3.1*q),(-24,26,8,46,8,1.8*q),(60,62,14,12,8,.03)],.10); soleil((.45,-.5,-.66),2.2*(.8 if al else 1),1.6); y=62 if al else 60; cam((-46,y-112,76),(-1.5,y+(0 if al else 2),5),106,1.3,(0,y-4,8.6))
     if a=='ouvert': _ouvert(n)
 for n in BO:
     E['macro-'+n]=((lambda n:lambda:G('macro',n,None))(n),1200,1500,.9,False)
@@ -107,8 +107,8 @@ def flanc(g,th,loc,tilt=7.2):
     if d.z<0: T=Matrix.Rotation(radians(-tilt),3,Y)
     g.rotation_euler=(T@M).to_euler(); g.location=loc; return bas(g)
 def _ouvert(n):
-    flanc(ouvert_(n),-38,(-2,-16,0)); studio(.40); a=n=='instant'; lampe([(150,46,14,34,6,1.6 if a else 3.2),(116,40,10,30,5,1.4 if a else 2.6),(-24,28,9,46,8,1.5 if a else 3.0),(60,60,16,12,8,.05)],.08 if a else .10); soleil((.5,-.42,-.74),2.2,1.0); cam((-30,-250,190),(16,16,11),98,.95,(-2,-12,24))
-for n in ('instant','noir'): E['ouvert-'+n]=((lambda n:lambda:_ouvert(n))(n),1200,1500,.9,False)
+    flanc(ouvert_(n),-38,(-2,-16,0)); studio(.40); u=dict(instant=.5,noir=1.,seance=.62)[n]; lampe([(150,46,14,34,6,3.2*u),(116,40,10,30,5,2.7*u),(-24,28,9,46,8,3.0*u),(60,60,16,12,8,.05)],.10 if n=='noir' else .08); soleil((.5,-.42,-.74),2.2,1.0); cam((-30,-250,190),(16,16,11),98,.95,(-2,-12,24))
+for n in ('instant','noir','seance'): E['ouvert-'+n]=((lambda n:lambda:_ouvert(n))(n),1200,1500,.9,False)
 def _nuit_ouvert(cible,lens,loc=(40,-262,150)):
     flanc(ouvert_('noir'),42,(6,-20,0)); studio(.36); lampe([(150,46,14,34,6,3.4),(116,40,10,30,5,2.8),(-24,28,9,46,8,3.0),(40,30,10,34,8,1.4)],.10); soleil((-.5,-.42,-.70),2.6,1.0); cam(loc,cible,lens,1.0,(2,-20,24))
 @ph(1600,2000,.78)
@@ -334,7 +334,7 @@ def noir_heure(): proche('noir','cuir-noir',(6,-46,104),(.4,1.6,1),84,.8,(0,1.6,
 @ph(1600,2000,.78)
 def noir_nuit():
     proche('noir','cuir-noir',(-30,-104,96),(.9,-1.6,0),88,.8,(0,-7,3),[(150,40,14,26,10,.10),(-34,24,8,50,8,.12)],.003,(.5,-.35,-.7),0,1,-7); [bpy.data.objects.remove(l) for l in list(bpy.data.objects) if l.type=='LIGHT']
-    b=mat('ivoire').node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value=(.42,.78,1.,1); b.inputs['Emission Strength'].default_value=2.6
+    b=mat('ivoire').node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value=(.74,.92,.88,1); b.inputs['Emission Strength'].default_value=2.6
 def bobine_(tel):
     from PIL import Image, ImageDraw
     import glob; p=LAB+'collection/out/pellicule.png'; n,q=26,16

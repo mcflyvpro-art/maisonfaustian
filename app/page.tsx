@@ -42,7 +42,7 @@ export default function Page() {
       </Pan>
 
       <Pan className="pan-envol">
-        <Envol modele={{ id: "instant", envol: { src: "/images/4/envol-noir-clair.webp", alt: "Le Noir suspendu, son bracelet en acier noir ouvert", texte: "Le premier maillon épouse la boîte. Les suivants sont autant d’images d’un film." } }} />
+        <Envol modele={{ id: "instant", envol: { src: "/images/5/envol-noir-clair.webp", alt: "Le Noir suspendu, son bracelet en acier noir ouvert", texte: "Le premier maillon épouse la boîte. Les suivants sont autant d’images d’un film." } }} />
       </Pan>
 
       <Pan ton="sombre" className="pan-mecanisme">
@@ -73,9 +73,9 @@ export default function Page() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/4/trois-montres.webp" mobile="/images/4/trois-montres-tel.webp" alt="Le Noir sur acier noir, L’Instant sur cuir noir et La Séance sur cuir marron, debout côte à côte" ratio="2 / 1" ratioMobile="4 / 5" sizes="100vw" />
+        <Vue src="/images/5/trois-montres.webp" mobile="/images/5/trois-montres-tel.webp" alt="Le Noir sur acier noir, L’Instant sur cuir noir et La Séance sur cuir marron, debout côte à côte" ratio="2 / 1" ratioMobile="4 / 5" sizes="100vw" />
         <p className="panorama-texte">
-          Acier, acier noir, bronze : à chaque montre son métal. Les cuirs vont sur les trois. <Link className="lien-texte" href="/bracelets">Les voir un par un</Link>
+          Acier, acier noir, bronze : à chaque montre son métal. Chacune se porte aussi sur cuir. <Link className="lien-texte" href="/bracelets">Les voir un par un</Link>
         </p>
       </Pan>
 

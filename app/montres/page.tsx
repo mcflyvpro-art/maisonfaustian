@@ -3,7 +3,7 @@ import Link from "next/link";
 import Montre from "@/components/Montre";
 import Pan from "@/components/Pan";
 import Vue from "@/components/Vue";
-import { boites, bracelets, COTES, euros, METAL, mm, modeles, prixMontre, RESERVE, type Modele } from "@/lib/catalogue";
+import { boites, COTES, euros, METAL, mm, modeles, nomBracelet, prixMontre, RESERVE, type Modele } from "@/lib/catalogue";
 
 export const metadata: Metadata = { title: "Montres", description: "L’Instant, Le Noir et La Séance : trois montres tirées d’un projecteur de cinéma." };
 
@@ -16,7 +16,7 @@ const comparer: [string, (m: Modele) => string][] = [
   ["Mouvement", (m) => m.fiche.mouvement],
   ["Réserve", () => `${RESERVE} heures`],
   ["Boîte", (m) => `${boites[METAL[m.id]]}, ${mm(COTES.diametre)}`],
-  ["Bracelet", (m) => bracelets[m.choix.bracelet].nom],
+  ["Bracelet", (m) => nomBracelet(m.choix.bracelet, METAL[m.id])],
   ["Prix", (m) => euros(prixMontre(m.choix))],
 ];
 
@@ -50,7 +50,7 @@ export default function Montres() {
       </Pan>
 
       <Pan className="panorama">
-        <Vue src="/images/4/porte/costume-plan.webp" mobile="/images/4/porte/costume-plan-tel.webp" alt="L’Instant en acier, sous la manchette d’une chemise blanche, avec un costume bleu" ratio="21 / 11" position="50% 18%" ratioMobile="4 / 5" sizes="100vw" />
+        <Vue src="/images/5/porte/costume-plan.webp" mobile="/images/5/porte/costume-plan-tel.webp" alt="L’Instant en acier, sous la manchette d’une chemise blanche, avec un costume bleu" ratio="21 / 11" position="50% 18%" ratioMobile="4 / 5" sizes="100vw" />
         <p className="panorama-texte">Toutes partagent la même boîte : 39 mm, quatre cornes biseautées, et la même épaisseur sous la manche. Seul le métal change.</p>
       </Pan>
 

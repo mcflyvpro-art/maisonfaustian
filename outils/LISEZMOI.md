@@ -12,13 +12,14 @@ cd outils/montres && npm install          # gltfpack et esbuild
 | `collection/base3.py`, `montres3.py` | La géométrie des trois montres, au millimètre : boîte, cornes, lunettes, mécanismes, mouvement, attaches |
 | `collection/deco.py` | Les reliefs gravés : perlage, côtes de Genève, faisceau |
 | `collection/controle.py` | Cherche les pièces qui se touchent alors qu’elles ne devraient pas |
+| `collection/trous.py`, `collection/envers.py` | À lancer après un changement de forme : cherchent un dessus incomplet ou une face à l’envers, qui se verraient au travers sur le site |
 | `collection/export3.py instant noir seance commun` | Les fichiers de `public/3d/`, avec les ombres de contact cuites dedans |
 | `collection/photos3.py tout` | Toutes les photos de studio : galerie de chaque montre et de chaque bracelet, macros, pièces seules, montre en l’air, affiches, finitions. `photos3.py essai seance-portrait` en fait une petite |
-| `collection/versweb.py` | Le tirage de ces photos, puis `public/images/4/` |
+| `collection/versweb.py` | Le tirage de ces photos, puis `public/images/5/` |
 | `montres/geo.py`, `matieres.py`, `scene.py`, `cuirs.py`, `export_glb.py` | Les outils communs : formes, matières, bracelet en cuir, cuisson des ombres |
 | `poignet/porte5.py tout chemise costume soie` | Les montres portées. `porte5.py essai costume noir pellicule` en fait une petite |
 | `poignet/ident5.py`, `mesure5.py`, `regle5.py` | Mesure chaque matière sur les trois photos et règle sa teinte pour qu’elle soit partout la même (`cal5.json`) |
-| `poignet/export5.py` | Pose la montre sur la photo, sous la manche, et écrit `public/images/4/porte/` |
+| `poignet/export5.py` | Pose la montre sur la photo, sous la manche, et écrit `public/images/5/porte/` |
 | `porte/poignets.py`, `sangle.py` | La forme de chaque poignet, relevée sur la photo, et le bracelet tendu dessus |
 | `porte/fonds4.py`, `large.py`, `compose4.py` | La peau, le fond et la manche refaits, et la pose du rendu sur la photo |
 | `porte/porte4.py`, `porte-lumiere/`, `porte-base/` | La lumière et les réglages d’origine de ces trois photos, repris par `porte5.py` |

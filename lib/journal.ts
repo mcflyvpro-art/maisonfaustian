@@ -33,7 +33,7 @@ const articles: Article[] = [
     titre: "Comment une montre se remonte toute seule",
     resume: "Une demi-lune de métal, neuf billes et votre poignet.",
     minutes: 3,
-    image: "/images/4/dos.webp",
+    image: "/images/5/dos.webp",
     alt: "La masse en forme de bobine, vue par le fond de la montre",
     corps: [
       { p: "Une montre mécanique ne contient ni pile ni électronique. Toute son énergie vient d’un ruban d’acier enroulé dans une petite boîte ronde, le barillet. En se détendant, ce ruban fait tourner les rouages, et les rouages poussent les aiguilles." },
@@ -55,7 +55,7 @@ const articles: Article[] = [
     titre: "Pourquoi les montres affichent dix heures dix",
     resume: "Les aiguilles sourient, et ce n’est pas un hasard.",
     minutes: 2,
-    image: "/images/4/noir-heure.webp",
+    image: "/images/5/noir-heure.webp",
     alt: "Le cadran du Noir, à dix heures neuf",
     corps: [
       { p: "Ouvrez un magazine et regardez les publicités de montres. Il y est presque toujours dix heures dix, ou un peu avant. Sur les photos de ce site, Le Noir est à dix heures neuf." },
@@ -77,7 +77,7 @@ const articles: Article[] = [
     titre: "Deux perforations par image",
     resume: "Pourquoi notre bracelet a le même dessin que les films de Sergio Leone.",
     minutes: 2,
-    image: "/images/4/pellicule-roulee.webp",
+    image: "/images/5/pellicule-roulee.webp",
     alt: "Le bracelet en acier enroulé sur lui-même comme une bobine de film",
     corps: [
       { p: "Prenez un bout de film de cinéma. Il mesure 35 mm de large, et des trous courent le long des deux bords. Ce sont eux que la machine attrape pour faire avancer la bande. On les appelle des perforations." },
@@ -119,7 +119,7 @@ const articles: Article[] = [
     titre: "Un projecteur, trois montres",
     resume: "Comment nous sommes arrivés à L’Instant, au Noir et à La Séance.",
     minutes: 3,
-    image: "/images/4/dessin/eclate.webp",
+    image: "/images/5/dessin/eclate.webp",
     alt: "L’Instant ouverte, toutes ses pièces écartées, dessinée au crayon",
     dessin: true,
     corps: [
@@ -165,7 +165,7 @@ const articles: Article[] = [
     titre: "La croix de Malte, de la montre au projecteur",
     resume: "La même petite pièce retenait un ressort et faisait avancer les films.",
     minutes: 3,
-    image: "/images/4/dessin/malte.webp",
+    image: "/images/5/dessin/malte.webp",
     alt: "Une croix de Malte et son doigt d’entraînement, dessinés au crayon",
     dessin: true,
     corps: [

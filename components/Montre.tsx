@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useFondu } from "@/lib/fondu";
 import type { Choix } from "@/lib/catalogue";
 
-export const image = (c: Pick<Choix, "modele" | "bracelet">) => `/images/4/m/${c.modele}-${c.bracelet}.webp`;
+export const image = (c: Pick<Choix, "modele" | "bracelet">) => `/images/5/m/${c.modele}-${c.bracelet}.webp`;
 
 /** Une montre de face, sur fond transparent. Quand un choix change, la nouvelle prend la place de l'ancienne, une fois chargée. */
 export default function Montre({ choix, nom, sizes, preload = false }: { choix: Pick<Choix, "modele" | "bracelet">; nom: string; sizes: string; preload?: boolean }) {

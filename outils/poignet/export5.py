@@ -2,7 +2,7 @@
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys,glob,os; sys.path.insert(0,LAB+'porte')
 from compose4 import *; from PIL import Image
-S=LAB+'../public/images/4/porte/'; I0=LAB+'poignet/'
+S=LAB+'../public/images/5/porte/'; I0=LAB+'poignet/'
 def ecrire(a,f,q): Image.fromarray(a[...,::-1]).save(f,quality=q,method=5)
 n=0
 for f in sorted(glob.glob(I0+'out/*.npy')):

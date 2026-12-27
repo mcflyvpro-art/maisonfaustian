@@ -17,6 +17,6 @@ export default function Dessin({ nom, alt, l, h, sizes, legende }: { nom: string
     vue.observe(el);
     return () => vue.disconnect();
   }, []);
-  const image = <div className="dessin" ref={boite}><Image src={`/images/4/dessin/${nom}.webp`} alt={alt} width={l} height={h} sizes={sizes} /></div>;
+  const image = <div className="dessin" ref={boite}><Image src={`/images/5/dessin/${nom}.webp`} alt={alt} width={l} height={h} sizes={sizes} /></div>;
   return legende ? <figure>{image}<figcaption>{legende}</figcaption></figure> : image;
 }

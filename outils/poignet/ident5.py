@@ -12,5 +12,5 @@ def poser(p):
 o_=P4.appareil
 def app(w,ech,spp): r=o_(w,ech,4); y=bpy.context.scene.cycles; y.use_denoising=False; y.use_adaptive_sampling=False; bpy.context.scene.camera.data.dof.use_dof=False; y.pixel_filter_type='BOX'; y.filter_width=.01; return r
 for p in ('chemise','costume','soie'):
-    for n,br in (('instant','cuir-marron'),('noir','cuir-noir'),('seance','cuir-blanc'),('instant','pellicule'),('noir','pellicule')):
+    for n,br in (('instant','cuir-marron'),('noir','cuir-noir'),('seance','cuir-blanc'),('instant','pellicule'),('noir','pellicule'),('seance','pellicule')):
         NOM=f'{p}-{n}-{br}'; T=tete5(n); P4.appareil=o_; T=cliche4(p,n,BO[n],br,39,8,.6,f'{ICI}essai/m-{NOM}',T); P4.appareil=app; cliche4(p,n,BO[n],br,39,4,.6,f'{ICI}essai/ident-{NOM}',T,poser)

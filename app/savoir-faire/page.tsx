@@ -15,18 +15,18 @@ const V = ({ src, alt }: { src: string; alt: string }) => <Vue src={src} alt={al
 const chapitres = [
   {
     id: "croix",
-    image: <V src="/images/4/croix-angle.webp" alt="Une branche de la croix de Malte, son arête polie, à côté du balancier" />,
+    image: <V src="/images/5/croix-angle.webp" alt="Une branche de la croix de Malte, son arête polie, à côté du balancier" />,
     texte: (
       <>
         <h2 className="titre">La croix et le doigt</h2>
-        <p>La goupille du doigt est un rubis. Elle entre dans une fente à peine plus large qu’elle, de quelques centièmes. Trop large, la minute tremble. Trop serrée, la montre s’arrête.</p>
+        <p>La goupille du doigt est en acier, dorée comme la croix. Elle entre dans une fente à peine plus large qu’elle, de quelques centièmes. Trop large, la minute tremble. Trop serrée, la montre s’arrête.</p>
         <p>L’arête de la croix est coupée à 45 degrés, puis polie. Elle dessine un filet clair qui change de place quand la croix tourne.</p>
       </>
     ),
   },
   {
     id: "lunette",
-    image: <V src="/images/4/lunette-noir.webp" alt="La lunette moletée du Noir, de très près" />,
+    image: <V src="/images/5/lunette-noir.webp" alt="La lunette moletée du Noir, de très près" />,
     texte: (
       <>
         <h2 className="titre">Trois lunettes</h2>
@@ -37,7 +37,7 @@ const chapitres = [
   },
   {
     id: "boite",
-    image: <V src="/images/4/cornes.webp" alt="Une corne de L’Instant, son biseau poli et son flanc satiné" />,
+    image: <V src="/images/5/cornes.webp" alt="Une corne de L’Instant, son biseau poli et son flanc satiné" />,
     texte: (
       <>
         <h2 className="titre">Quatre cornes</h2>
@@ -48,7 +48,7 @@ const chapitres = [
   },
   {
     id: "bracelet",
-    image: <V src="/images/4/couture.webp" alt="Le cuir marron et sa couture claire, de très près" />,
+    image: <V src="/images/5/couture.webp" alt="Le cuir marron et sa couture claire, de très près" />,
     texte: (
       <>
         <h2 className="titre">La couture</h2>
@@ -64,7 +64,7 @@ const finitions: [string, string, string][] = [
   ["Côtes de Genève", "Des bandes parallèles, un peu creuses, brossées sur les ponts du mouvement.", "finition-cotes"],
   ["Perlage", "Des cercles qui se chevauchent, faits un par un au fond de la platine.", "finition-perlage"],
   ["Anglage", "L’arête est coupée à 45 degrés, puis polie jusqu’à devenir un miroir.", "finition-anglage"],
-  ["Soleillage", "Un brossage en rayons, du centre de la masse dorée vers son bord.", "finition-soleillage"],
+  ["Soleillage", "Un brossage en rayons, du centre de la masse vers son bord.", "finition-soleillage"],
   ["Poli noir", "Une surface si plane qu’elle paraît noire ou blanche, selon l’endroit d’où on la regarde. Le croissant du doigt la porte.", "finition-poli"],
   ["Satinage", "Des traits très fins, toujours dans le même sens, sur le flanc de la boîte.", "finition-satin"],
 ];
@@ -95,7 +95,7 @@ export default function SavoirFaire() {
         <ul className="finitions">
           {finitions.map(([nom, texte, image]) => (
             <li key={nom}>
-              <Vue src={`/images/4/${image}.webp`} alt={`${nom}, de très près`} ratio="1" forme="rond" sizes="(max-width: 760px) 34vw, 28vw" />
+              <Vue src={`/images/5/${image}.webp`} alt={`${nom}, de très près`} ratio="1" forme="rond" sizes="(max-width: 760px) 34vw, 28vw" />
               <div><h3>{nom}</h3><p>{texte}</p></div>
             </li>
           ))}

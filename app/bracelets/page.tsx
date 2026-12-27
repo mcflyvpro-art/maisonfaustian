@@ -4,18 +4,18 @@ import { Edito, Etapes } from "@/components/Blocs";
 import Pan from "@/components/Pan";
 import { BraceletSeul, PieceSeule } from "@/components/Seuls";
 import Vue from "@/components/Vue";
-import { bracelets, BRACELETS, euros, PIECES_SEULES, remise } from "@/lib/catalogue";
+import { bracelets, BRACELETS, euros, PIECES_SEULES, REMISE } from "@/lib/catalogue";
 
-export const metadata: Metadata = { title: "Bracelets et pièces", description: "Bracelets en acier et en cuir, couronnes et boucles : les pièces des montres Maison Faustian, vendues à l’unité." };
+export const metadata: Metadata = { title: "Bracelets et pièces", description: "Bracelets en métal et en cuir, couronnes et boucles : les pièces des montres Maison Faustian, vendues à l’unité." };
 
 export default function Bracelets() {
-  const cuir = bracelets["cuir-marron"], acier = bracelets.pellicule;
+  const cuir = bracelets["cuir-marron"], metal = bracelets.pellicule;
   return (
     <>
       <Pan className="ouverture">
         <div className="tete">
           <h1 className="titre grand">Bracelets et pièces</h1>
-          <p>Tout ce qui se change sur nos montres, vendu à l’unité. Nos trois cuirs vont sur L’Instant, Le Noir et La Séance. L’acier va sur les deux premières.</p>
+          <p>Tout ce qui se change sur nos montres, vendu à l’unité. Les quatre bracelets vont sur les trois montres.</p>
         </div>
       </Pan>
 
@@ -32,8 +32,8 @@ export default function Bracelets() {
             <p>Un bracelet de plus coûte moins cher quand il part avec la montre. Il voyage dans le même écrin.</p>
             <dl>
               <div><dt>Un cuir de plus</dt><dd>{euros(cuir.avec)} <span>au lieu de {euros(cuir.seul)}</span></dd></div>
-              <div><dt>L’acier en plus</dt><dd>{euros(acier.avec)} <span>au lieu de {euros(acier.seul)}</span></dd></div>
-              <div><dt>Tous ensemble</dt><dd>{euros(remise("instant"))} de moins encore<span>, ou {euros(remise("seance"))} pour La Séance</span></dd></div>
+              <div><dt>Le métal en plus</dt><dd>{euros(metal.avec)} <span>au lieu de {euros(metal.seul)}</span></dd></div>
+              <div><dt>Tous ensemble</dt><dd>{euros(REMISE)} de moins encore</dd></div>
             </dl>
             <Link className="lien" href="/composer">Composer ma montre</Link>
           </div>
@@ -61,10 +61,11 @@ export default function Bracelets() {
       </Pan>
 
       <Pan className="aere">
-        <Edito titre="Cuir ou acier" sens="droite" image={<Vue src="/images/4/bracelets-croises.webp" alt="Un bracelet en acier et un bracelet en cuir marron, posés l’un sur l’autre" ratio="1" glisse />}>
+        <Edito titre="Cuir ou métal" sens="droite" image={<Vue src="/images/5/bracelets-croises.webp" alt="Un bracelet en acier et un bracelet en cuir marron, posés l’un sur l’autre" ratio="1" glisse />}>
           <p>Le cuir est plus chaud, plus léger, plus discret. Il n’aime ni l’eau ni la grande chaleur, et il faut le remplacer au bout de deux ou trois ans s’il est porté chaque jour.</p>
           <p>L’acier va dans la mer et dure aussi longtemps que la montre. Il pèse plus lourd, et il prend de fines rayures qui finissent par se fondre les unes dans les autres.</p>
-          <p>On peut garder les deux&nbsp;: l’acier de mai à septembre, le cuir le reste de l’année.</p>
+          <p>Le bronze fonce peu à peu, comme la boîte. Les jours de chaleur, il peut laisser une trace verte sur la peau&nbsp;: elle part au savon.</p>
+          <p>On peut garder les deux&nbsp;: le métal de mai à septembre, le cuir le reste de l’année.</p>
           <Link className="lien" href="/montres">Voir les montres</Link>
         </Edito>
       </Pan>

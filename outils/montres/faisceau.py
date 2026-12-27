@@ -1,7 +1,7 @@
 """le faisceau d'un projecteur, vu de côté dans le noir : derrière la montre, puis un voile devant"""
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import cv2,numpy as np; from PIL import Image
-D=LAB+'../public/images/4/'; W,H=2200,1400; r=np.random.default_rng(12); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); ax,ay=2330.,-120.; dx,dy=ax-xx,yy-ay; d=np.hypot(dx,dy); a=np.degrees(np.arctan2(dy,dx)); c=41.; u=(a-c)/11.
+D=LAB+'../public/images/5/'; W,H=2200,1400; r=np.random.default_rng(12); yy,xx=np.mgrid[0:H,0:W].astype(np.float32); ax,ay=2330.,-120.; dx,dy=ax-xx,yy-ay; d=np.hypot(dx,dy); a=np.degrees(np.arctan2(dy,dx)); c=41.; u=(a-c)/11.
 def bruit(e,s,g): n=cv2.resize(r.normal(0,1,(int(H/e[1])+2,int(W/e[0])+2)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC); return cv2.GaussianBlur(n,(0,0),g)*s
 # des rais un peu inégaux, comme l'image projetée les découpe
 t=np.interp(a.ravel(),np.linspace(20,64,160),np.clip(1+cv2.GaussianBlur(r.normal(0,1,(160,1)).astype(np.float32),(0,0),1.4).ravel()*.55,.25,1.9)).reshape(H,W).astype(np.float32)

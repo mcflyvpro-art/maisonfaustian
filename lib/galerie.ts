@@ -1,12 +1,12 @@
-import { boites, bracelets, COTES, METAL, mm, nommer, parId, type Boite, type Bracelet, type Choix, type Modele } from "./catalogue";
+import { boites, COTES, METAL, mm, nomBracelet, nommer, parId, type Boite, type Bracelet, type Choix, type Modele } from "./catalogue";
 
 /** Les photos d'une montre. Les fichiers sont faits par outils/montres/photos3.py et outils/porte ; leur nom suit les choix. */
 export type Cliche = { id: string; src: string; alt: string; legende: string };
 type Portee = Pick<Choix, "modele" | "bracelet">;
 
-const D = "/images/4/";
+const D = "/images/5/";
 const minuscule = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
-export const habit = (c: Portee) => `boîte en ${minuscule(boites[METAL[c.modele]])}, bracelet en ${minuscule(bracelets[c.bracelet].nom)}`;
+export const habit = (c: Portee) => `boîte en ${minuscule(boites[METAL[c.modele]])}, bracelet en ${minuscule(nomBracelet(c.bracelet, METAL[c.modele]))}`;
 
 export const POIGNETS = ["chemise", "costume", "soie"] as const;
 export type Poignet = (typeof POIGNETS)[number];
@@ -30,14 +30,14 @@ export const detail = (c: { boite: Boite; bracelet: Bracelet }) => `${D}studio/d
 
 /** Les trois poignets d'abord, `premier` en tête, puis le studio. Une photo portée n'est nulle part ailleurs dans la page. */
 export function cliches(c: Portee, premier: Poignet = "chemise"): Cliche[] {
-  const nom = nommer(c), h = habit(c), b = `Le bracelet en ${minuscule(bracelets[c.bracelet].nom)}`;
+  const nom = nommer(c), h = habit(c), b = `Le bracelet en ${minuscule(nomBracelet(c.bracelet, METAL[c.modele]))}`;
   const porte = (p: Poignet): Cliche => ({ id: p, src: large(p, c), alt: `${nom} au poignet, ${h}`, legende: `${POIGNET[p]}. ${mm(COTES.diametre)}` });
   return [
     ...[premier, ...POIGNETS.filter((p) => p !== premier)].map(porte),
     { id: "trois-quarts", src: studio("trois-quarts", c), alt: `${nom} debout, de trois quarts, ${h}`, legende: "De trois quarts" },
     { id: "macro", src: `${D}studio/macro-${c.modele}.webp`, alt: `Le mécanisme du cadran ${parId(c.modele).de}, de très près`, legende: "Le cadran, de très près" },
     { id: "couche", src: studio("couche", c), alt: `${nom} vue du côté de la couronne, ${h}`, legende: "Du côté de la couronne" },
-    ...(c.bracelet === "pellicule" ? [{ id: "ouvert", src: `${D}studio/ouvert-${c.modele}.webp`, alt: `${nom} couchée sur le flanc, le bracelet en acier ouvert sur sa boucle papillon`, legende: "Le bracelet en acier, ouvert" }] : []),
+    ...(c.bracelet === "pellicule" ? [{ id: "ouvert", src: `${D}studio/ouvert-${c.modele}.webp`, alt: `${nom} couchée sur le flanc, ${minuscule(b)} ouvert sur sa boucle papillon`, legende: `${b}, ouvert` }] : []),
     { id: "detail", src: detail({ boite: METAL[c.modele], bracelet: c.bracelet }), alt: `${b}, de près`, legende: b },
     { id: "dos", src: studio("dos", c), alt: `Le dos ${parId(c.modele).de}, sa masse en forme de bobine et le nom de la maison`, legende: "Le dos et la masse en bobine" },
   ];

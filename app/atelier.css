@@ -70,11 +70,12 @@
 
 /* les matières des bracelets, photographiées */
 .matiere { display: block; background: #8d847e center / cover; }
-.matiere[data-ton="acier"] { background-image: url(/images/4/matiere/acier.webp); }
-.matiere[data-ton="noir"] { background-image: url(/images/4/matiere/noir.webp); }
-.matiere[data-ton="cuir-noir"] { background-image: url(/images/4/matiere/cuir-noir.webp); }
-.matiere[data-ton="cuir-marron"] { background-image: url(/images/4/matiere/cuir-marron.webp); }
-.matiere[data-ton="cuir-blanc"] { background-image: url(/images/4/matiere/cuir-blanc.webp); }
+.matiere[data-ton="acier"] { background-image: url(/images/5/matiere/acier.webp); }
+.matiere[data-ton="noir"] { background-image: url(/images/5/matiere/noir.webp); }
+.matiere[data-ton="bronze"] { background-image: url(/images/5/matiere/bronze.webp); }
+.matiere[data-ton="cuir-noir"] { background-image: url(/images/5/matiere/cuir-noir.webp); }
+.matiere[data-ton="cuir-marron"] { background-image: url(/images/5/matiere/cuir-marron.webp); }
+.matiere[data-ton="cuir-blanc"] { background-image: url(/images/5/matiere/cuir-blanc.webp); }
 
 /* d'autres bracelets, moins chers avec la montre */
 .enplus li { border-top: 1px solid rgba(40, 28, 16, 0.16); }

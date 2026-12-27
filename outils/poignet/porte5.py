@@ -34,16 +34,16 @@ def tete5(n):
         if x is not T_ and x.parent is None: x.parent=T_
     T_.location.z=DZ; return T_
 # les matières nouvelles prennent la correction de leur famille : une même couleur sur les trois photos
-FAM={'acier_poli':('or_poli','or_rond','croix','miroir','bleui','roue','noir_anglage'),'pont_radial':('soleil','soleil_dore','champagne','champagne_lisse'),'opalin':('opalin_chaud','ivoire','blanc'),'platine_claire':()}
+FAM={'acier_poli':('miroir','roue','noir_anglage','rhodium','rhodium_poli','rhodium_noir','or_rose','or_rose_satin','laiton','laiton_fonce','noir_poli_aig','spiral_gris'),'pont_radial':('soleil','champagne','champagne_lisse','rotor_satin','rotor_poli'),'opalin':('opalin_chaud','ivoire','blanc','ivoire_encre'),'platine_claire':()}
 for p,c in P4.CAL.items():
     for q,L in FAM.items():
         for m in L: c.setdefault(m,c.get(q,[1,1,1]))
     g=np.mean(c['acier_satin']); 
-    for m,k in (('ruthenium_perle',1.),('pont_cotes3',1.),('ombre',1.),('soleil_noir',.8),('noir_pont',.8)): c.setdefault(m,[float(x)*k for x in c['acier_satin']])
+    for m,k in (('ruthenium_perle',1.),('pont_cotes3',1.),('platine_perle',1.),('pont_clair',1.),('gris_mat',1.),('carton',1.),('perf_fond',1.),('ombre',1.),('soleil_noir',.8),('noir_pont',.8)): c.setdefault(m,[float(x)*k for x in c['acier_satin']])
 import json
 if os.path.exists(ICI+'cal5.json'):
     for p,c in json.load(open(ICI+'cal5.json')).items(): P4.CAL.setdefault(p,{}).update(c)
-BO=dict(instant='acier',noir='noir',seance='bronze'); SANGLES=dict(instant=('cuir-marron','cuir-noir','cuir-blanc','pellicule'),noir=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),seance=('cuir-marron','cuir-noir','cuir-blanc'))
+BO=dict(instant='acier',noir='noir',seance='bronze'); SANGLES=dict(instant=('cuir-marron','cuir-noir','cuir-blanc','pellicule'),noir=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),seance=('cuir-marron','cuir-noir','cuir-blanc','pellicule'))
 if __name__=='__main__':
     A=ARG5
     if A[0]=='essai': cliche4(A[1],A[2],BO[A[2]],A[3],39,int(A[4]) if len(A)>4 else 10,float(A[5]) if len(A)>5 else .5,f'{ICI}essai/{"-".join(A[1:4])}',tete5(A[2]))

@@ -3,11 +3,11 @@ import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys,json,base64,io,os,subprocess
 F=sys.argv[1:] or ['']
 import banc; from banc import *
-D=LAB+'../public/images/4/'; os.makedirs(D+'m',exist_ok=True)
+D=LAB+'../public/images/5/'; os.makedirs(D+'m',exist_ok=True)
 V=dict(face={'yaw':0,'pitch':0,'taille':60},ouv={'yaw':-28,'pitch':50,'taille':23,'cible':[-1.2,-4.6,.6]},
  mec={'instant':{'yaw':-16,'pitch':40,'taille':45},'noir':{'yaw':18,'pitch':38,'taille':45},'seance':{'yaw':-18,'pitch':40,'taille':45}},
  pl={'yaw':-30,'pitch':30,'taille':76,'cible':[0,0,-7]},ph={'yaw':-24,'pitch':34,'taille':82,'cible':[0,-2,-16]})
-J=[]; SANGLES=dict(instant=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),noir=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),seance=('cuir-noir','cuir-marron','cuir-blanc')); DEPART=dict(instant='cuir-noir',noir='pellicule',seance='cuir-marron')
+J=[]; SANGLES=dict(instant=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),noir=('pellicule','cuir-noir','cuir-marron','cuir-blanc'),seance=('pellicule','cuir-noir','cuir-marron','cuir-blanc')); DEPART=dict(instant='cuir-noir',noir='pellicule',seance='cuir-marron')
 for m in('instant','noir','seance'):
     for s in SANGLES[m]: J.append((f'm/{m}-{s}',dict(m=m,s=s,w=1000,h=1000,vue=V['face']),84))
     dep=dict(m=m,s=DEPART[m])

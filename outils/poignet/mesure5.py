@@ -2,7 +2,7 @@ import json,numpy as np
 srgb=lambda v: np.where(v<=.0031308,v*12.92,1.055*np.maximum(v,1e-9)**(1/2.4)-.055)
 T={}
 for p in ('chemise','costume','soie'):
-    for n,br in (('instant','cuir-marron'),('noir','cuir-noir'),('seance','cuir-blanc'),('instant','pellicule'),('noir','pellicule')):
+    for n,br in (('instant','cuir-marron'),('noir','cuir-noir'),('seance','cuir-blanc'),('instant','pellicule'),('noir','pellicule'),('seance','pellicule')):
         k=f'{p}-{n}-{br}'; r=np.load(f'essai/m-{k}.npy').astype(np.float32); i=np.load(f'essai/ident-{k}.npy').astype(np.float32); N=json.load(open(f'essai/ident-{k}.json')); d=np.rint(i[...,0]*128).astype(int); ok=(i[...,3]>.99)&(np.abs(i[...,0]*128-d)<.02)
         for q,m in N.items():
             z=ok&(d==int(q))

@@ -1,7 +1,7 @@
 """pièces de la 3D du site -> dessins au crayon"""
 import os; LAB=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys; F=sys.argv[1:]; sys.argv=['x']; sys.path.insert(0,LAB+'banc'); sys.path.insert(0,LAB+'dessin')
-from banc import *; import base64,numpy as np; from passe import papier; D=LAB+'../public/images/4/dessin/'; from crayon import crayon
+from banc import *; import base64,numpy as np; from passe import papier; D=LAB+'../public/images/5/dessin/'; from crayon import crayon
 os.chdir(LAB+'banc')
 P=[]
 def p(n,m,ch,y,pi_,t,c,w=1500,h=1148,**k):

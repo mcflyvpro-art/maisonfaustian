@@ -20,8 +20,8 @@ const groupes: [string, [string, string][]][] = [
     ["Pourquoi avance-t-elle tout d’un coup ?", "Elle est probablement aimantée. Un horloger la remet d’aplomb en quelques secondes."],
   ]],
   ["Bracelets et pièces", [
-    ["Peut-on changer le bracelet ?", "Oui. Il tient entre les cornes par deux barrettes, et l’outil est dans l’écrin. Les cuirs vont sur les trois montres, l’acier sur L’Instant et Le Noir."],
-    ["Peut-on prendre plusieurs bracelets ?", "Oui, et c’est moins cher avec la montre : 70 € le cuir au lieu de 110 €, 190 € l’acier au lieu de 290 €. Si vous les prenez tous, vous payez encore 40 € de moins, ou 20 € pour La Séance."],
+    ["Peut-on changer le bracelet ?", "Oui. Il tient entre les cornes par deux barrettes, et l’outil est dans l’écrin. Les quatre bracelets vont sur les trois montres."],
+    ["Peut-on prendre plusieurs bracelets ?", "Oui, et c’est moins cher avec la montre : 70 € le cuir au lieu de 110 €, 190 € le métal au lieu de 290 €. Si vous les prenez tous, vous payez encore 40 € de moins."],
     ["Peut-on changer la couronne ?", "Oui, en acier, en acier noir ou en bronze. Elle est vissée sur la tige du mouvement : nous la posons à l’atelier, puis nous contrôlons l’étanchéité."],
   ]],
   ["Commander", [

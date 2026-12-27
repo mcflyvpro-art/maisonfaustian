@@ -1,6 +1,8 @@
+import type { Viewport } from "next";
 import Link from "next/link";
 import { Edito, Journal, Portees, Promesses, Tuiles } from "@/components/Blocs";
 import { Envol } from "@/components/Histoire";
+import Lancement from "@/components/Lancement";
 import Mecanisme from "@/components/Mecanisme";
 import Ouverture from "@/components/Ouverture";
 import Pan from "@/components/Pan";
@@ -11,11 +13,14 @@ import { ARCHE } from "@/lib/photos";
 
 // le journal de l'accueil se met à jour tout seul
 export const revalidate = 3600;
+// la barre du téléphone est noire comme le rideau ; Lancement la rend claire quand il se lève
+export const viewport: Viewport = { themeColor: "#0d0b09" };
 
 export default function Page() {
   const [instant] = modeles;
   return (
     <>
+      <Lancement />
       <Pan forme="colle" className="pan-ouverture">
         <Ouverture nom={instant.nom} href={`/montres/${instant.slug}`} debut={
           <>

@@ -40,7 +40,7 @@ export default function Mecanisme({ modele, children }: { modele: Modele; childr
   const id = useId();
   return (
     <div className="mecanisme">
-      <Plateau
+      <Plateau lance="mecanisme"
         className="mecanisme-plateau" habit={habiller(modele.choix)} vue={jeu.vue} borne={70}
         affiche={{ pc: `/images/5/mecanisme-${modele.id}.webp`, tel: `/images/5/mecanisme-${modele.id}-tel.webp` }}
         alt={`Le mécanisme de la montre ${modele.nom}`}

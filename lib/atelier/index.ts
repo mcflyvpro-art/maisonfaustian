@@ -143,13 +143,16 @@ export class Atelier {
     return g;
   }
 
-  async charger(habit = this.habit) {
+  /** `doux` : derrière le rideau du lancement. On construit tout, le dos compris, en laissant respirer la page entre deux pièces. */
+  async charger(habit = this.habit, doux = false) {
     this.habit = habit;
-    const [commun, face] = await Promise.all([lire("commun"), lire(habit.modele)]);
+    const [commun, face, dos] = await Promise.all([lire("commun"), lire(habit.modele), doux ? lire("dos").catch(() => null) : null]);
+    let t = performance.now();
+    const souffler = async () => { if (doux && performance.now() - t > 14) { await new Promise((ok) => setTimeout(ok, 0)); t = performance.now(); } };
     if (this.habit.modele !== habit.modele) return;
     if (!this.formes.has("boite")) {
       const p: Record<string, T.Object3D> = {};
-      commun.children.forEach((o) => { p[o.name] = this.poserForme(o); });
+      for (const o of commun.children) { p[o.name] = this.poserForme(o); await souffler(); }
       for (const n of ["maillon", "attache", "fermoir"]) { this.formes.delete(n); p[n].removeFromParent(); }
       const g = new T.Group();
       this.acier = new Acier(p.maillon, p.attache, p.fermoir);
@@ -162,7 +165,7 @@ export class Atelier {
       this.modele = habit.modele;
       this.regler();
       this.choisie = null;
-      face.children.forEach((o) => this.poserForme(o));
+      for (const o of face.children) { this.poserForme(o); await souffler(); }
       if (habit.modele === "seance") {
         this.ruban = new Ruban(this.matieres.prendre("ruban"));
         this.formes.set("ruban", this.ruban.groupe);
@@ -172,13 +175,49 @@ export class Atelier {
       this.places.clear();
       PIECES[habit.modele].forEach((p) => this.places.set(p.id, new Ressort(0, 0, 16)));
     }
+    if (dos && !this.formes.has("fond")) for (const o of dos.children) { this.poserForme(o); await souffler(); }
     this.vetir(habit);
+    await souffler();
     // les matières se préparent en coulisse : la première image n'arrête pas la page
     this.dessiner(0, true);
     await this.rendu.compileAsync(this.scene, this.camera).catch(() => {});
     this.dessiner(0);
     // le dos ne se voit pas tout de suite : on va le chercher après
     lire("dos").then((d) => { if (!this.formes.has("fond")) { d.children.forEach((o) => this.poserForme(o)); this.reveiller(); } }).catch(() => {});
+  }
+
+  /**
+   * Derrière le rideau : on dessine une fois chaque vue du parcours, puis on règle la finesse sur ce que l'appareil tient
+   * vraiment. Quand la montre paraît, il ne reste rien à préparer ni à changer.
+   */
+  async chauffer(vues: Vue[], mesurer = true) {
+    const image = () => new Promise<number>((ok) => requestAnimationFrame(ok)), R = [this.yaw, this.pitch, this.taille, ...this.cible, ...this.dec], garde = R.map((r) => r.but);
+    const passer = async (n: number) => {
+      const T: number[] = [];
+      let avant = await image();
+      for (let i = 0; i < n; i++) {
+        this.viser(vues[Math.floor((i * vues.length) / n)], true);
+        this.dessiner(0);
+        const t = await image();
+        T.push(t - avant); avant = t;
+      }
+      return T.sort((x, y) => x - y)[n >> 1];
+    };
+    await passer(vues.length);
+    if (mesurer) {
+      let ms = await passer(14);
+      while (ms > 22 && this.net > 1) {
+        const net = this.net;
+        this.net = Math.max(1, net - 0.35); this.tailler();
+        const m = await passer(10);
+        // moins fin sans être plus rapide (iPhone en économie d'énergie) : on garde la belle image
+        if (m > ms * 0.86) { this.net = net; this.tailler(); break; }
+        ms = m;
+      }
+      this.lent = 9;
+    }
+    R.forEach((r, i) => r.poser(garde[i]));
+    this.dessiner(0);
   }
 
   /** Change la boîte ou le bracelet, sans rien recharger. */

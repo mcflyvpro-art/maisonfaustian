@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { lancement } from "@/lib/lancement";
 
 /**
  * Le défilement du site, en un seul endroit.
@@ -30,6 +31,9 @@ export default function Defilement() {
 
   // Les pans collés font croire à Next qu'on est déjà en haut : on remet nous-mêmes la page au début,
   // et à l'endroit quitté quand on revient en arrière.
+  // le rideau du lancement ne sert qu'à l'arrivée sur le site
+  useEffect(() => { lancement.passe = true; }, []);
+
   useEffect(() => {
     const garder = () => positions.current.set(actuel.current, dernier.current);
     const reculer = () => {

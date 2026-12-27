@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Atelier, Habit, Vue } from "@/lib/atelier";
+import { lancement } from "@/lib/lancement";
 
 /**
  * Un plateau de studio avec la montre en 3D dessus.
@@ -11,7 +12,7 @@ import type { Atelier, Habit, Vue } from "@/lib/atelier";
  * elle est prête. Si l'appareil ne sait pas dessiner en 3D, l'image reste. Rien n'est chargé avant d'approcher de l'écran,
  * et rien n'est dessiné quand on ne la voit pas.
  */
-export default function Plateau({ habit, vue, affiche, alt, className = "", tourner = true, borne, onAtelier, sizes = "100vw", preload = false, dessous, children }: {
+export default function Plateau({ habit, vue, affiche, alt, className = "", tourner = true, borne, onAtelier, sizes = "100vw", preload = false, dessous, lance, moment, chauffe, children }: {
   habit: Habit;
   /** vue de départ, avant toute commande */
   vue: Vue;
@@ -26,13 +27,19 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
   onAtelier?: (a: Atelier | null) => void;
   sizes?: string;
   preload?: boolean;
+  /** nom de la scène dans le lancement du site : elle se prépare derrière le rideau, sans attendre d'être à l'écran */
+  lance?: string;
+  /** attend le bon moment pour remplacer l'image par la montre */
+  moment?: () => Promise<void>;
+  /** les vues à dessiner d'avance pendant le lancement */
+  chauffe?: Vue[];
   children?: ReactNode;
 }) {
   const cadre = useRef<HTMLDivElement>(null);
   const atelier = useRef<Atelier | null>(null);
   const { modele, boite, bracelet } = habit;
-  const cours = useRef({ habit, vue, onAtelier });
-  cours.current = { habit, vue, onAtelier };
+  const cours = useRef({ habit, vue, onAtelier, lance, moment, chauffe });
+  cours.current = { habit, vue, onAtelier, lance, moment, chauffe };
 
   useEffect(() => {
     const el = cadre.current;
@@ -47,8 +54,11 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
       atelier.current?.jeter();
       atelier.current = null;
     };
+    const nom = cours.current.lance;
+    /** derrière le rideau, une scène passe après l'autre, et l'ouverture passe la première */
+    let tot = !!nom && lancement.devant;
     const ouvrir = async () => {
-      if (enRoute || atelier.current || !pres || !vivant) return;
+      if (enRoute || atelier.current || !(pres || tot) || !vivant) return;
       // une page en arrière-plan n'a pas droit à la 3D : on attend son retour
       if (document.hidden) return document.addEventListener("visibilitychange", ouvrir, { once: true });
       enRoute = true;
@@ -65,7 +75,10 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
         a.montrer(false);
         a.taillePlace(el.clientWidth, el.clientHeight);
         a.viser(cours.current.vue, true);
-        await a.charger(cours.current.habit);
+        await a.charger(cours.current.habit, tot);
+        if (!vivant || a.moteur.mort) throw new Error("trop tard");
+        if (tot) await a.chauffer(cours.current.chauffe ?? [cours.current.vue], nom === "ouverture");
+        if (!lancement.devant) await cours.current.moment?.();
         if (!vivant || a.moteur.mort) throw new Error("trop tard");
         el.querySelector(".plateau-toile")!.replaceChildren(toile);
         atelier.current = a;
@@ -76,10 +89,12 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
         a.montrer(vu);
         el.toggleAttribute("data-pret", true);
         essais = 0;
+        if (nom) lancement.pret(nom);
       } catch {
         a?.jeter();
         // réseau coupé ou 3D refusée : deux autres essais, puis l'image reste
         if (vivant && essais++ < 2) attente = setTimeout(ouvrir, 1500 * essais);
+        if (nom === "ouverture") lancement.pret("echec");
       } finally {
         enRoute = false;
       }
@@ -87,6 +102,7 @@ export default function Plateau({ habit, vue, affiche, alt, className = "", tour
     const approche = new IntersectionObserver(([e]) => { pres = e.isIntersecting; if (pres) ouvrir(); }, { rootMargin: "120% 0px" });
     const regard = new IntersectionObserver(([e]) => { vu = e.isIntersecting; atelier.current?.montrer(vu); });
     const taille = new ResizeObserver(() => atelier.current?.taillePlace(el.clientWidth, el.clientHeight));
+    if (tot) (nom === "ouverture" ? Promise.resolve() : lancement.quand(() => lancement.a("ouverture"))).then(async () => { if (nom === "pieces") await lancement.quand(() => lancement.a("mecanisme")); if (lancement.devant) await ouvrir(); }).finally(() => { tot = false; });
     approche.observe(el);
     regard.observe(el);
     taille.observe(el);

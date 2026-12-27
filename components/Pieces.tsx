@@ -131,7 +131,7 @@ export default function Pieces({ modele }: { modele: Modele }) {
   return (
     <div className="pieces" data-choix={piece ? "" : undefined} data-ouverte={ouverte || undefined}>
       <div className="pieces-cadre" ref={cadre} onPointerDownCapture={(e) => { depart.current = [e.clientX, e.clientY]; }} onClick={toucher}>
-        <Plateau
+        <Plateau lance="pieces"
           habit={habiller(modele.choix)} vue={FERMEE.large} borne={84} sizes="100vw"
           affiche={{ pc: `/images/5/pieces-${modele.id}.webp`, tel: `/images/5/pieces-${modele.id}-tel.webp` }}
           alt={`La montre ${modele.nom}, qui s’ouvre pièce par pièce`}
